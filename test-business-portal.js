@@ -1,9 +1,9 @@
-// Automated Test Suite for ShaadiKart Business Portal & Login Experience
+// Automated Test Suite for VivahKart Business Portal & Login Experience
 const fs = require('fs');
 const path = require('path');
 const assert = require('assert');
 
-console.log('🧪 Starting ShaadiKart Business Portal & Login Experience Verification...\n');
+console.log('🧪 Starting VivahKart Business Portal & Login Experience Verification...\n');
 
 // Mock browser environment
 const dom = {
@@ -42,8 +42,8 @@ global.location = { hash: '#/' };
 
 // Load data.js
 require('./js/data.js');
-assert(window.SK_DATA, 'SK_DATA must be exported');
-assert(window.SK_DATA.SEED_ROYAL_PHOTOS.length === 50, 'Must have 50 pre-seeded photos for Royal Banquet');
+assert(window.VK_DATA, 'VK_DATA must be exported');
+assert(window.VK_DATA.SEED_ROYAL_PHOTOS.length === 50, 'Must have 50 pre-seeded photos for Royal Banquet');
 
 // Load app.js
 require('./js/app.js');
@@ -98,12 +98,12 @@ console.log('   ✔ Zero occurrences of "Partner" inside the Business Portal (st
 // Test 5: Customer-facing pages retain "Partner"
 console.log('5. Verifying customer-facing pages retain "Partner" terminology...');
 assert(appContent.includes('Our Partners'), 'Public site must retain "Our Partners"');
-assert(appContent.includes('ShaadiKart Verified partners'), 'Public site must retain "partners" category subtitle');
+assert(appContent.includes('VivahKart Verified partners'), 'Public site must retain "partners" category subtitle');
 console.log('   ✔ Customer-facing pages strictly preserve "Partner" terminology.');
 
 // Test 6: Photo Curation & Live Sync to Customer View
 console.log('6. Verifying Photo Curation & Live Sync to Customer View...');
-const seedPhotos = JSON.parse(JSON.stringify(window.SK_DATA.SEED_ROYAL_PHOTOS));
+const seedPhotos = JSON.parse(JSON.stringify(window.VK_DATA.SEED_ROYAL_PHOTOS));
 assert(seedPhotos.length === 50, 'Seed photos count must be 50');
 
 const initialPublished = seedPhotos.filter(p => p.status === 'published' || p.status === 'live').length;

@@ -40,12 +40,12 @@ global.document = {
 };
 global.navigator = { clipboard: { writeText: () => Promise.resolve() } };
 
-eval(fs.readFileSync('04_Website/shaadikart-demo/js/data.js', 'utf8'));
-eval(fs.readFileSync('04_Website/shaadikart-demo/js/app.js', 'utf8'));
+eval(fs.readFileSync('04_Website/vivahkart-demo/js/data.js', 'utf8'));
+eval(fs.readFileSync('04_Website/vivahkart-demo/js/app.js', 'utf8'));
 
 console.log('--- TESTING REALISTIC VENUE VISUALIZATION & 4-ZONE ALLOCATION ---');
 
-const D = window.SK_DATA;
+const D = window.VK_DATA;
 const venues = ['royal-banquet', 'grand-lawns', 'shubh-vivah', 'neelkamal', 'aangan-rooftop'];
 
 // Test 1: Verify all 5 venues have matching 3-stage sets with unified names

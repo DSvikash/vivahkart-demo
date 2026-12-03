@@ -1,6 +1,6 @@
-# ShaadiKart brand files
+# VivahKart brand files
 
-Temporary logo until the final ShaadiKart logo is approved.
+Temporary logo until the final VivahKart logo is approved.
 
 To install the final logo:
 1. Put the icon-only mark here as `logo-mark.svg` (square, transparent background).

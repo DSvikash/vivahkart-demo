@@ -37,7 +37,7 @@ global.localStorage = {
 
 // Evaluate data.js
 eval(dataJs);
-const D = global.window.SK_DATA;
+const D = global.window.VK_DATA;
 
 // Evaluate app.js route parser
 const routeFnMatch = appJs.match(/function route\(\) \{([\s\S]*?)\n  \}/);

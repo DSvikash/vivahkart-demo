@@ -116,10 +116,10 @@ global.localStorage = { getItem: () => null, setItem: () => {}, removeItem: () =
 eval(dataJs);
 eval(appJs);
 
-const D_GLOBAL = global.window.SK_DATA;
-const S_GLOBAL = global.window.SK_APP.S;
-const ACT = global.window.SK_APP.ACT;
-const openLayer = global.window.SK_APP.openLayer;
+const D_GLOBAL = global.window.VK_DATA;
+const S_GLOBAL = global.window.VK_APP.S;
+const ACT = global.window.VK_APP.ACT;
+const openLayer = global.window.VK_APP.openLayer;
 
 console.log('2. Auditing all 15 categories for partner package structures...');
 assert.strictEqual(D_GLOBAL.CATEGORIES.length, 15, 'Must have 15 categories');
@@ -153,7 +153,7 @@ testPartners.forEach(vid => {
   const v = D_GLOBAL.PARTNERS.find(x => x.id === vid);
   assert.ok(v, `Partner ${vid} must exist in data`);
   location.hash = `#/partner/${vid}`;
-  global.window.SK_APP.render();
+  global.window.VK_APP.render();
   const html = appContent;
 
   assert.ok(html.includes('class="pkg-tier-grid"'), `Partner ${vid} must include .pkg-tier-grid`);
@@ -186,12 +186,12 @@ assert.ok(layerContent.includes('data-t="gold"'), 'openLayer must render gold ti
 
 // Test lv-tier action
 ACT['lv-tier']({ dataset: { t: 'gold' } });
-const currentLV = global.window.SK_APP.getLV();
+const currentLV = global.window.VK_APP.getLV();
 assert.strictEqual(currentLV.tier, 'gold', 'LV.tier must update to gold');
 
 // Test lv-choose action
 ACT['lv-choose']();
-const currentPL = global.window.SK_APP.getPL();
+const currentPL = global.window.VK_APP.getPL();
 assert.ok(currentPL.pkgs && currentPL.pkgs['decor'] === 'gold', 'PL.pkgs["decor"] must be stored as gold');
 console.log('   ✔ Planner Step 2/3 popup enables interactive tier switching and stores selected package.');
 

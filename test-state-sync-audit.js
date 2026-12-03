@@ -119,10 +119,10 @@ global.localStorage = { getItem: () => null, setItem: () => {}, removeItem: () =
 eval(dataJs);
 eval(appJs);
 
-const D_GLOBAL = global.window.SK_DATA;
-const S_GLOBAL = global.window.SK_APP.S;
-const ACT = global.window.SK_APP.ACT;
-const FORM = global.window.SK_APP.FORM;
+const D_GLOBAL = global.window.VK_DATA;
+const S_GLOBAL = global.window.VK_APP.S;
+const ACT = global.window.VK_APP.ACT;
+const FORM = global.window.VK_APP.FORM;
 
 // 3. Test Package State-Sync & Selection Across ALL 15 Categories
 console.log('2. Auditing package state-sync and selection across all 15 categories...');
@@ -153,7 +153,7 @@ D_GLOBAL.CATEGORIES.forEach(cat => {
 
   // Render partner page
   location.hash = `#/partner/${v.id}`;
-  global.window.SK_APP.render();
+  global.window.VK_APP.render();
   const html = appContent;
 
   // Verify .ptc-cta buttons exist for every package
@@ -178,7 +178,7 @@ D_GLOBAL.CATEGORIES.forEach(cat => {
   assert.strictEqual(inCartItem.pkg, highTierId, `Cart item pkg must be ${highTierId}, not fallen back to silver`);
 
   // Verify cart lines calculate with chosen tier
-  const lines = global.window.SK_APP.cartLines();
+  const lines = global.window.VK_APP.cartLines();
   const partnerLine = lines.find(l => l.v.id === v.id);
   assert.ok(partnerLine, `Cart line for partner ${v.id} must exist`);
   assert.strictEqual(partnerLine.p.id, highTierId, `Cart line package must match chosen tier ${highTierId}`);
@@ -194,7 +194,7 @@ D_GLOBAL.CATEGORIES.forEach(cat => {
     const updatedItem = S_GLOBAL.cart.items.find(x => x.partnerId === v.id);
     assert.strictEqual(updatedItem.pkg, goldTier.id, `Cart item pkg must update to ${goldTier.id}`);
 
-    const updatedLines = global.window.SK_APP.cartLines();
+    const updatedLines = global.window.VK_APP.cartLines();
     const updatedLine = updatedLines.find(l => l.v.id === v.id);
     assert.strictEqual(updatedLine.p.id, goldTier.id, `Cart line package must update to ${goldTier.id}`);
   }
@@ -215,7 +215,7 @@ S_GLOBAL.cart.items = [
   { partnerId: 'phoolwari', pkg: 'silver', diet: 'veg' }
 ];
 
-const lines = global.window.SK_APP.cartLines();
+const lines = global.window.VK_APP.cartLines();
 assert.strictEqual(lines.length, 5, 'Cart must have 5 items');
 
 const expectedTiers = {
@@ -231,7 +231,7 @@ lines.forEach(l => {
   assert.strictEqual(l.p.id, expTier, `Item ${l.v.id} must preserve tier ${expTier}`);
 });
 
-const totals = global.window.SK_APP.cartTotals();
+const totals = global.window.VK_APP.cartTotals();
 assert.ok(totals.sub > 0, 'sub must be greater than 0');
 assert.strictEqual(totals.gst, Math.round(totals.sub * 0.18), 'GST must be 18% of sub total');
 const svc = totals.sub + totals.gst;
@@ -240,7 +240,7 @@ assert.strictEqual(totals.feeGst, Math.round(totals.fee * 0.18), 'Fee GST must b
 assert.strictEqual(totals.total, svc + totals.fee + totals.feeGst, 'Grand total must equal sum of services, GST, and platform fee');
 
 location.hash = '#/cart';
-global.window.SK_APP.render();
+global.window.VK_APP.render();
 const cartHtml = appContent;
 
 assert.ok(cartHtml.includes('Platinum package'), 'Cart page must display Platinum package');
@@ -252,14 +252,14 @@ console.log('   ✔ Multi-Vendor Cart correctly calculates and displays mixed pa
 console.log('4. Testing 4-Step Planner inline tier switching (Step 3) and review (Step 4)...');
 
 // Open Planner Step 1
-global.window.SK_APP.openPlan(1);
-const pl1 = global.window.SK_APP.getPL();
+global.window.VK_APP.openPlan(1);
+const pl1 = global.window.VK_APP.getPL();
 assert.strictEqual(pl1.step, 1, 'Planner must be on Step 1');
 
 // Step 2: Choose categories
 pl1.cats = ['haldi', 'photo', 'decor'];
-global.window.SK_APP.openPlan(2);
-const pl2 = global.window.SK_APP.getPL();
+global.window.VK_APP.openPlan(2);
+const pl2 = global.window.VK_APP.getPL();
 assert.strictEqual(pl2.step, 2, 'Planner must be on Step 2');
 
 // Step 3: Choose partners & tiers
@@ -268,8 +268,8 @@ pl2.picks = {
   'photo': 'wedding-stories',
   'decor': 'phoolwari'
 };
-global.window.SK_APP.openPlan(3);
-const pl3 = global.window.SK_APP.getPL();
+global.window.VK_APP.openPlan(3);
+const pl3 = global.window.VK_APP.getPL();
 assert.strictEqual(pl3.step, 3, 'Planner must be on Step 3');
 assert.ok(modalContent.includes('class="po-tiers"'), 'Step 3 must render .po-tiers container');
 assert.ok(modalContent.includes('data-act="plan-tier"'), 'Step 3 must render data-act="plan-tier" chips');
@@ -279,7 +279,7 @@ ACT['plan-tier']({
   dataset: { cat: 'haldi', vid: 'haldi-rang', t: 'platinum' }
 }, { stopPropagation: () => {} });
 
-const updatedPL = global.window.SK_APP.getPL();
+const updatedPL = global.window.VK_APP.getPL();
 assert.ok(updatedPL.pkgs && updatedPL.pkgs['haldi'] === 'platinum', 'PL.pkgs["haldi"] must update to platinum');
 
 // Test inline switching to Gold for Photo partner
@@ -290,12 +290,12 @@ ACT['plan-tier']({
 assert.ok(updatedPL.pkgs && updatedPL.pkgs['photo'] === 'gold', 'PL.pkgs["photo"] must update to gold');
 
 // Step 4: Review and Book
-global.window.SK_APP.openPlan(4);
+global.window.VK_APP.openPlan(4);
 assert.ok(modalContent.includes('Platinum'), 'Step 4 review table must list Platinum package for Haldi partner');
 assert.ok(modalContent.includes('Gold'), 'Step 4 review table must list Gold package for Photo partner');
 
 // Test planToCart(): adds selected items with chosen tiers into S.cart
-const addedCount = global.window.SK_APP.planToCart();
+const addedCount = global.window.VK_APP.planToCart();
 assert.strictEqual(addedCount, 3, 'planToCart must add 3 items');
 
 const haldiCart = S_GLOBAL.cart.items.find(x => x.partnerId === 'haldi-rang');

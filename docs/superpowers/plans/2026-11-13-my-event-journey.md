@@ -4,21 +4,21 @@
 
 **Goal:** Replace the static gate/WhatsApp/meeting flow with a living "My Event" journey hub, See My Event composites, a Welcome Conversation with perk, Blueprint approval, live WhatsApp thread, and a split-screen Demo mode dock — per the approved design spec.
 
-**Architecture:** Single-page static demo (one IIFE in `js/app.js`, data in `js/data.js`, styles in `css/styles.css`, shell `index.html`). Hash routing (`#page--id`). State in `localStorage` key `shaadikart-demo-v3`. All 28 `Date.now()` calls replaced with `now()` that reads a demo-clock offset, enabling a 3-minute compressed walkthrough. New routes: `#my-event--{id}`, `#blueprint--{id}`. New dock overlay for Demo mode. No external dependencies, no build step, no npm.
+**Architecture:** Single-page static demo (one IIFE in `js/app.js`, data in `js/data.js`, styles in `css/styles.css`, shell `index.html`). Hash routing (`#page--id`). State in `localStorage` key `vivahkart-demo-v3`. All 28 `Date.now()` calls replaced with `now()` that reads a demo-clock offset, enabling a 3-minute compressed walkthrough. New routes: `#my-event--{id}`, `#blueprint--{id}`. New dock overlay for Demo mode. No external dependencies, no build step, no npm.
 
 **Tech Stack:** Vanilla JS (ES2017+), CSS custom properties, Unsplash photos in `img/`. Node.js (v26) for data-integrity scripts only. Python `http.server` for local preview. Artifact publishing for the live link.
 
-**Spec:** `02_Plans/ShaadiKart_My_Event_Journey_Design_Spec.md`
+**Spec:** `02_Plans/VivahKart_My_Event_Journey_Design_Spec.md`
 
 ## Global Constraints
 
-- **No partner phone number or contact detail may appear anywhere.** Only "Your ShaadiKart host" and ShaadiKart's number 5432112345.
+- **No partner phone number or contact detail may appear anywhere.** Only "Your VivahKart host" and VivahKart's number 5432112345.
 - **Only the first payment is gated.** Balance payments are never locked.
 - **2-hour call clock starts at the enquiry** (event `createdAt`), not the meeting.
 - **If the outbound call is answered, no verification call is needed.** The customer calls 5432112345 only when both outbound attempts are missed.
 - **"Artist's impression, not a photograph of the booked setup"** label on every See My Event screen.
 - **WhatsApp messages: calm, confident, no urgency, no third-party links.** Safety line on every thread: "We never ask for OTP, card number or UPI PIN on WhatsApp."
-- **Visit perk wording: a gift, not a question.** "Your hall hosts a private walk-through and tasting this Saturday, hosted by ShaadiKart. Reserve a seat, no obligation."
+- **Visit perk wording: a gift, not a question.** "Your hall hosts a private walk-through and tasting this Saturday, hosted by VivahKart. Reserve a seat, no obligation."
 - **Demo clock offset** via `now()` replacing every `Date.now()` call. Default speed 1×; Demo mode offers 60× and 180× for partner demos.
 - **Cache-bust** `?v=N` in `index.html` incremented on every publish.
 - **Mobile-first:** all new UI must work at 375 px width.
@@ -49,7 +49,7 @@
 - [ ] **Step 1: Commit all uncommitted work as a baseline**
 
 ```bash
-cd /Users/vikashroy/Desktop/ShaadiKart_Project/04_Website/shaadikart-demo
+cd /Users/vikashroy/Desktop/VivahKart_Project/04_Website/vivahkart-demo
 git add -A
 git commit -m "chore: baseline — Phase 1.3 + 1.4 additions before My Event Journey"
 ```
@@ -150,7 +150,7 @@ A labelled "Demo clock" bar with: current simulated time (formatted), speed butt
 
 - [ ] **Step 7: Add CSS for the dock**
 
-`.demo-dock`: fixed right, top 0, height 100vh, width 320px, z-index above modal backdrop. `.dock-toggle`: fixed bottom-right floating button. When dock is open, `body` gets `padding-right: 320px` on desktop. Mobile: dock is a bottom sheet at 100% width. WhatsApp thread: green-tinted bubbles for ShaadiKart, white for customer. Demo clock bar: amber background strip.
+`.demo-dock`: fixed right, top 0, height 100vh, width 320px, z-index above modal backdrop. `.dock-toggle`: fixed bottom-right floating button. When dock is open, `body` gets `padding-right: 320px` on desktop. Mobile: dock is a bottom sheet at 100% width. WhatsApp thread: green-tinted bubbles for VivahKart, white for customer. Demo clock bar: amber background strip.
 
 - [ ] **Step 8: Ensure dock state survives `render()` and localStorage sync**
 
@@ -243,7 +243,7 @@ A horizontal strip below the bird's-eye view: CSS silhouette figures (simple SVG
 
 - [ ] **Step 4: Implement `perkCard(ev)`**
 
-At the end of Act 3, a gift-styled card: golden border, gift icon, text "Your hall hosts a private walk-through and tasting this Saturday, hosted by ShaadiKart. Reserve a seat, no obligation." Button: "Reserve a seat". Tapping sets `journeyOf(ev).visitRequested = now()`, pushes WA message "Walk-through confirmed", updates the card to show "Reserved ✔".
+At the end of Act 3, a gift-styled card: golden border, gift icon, text "Your hall hosts a private walk-through and tasting this Saturday, hosted by VivahKart. Reserve a seat, no obligation." Button: "Reserve a seat". Tapping sets `journeyOf(ev).visitRequested = now()`, pushes WA message "Walk-through confirmed", updates the card to show "Reserved ✔".
 
 - [ ] **Step 5: Wire Act 3 and perk card into See My Event**
 
@@ -279,11 +279,11 @@ git commit -m "feat: See My Event Act 3 — bird's-eye floor plan, time slider, 
 
 - [ ] **Step 1: Add host card to the Conversation stage in My Event hub**
 
-Warm copy: "{Host name} will call you within 2 hours to hear about your {event type}." Show host photo placeholder (silhouette icon), name, role, years, languages from `journeyOf(ev).host`. Below: the existing meeting scheduling and call status from `gateBox()`, but with updated copy — no "payment is locked" framing, instead "Your ShaadiKart host".
+Warm copy: "{Host name} will call you within 2 hours to hear about your {event type}." Show host photo placeholder (silhouette icon), name, role, years, languages from `journeyOf(ev).host`. Below: the existing meeting scheduling and call status from `gateBox()`, but with updated copy — no "payment is locked" framing, instead "Your VivahKart host".
 
 - [ ] **Step 2: Refactor `gateBox` copy for warmth**
 
-Replace "Payment is locked for now" with "Your booking journey". Replace step labels: "Meeting with ShaadiKart" → "Meet your host, {name}". "ShaadiKart calls you" → "{name} calls you". Keep the functional gate logic unchanged.
+Replace "Payment is locked for now" with "Your booking journey". Replace step labels: "Meeting with VivahKart" → "Meet your host, {name}". "VivahKart calls you" → "{name} calls you". Keep the functional gate logic unchanged.
 
 - [ ] **Step 3: Implement `pageBlueprint(id)` and `blueprintHtml(ev)`**
 
@@ -299,7 +299,7 @@ The `pay` form handler (line ~1820) checks: `gateOn(ev) && !gateOf(ev).unlocked`
 
 - [ ] **Step 6: Push WA messages at conversation milestones**
 
-Host assigned → "{Host}, your ShaadiKart host, will call you within 2 hours." Call missed → "We tried to reach you. You can call us any time on 5432112345." Blueprint ready → "Your blueprint is ready to approve." Payment opened → "You can now pay on the ShaadiKart website." + safety line. Booked → confirmation.
+Host assigned → "{Host}, your VivahKart host, will call you within 2 hours." Call missed → "We tried to reach you. You can call us any time on 5432112345." Blueprint ready → "Your blueprint is ready to approve." Payment opened → "You can now pay on the VivahKart website." + safety line. Booked → confirmation.
 
 - [ ] **Step 7: Add CSS for host card and blueprint**
 

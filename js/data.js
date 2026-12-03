@@ -1,12 +1,12 @@
-/* ShaadiKart concept demo — illustrative data only.
+/* VivahKart concept demo — illustrative data only.
    Photos: Unsplash (free licence), bundled in img/. */
 (function () {
   const img = id => `img/${id}.jpg`;
 
   // One place for the brand. Swap the logo by replacing files in img/brand/ (see img/brand/README.md).
   const BRAND = {
-    name: 'ShaadiKart',
-    parts: ['Shaadi', 'Kart'],                 // two-tone wordmark used when no fullLogo is set
+    name: 'VivahKart',
+    parts: ['Vivah', 'Kart'],                 // two-tone wordmark used when no fullLogo is set
     tagline: 'Plan Everything. Book Everything. Celebrate Everything.',
     mark: 'img/brand/logo-mark.svg',           // icon-only logo (square)
     fullLogo: '',                              // optional full lockup, e.g. 'img/brand/logo-full.svg'
@@ -14,10 +14,11 @@
   };
 
   const PHOTOS = {
-    hero: 'hero-mandap', // cropped from the founder's reference image (01_References/ShaadiKart_Home_Reference.jpg)
+    hero: 'hero-mandap', // cropped from the founder's reference image (01_References/VivahKart_Home_Reference.jpg)
     couple: 'photo-1722952934661-dde241aeb591',
     indiaGate: 'photo-1587474260584-136574528ed5',
     sunset: 'photo-1591969851586-adbbd4accf81',
+    supportAvatar: 'photo-1544785349-c4a5301826fd',
     events: {
       Wedding: 'photo-1587271636175-90d58cdad458',
       Birthday: 'photo-1530103862676-de8c9debad1d',
@@ -29,7 +30,7 @@
     }
   };
 
-  // 12 categories, per Printout 1 / ShadiKart.jpeg section 2. `tile` = colourful photo for the Start Planning step-2 cards.
+  // 12 categories, per Printout 1 / VivahKart.jpeg section 2. `tile` = colourful photo for the Start Planning step-2 cards.
   const CATEGORIES = [
     { id: 'venues', tile: 'photo-1587271407850-8d438ca9fdf2', name: 'Venues & Properties', short: 'Venues', icon: 'landmark', img: 'photo-1768851142332-75f3d1b47452',
       subs: ['Marriage & banquet halls', 'Farmhouses & lawns', 'Hotels & resorts', 'Party halls & rooftops', 'Sports grounds', 'Corporate event spaces'] },
@@ -459,7 +460,7 @@
     default: [{ minDays: 30, pct: 90 }, { minDays: 7, pct: 50 }, { minDays: 0, pct: 0 }]
   };
 
-  // Real Arya Samaj Mandirs (public info only, not ShaadiKart partners). Research: 03_Research/Arya_Samaj_Mandirs_DelhiNCR_2026-11-10.md
+  // Real Arya Samaj Mandirs (public info only, not VivahKart partners). Research: 03_Research/Arya_Samaj_Mandirs_DelhiNCR_2026-11-10.md
   const MANDIR_CHECKED = '10 Nov 2026';
   const MANDIR_COST = { range: '₹5,000 – ₹15,000', note: 'Typical Arya Samaj wedding fee: ceremony, priest and mandir certificate. Food, decor, photography and dakshina are extra. Varies by temple.',
     sources: [['itzeazy (Feb 2026)', 'https://itzeazy.in/blog/2026/02/09/arya-samaj-marriage-fees/'], ['Weddingz (2018)', 'https://weddingz.in/blog/arya-samaj-mandir-in-mumbai-delhi-arya-samaj-marriage-fees/']] };
@@ -549,7 +550,7 @@
     { id: 'rb-peop-16', url: 'photo-1629756048377-09540f52caa1', category: 'people', status: 'archived', title: 'Evening Cocktail Cheers', caption: 'Toast moment with bride and groom friends.', uploadedAt: '20 Sep 2026', size: '3.5 MB' }
   ];
 
-  window.SK_DATA = {
+  window.VK_DATA = {
     img, BRAND, PHOTOS, CATEGORIES, LOCALITIES, EVENT_TYPES, PARTNERS, POLICY,
     MANDIRS, MANDIR_COST, MANDIR_CHECKED, VENUE_ANCHORS, DECOR_PROFILES,
     BUSINESS_LOGIN_BG, SEED_ROYAL_PHOTOS

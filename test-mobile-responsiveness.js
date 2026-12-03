@@ -10,7 +10,7 @@ const indexHtml = fs.readFileSync(path.join(DIR, 'index.html'), 'utf8');
 const stylesCss = fs.readFileSync(path.join(DIR, 'css', 'styles.css'), 'utf8');
 const appJs = fs.readFileSync(path.join(DIR, 'js', 'app.js'), 'utf8');
 
-console.log('📱 Starting ShaadiKart iPhone 15 & 16 (iOS Safari) Mobile Responsiveness Audit...\n');
+console.log('📱 Starting VivahKart iPhone 15 & 16 (iOS Safari) Mobile Responsiveness Audit...\n');
 
 let passedCount = 0;
 

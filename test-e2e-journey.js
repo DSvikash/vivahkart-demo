@@ -37,14 +37,14 @@ global.document = {
 global.navigator = { clipboard: { writeText: () => Promise.resolve() } };
 
 // Load code
-eval(fs.readFileSync('04_Website/shaadikart-demo/js/data.js', 'utf8'));
-eval(fs.readFileSync('04_Website/shaadikart-demo/js/app.js', 'utf8'));
+eval(fs.readFileSync('04_Website/vivahkart-demo/js/data.js', 'utf8'));
+eval(fs.readFileSync('04_Website/vivahkart-demo/js/app.js', 'utf8'));
 
 console.log('--- RUNNING FULL E2E AUTOMATED TESTS ---');
 
 // Test 1: Data completeness
-console.assert(window.SK_DATA.CATEGORIES.length >= 12, 'Must have at least 12 categories');
-console.assert(window.SK_DATA.PARTNERS.length >= 40, 'Must have partners populated');
+console.assert(window.VK_DATA.CATEGORIES.length >= 12, 'Must have at least 12 categories');
+console.assert(window.VK_DATA.PARTNERS.length >= 40, 'Must have partners populated');
 console.log('PASS 1: Core Data structures verified.');
 
 // Test 2: Platform fee logic calculation
@@ -56,7 +56,7 @@ console.assert(fee === 500 && gst === 90, 'Platform fee math check');
 console.log('PASS 2: Platform fee formula verified.');
 
 // Test 3: Guest & budget bounds
-const D = window.SK_DATA;
+const D = window.VK_DATA;
 D.EVENT_TYPES.forEach(t => {
   console.assert(D.PHOTOS.events[t], `Event type ${t} must have an image`);
 });

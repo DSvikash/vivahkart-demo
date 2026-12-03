@@ -46,7 +46,7 @@ global.localStorage = {
 };
 
 eval(dataCode);
-const D = global.window.SK_DATA;
+const D = global.window.VK_DATA;
 assert.ok(D && D.CATEGORIES, 'D.CATEGORIES must load');
 
 // Check haldi category exists in D.CATEGORIES
@@ -80,7 +80,7 @@ console.log('   ✔ Grid layout parity verified for both Desktop (3-col) and Mob
 console.log('4. Verifying Haldi & Mehendi partners...');
 const haldiPartners = D.PARTNERS.filter(p => p.cat === 'haldi');
 assert.strictEqual(haldiPartners.length, 4, 'Must have 4 Haldi partners in Delhi NCR');
-console.log(`   ✔ ${haldiPartners.length} ShaadiKart Verified Haldi partners found:`);
+console.log(`   ✔ ${haldiPartners.length} VivahKart Verified Haldi partners found:`);
 haldiPartners.forEach(p => console.log(`      - ${p.name} (${p.area}, ${p.locality}) ★${p.rating}`));
 
 console.log('\n🎉 ALL HALDI & MEHENDI PROMOTION CHECKS PASSED PERFECTLY!');

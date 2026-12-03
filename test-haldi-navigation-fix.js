@@ -68,7 +68,7 @@ global.localStorage = { getItem: () => null, setItem: () => {}, removeItem: () =
 eval(dataJs);
 eval(appJs);
 
-const ACT = global.window.SK_APP.ACT;
+const ACT = global.window.VK_APP.ACT;
 
 // Execute openPlan(2) to initialize PL
 assert.doesNotThrow(() => {

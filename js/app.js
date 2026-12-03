@@ -1,12 +1,12 @@
-/* ShaadiKart concept demo — customer app. Vanilla JS, hash routing, state in localStorage. */
+/* VivahKart concept demo — customer app. Vanilla JS, hash routing, state in localStorage. */
 (function () {
   'use strict';
-  const D = window.SK_DATA;
-  const GST = 0.18, ADV = 0.25, DAY = 864e5, KEY = 'shaadikart-demo-v3';
+  const D = window.VK_DATA;
+  const GST = 0.18, ADV = 0.25, DAY = 864e5, KEY = 'vivahkart-demo-v3';
   // Demo clock: the dock can shift CLOCK.offset to time-travel; display, SLA and demo-interaction times use now().
   const CLOCK = window.CLOCK = { offset: 0, speed: 1 };
   const now = () => Date.now() + CLOCK.offset;
-  // ShaadiKart platform fee: 0.5% of the cart's total value (services incl. GST) + 18% GST on the fee.
+  // VivahKart platform fee: 0.5% of the cart's total value (services incl. GST) + 18% GST on the fee.
   // Charged once, with the first payment of the booking. Non-refundable.
   const FEE_PCT = 0.005;
   const feeParts = amt => { const fee = Math.round(amt * FEE_PCT), gst = Math.round(fee * 0.18); return { fee, gst, total: fee + gst }; };
@@ -105,7 +105,7 @@
   function seed() {
     const t0 = now();
     const ev = {
-      id: 'SK-EV-24871', name: 'Priya & Arjun Wedding', type: 'Wedding', date: '2027-02-14', guests: 300, locality: 'Delhi',
+      id: 'VK-EV-24871', name: 'Priya & Arjun Wedding', type: 'Wedding', date: '2027-02-14', guests: 300, locality: 'Delhi',
       createdAt: t0 - 20 * DAY, services: [], payments: [], refunds: [], cancellations: [], reschedules: [], tickets: []
     };
     const picks = [['royal-banquet', 'silver'], ['phoolwari', 'silver'], ['candid-frames', 'silver'], ['mithaas', 'silver'], ['glam-neha', 'silver'], ['sound-wave', 'silver']];
@@ -271,11 +271,11 @@
     ev.tickets.map(t => ticketStatus(t)[1]).join(), gateSig(ev)
   ].join('|')).join('#');
 
-  /* ---------- Pre-payment gate: meeting, ShaadiKart call, verification call, executive unlock ---------- */
-  // Order: partners confirm -> customer reviews replies -> mandatory meeting with ShaadiKart staff -> ShaadiKart calls
+  /* ---------- Pre-payment gate: meeting, VivahKart call, verification call, executive unlock ---------- */
+  // Order: partners confirm -> customer reviews replies -> mandatory meeting with VivahKart staff -> VivahKart calls
   // (max 2 attempts, back to back, within 2 hours of the customer's enquiry; if answered no verification call is needed,
-  // otherwise the customer calls 5432112345) -> after the meeting is held a ShaadiKart executive unlocks payment ->
-  // a ShaadiKart executive unlocks payment. Only the first payment is gated.
+  // otherwise the customer calls 5432112345) -> after the meeting is held a VivahKart executive unlocks payment ->
+  // a VivahKart executive unlocks payment. Only the first payment is gated.
   const CALL_NO = '5432112345', SLA_MS = 2 * 3600e3;
   const SLOTS = ['10:00 am', '11:00 am', '12:00 pm', '2:00 pm', '3:00 pm', '4:00 pm', '5:00 pm', '6:00 pm'];
   const MODES = ['Video call', 'Phone call', 'Visit our Delhi NCR office'];
@@ -313,18 +313,18 @@
       ['Payment opens', 'After you approve your Blueprint']
     ];
     const steps = `<ol class="gate-steps">${labels.map(([a, b], i) => `<li class="${flags[i] ? 'done' : i === cur ? 'cur' : ''}"><span class="gs-n">${flags[i] ? ic('check') : i + 1}</span><span><b>${a}</b><small>${esc(b)}</small></span></li>`).join('')}</ol>`;
-    const log = g.calls.length ? `<div class="gate-log">${g.calls.map(c => `<div><span>${ic('phone')}ShaadiKart call ${c.n} of 2 · ${hhmm(c.t)}</span><b class="${c.result === 'Answered' ? 'ok' : 'miss'}">${c.result ? (c.result === 'Answered' ? 'Answered' : 'Missed') : 'Ringing…'}</b></div>`).join('')}</div>` : `<p class="gate-p">Our executive will call you by <b>${hhmm(dueBy(ev))}</b>, within 2 hours of your enquiry. We try twice, back to back, so please keep your phone nearby.</p>`;
+    const log = g.calls.length ? `<div class="gate-log">${g.calls.map(c => `<div><span>${ic('phone')}VivahKart call ${c.n} of 2 · ${hhmm(c.t)}</span><b class="${c.result === 'Answered' ? 'ok' : 'miss'}">${c.result ? (c.result === 'Answered' ? 'Answered' : 'Missed') : 'Ringing…'}</b></div>`).join('')}</div>` : `<p class="gate-p">Our executive will call you by <b>${hhmm(dueBy(ev))}</b>, within 2 hours of your enquiry. We try twice, back to back, so please keep your phone nearby.</p>`;
     let main = '';
-    if (st === 'meeting') main = `<p class="gate-p">To keep every booking safe and personal, each customer meets a ShaadiKart executive before paying. It takes about 20 minutes.</p><button type="button" class="btn btn-gold btn-block" data-act="meet-open" data-ev="${ev.id}">${ic('calendar')}Schedule your meeting</button>`;
-    else if (st === 'meeting-wait') main = `<div class="gate-card">${ic('calendarCheck')}<div><b>${fmtDate(m.date)} · ${esc(m.time)}</b><span>${esc(m.mode)} with a ShaadiKart executive${m.changes ? ` · rescheduled ${m.changes}×` : ''}</span></div></div>
+    if (st === 'meeting') main = `<p class="gate-p">To keep every booking safe and personal, each customer meets a VivahKart executive before paying. It takes about 20 minutes.</p><button type="button" class="btn btn-gold btn-block" data-act="meet-open" data-ev="${ev.id}">${ic('calendar')}Schedule your meeting</button>`;
+    else if (st === 'meeting-wait') main = `<div class="gate-card">${ic('calendarCheck')}<div><b>${fmtDate(m.date)} · ${esc(m.time)}</b><span>${esc(m.mode)} with a VivahKart executive${m.changes ? ` · rescheduled ${m.changes}×` : ''}</span></div></div>
       <p class="gate-p">We have sent the details to your mobile. You can change the slot any time before the meeting.</p>
       <button type="button" class="btn btn-ghost btn-block" data-act="meet-open" data-ev="${ev.id}">Reschedule meeting</button>`;
     else if (st !== 'open') main = `<div class="gate-card ok">${ic('calendarCheck')}<div><b>Meeting completed</b><span>${fmtDate(m.date)} · ${esc(m.mode)}</span></div></div>`;
     let callPart;
-    if (st === 'unlock') callPart = `${log}<div class="gate-card ok">${ic('shield')}<div><b>Thank you, you are verified</b><span>${ans ? 'We spoke on our call, so you do not need to call us.' : `We received your call at ${hhmm(g.inbound.t)}.`} ${journeyOf(ev).blueprintApproved ? 'A ShaadiKart executive is opening payment now.' : 'Next, review and approve your Blueprint.'}</span></div></div>`;
+    if (st === 'unlock') callPart = `${log}<div class="gate-card ok">${ic('shield')}<div><b>Thank you, you are verified</b><span>${ans ? 'We spoke on our call, so you do not need to call us.' : `We received your call at ${hhmm(g.inbound.t)}.`} ${journeyOf(ev).blueprintApproved ? 'A VivahKart executive is opening payment now.' : 'Next, review and approve your Blueprint.'}</span></div></div>`;
     else if (ans) callPart = `${log}<div class="gate-card ok">${ic('shield')}<div><b>Thank you for speaking with us</b><span>You do not need to call us back. After your meeting, review and approve your Blueprint.</span></div></div>`;
     else callPart = `${log}<p class="gate-p">${callOk ? 'We could not reach you on our two calls. ' : ''}${callOk ? 'Please call us' : 'If you would rather not wait, you can call us'} from your registered mobile. This is how we confirm it is really you.</p>
-          <a class="callno" href="tel:${CALL_NO}">${ic('phone')}<span><small>Call ShaadiKart</small><b>${CALL_NO}</b></span></a>
+          <a class="callno" href="tel:${CALL_NO}">${ic('phone')}<span><small>Call VivahKart</small><b>${CALL_NO}</b></span></a>
           <button type="button" class="btn btn-gold btn-block" data-act="call-us" data-ev="${ev.id}">I have called ${CALL_NO} <small style="opacity:.8">(demo)</small></button>`;
     const act = main + callPart;
     return `<div class="gate"><div class="gate-h">${ic('shield')}<div><b>Your booking journey</b><small>A few quick steps keep your booking safe</small></div></div>${steps}<div class="gate-act">${act}</div>
@@ -334,7 +334,7 @@
   function meetingModal(ev) {
     const g = gateOf(ev), m = g.meeting, min = isoPlus(1), max = new Date(ev.date) > new Date(min) ? ev.date : '';
     openModal(m ? 'Reschedule your meeting' : 'Schedule your meeting', `<form data-form="meeting" data-ev="${ev.id}" class="modal-b" style="padding:0">
-      <p style="margin:0;color:var(--muted)">A short meeting with a ShaadiKart executive about your ${esc(ev.type.toLowerCase())}. This step is required before payment.</p>
+      <p style="margin:0;color:var(--muted)">A short meeting with a VivahKart executive about your ${esc(ev.type.toLowerCase())}. This step is required before payment.</p>
       <label class="field">Date<input type="date" name="date" required min="${min}" ${max ? `max="${max}"` : ''} value="${m ? esc(m.date) : min}"></label>
       <label class="field">Time<select name="time">${SLOTS.map(x => `<option ${m && m.time === x ? 'selected' : ''}>${x}</option>`).join('')}</select></label>
       <label class="field">How would you like to meet?<select name="mode">${MODES.map(x => `<option ${m && m.mode === x ? 'selected' : ''}>${x}</option>`).join('')}</select></label>
@@ -395,7 +395,7 @@
     'Card EMI': '<svg viewBox="0 0 56 34" aria-hidden="true"><rect width="56" height="34" rx="7" fill="#22105a"/><rect x="7" y="9" width="12" height="9" rx="1.5" fill="#f7c548"/><text x="24" y="17" font-family="Arial,Helvetica,sans-serif" font-weight="800" font-size="10" fill="#fff">EMI</text><path d="M8 25h40" stroke="#c9b8fb" stroke-width="2" stroke-linecap="round" stroke-dasharray="6 4"/></svg>',
     Cash: '<svg viewBox="0 0 56 34" aria-hidden="true"><rect x=".5" y=".5" width="55" height="33" rx="7" fill="#fff6dc" stroke="#f6dc9a"/><rect x="8" y="8" width="40" height="18" rx="3" fill="#7cc79a" stroke="#2f8a57"/><circle cx="28" cy="17" r="6" fill="#e9f6ef" stroke="#2f8a57"/><text x="28" y="20.5" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="9" fill="#1f5f3c">₹</text></svg>'
   };
-  // Researched limits (see 03_Research/ShaadiKart_Payment_Model_Research_2026-11-10.md): UPI ₹1 lakh per payment,
+  // Researched limits (see 03_Research/VivahKart_Payment_Model_Research_2026-11-10.md): UPI ₹1 lakh per payment,
   // cards and net banking ₹5 lakh per payment, NEFT no cap, RTGS from ₹2 lakh. Treat as guidance; the bank decides.
   const UPI_LIMIT = 100000, CARD_LIMIT = 500000, RTGS_MIN = 200000;
   const payOptions = amt => {
@@ -405,7 +405,7 @@
       { id: 'Net banking', sub: 'All major Indian banks', ok: within, note: within ? `Up to ${inr(CARD_LIMIT)} per payment` : `Above ${inr(CARD_LIMIT)}. Please use bank transfer` },
       { id: 'Card', sub: 'Credit or debit · Visa, Mastercard, RuPay', ok: within, note: within ? `Up to ${inr(CARD_LIMIT)} per payment, subject to your card limit` : `Above ${inr(CARD_LIMIT)}. Please use bank transfer` },
       { id: 'Card EMI', sub: 'Spread over 3 to 12 months with your card issuer', ok: within && amt >= 10000, note: 'Interest and fees as per your card issuer' },
-      { id: 'Bank transfer', sub: 'NEFT or RTGS to your ShaadiKart payment account', ok: true, note: amt >= RTGS_MIN ? `RTGS works from ${inr(RTGS_MIN)}, with no upper limit` : `NEFT has no limit. RTGS starts at ${inr(RTGS_MIN)}` },
+      { id: 'Bank transfer', sub: 'NEFT or RTGS to your VivahKart payment account', ok: true, note: amt >= RTGS_MIN ? `RTGS works from ${inr(RTGS_MIN)}, with no upper limit` : `NEFT has no limit. RTGS starts at ${inr(RTGS_MIN)}` },
       { id: 'Cash', sub: 'Pay the partner in cash and get their receipt', ok: true, note: 'Paid directly to the partner' }
     ];
   };
@@ -588,7 +588,7 @@
         </div>`;
     } else if (step === 2) {
       body = `<h4 class="plan-h">Which services do you need for your ${esc(d.type.toLowerCase())}?</h4>
-        <p class="note" style="margin:-6px 0 0">${ic('info')}<span>Tap a service to open it and pick as many as you like. Next, we suggest ShaadiKart Verified partners near ${esc(d.locality === 'Delhi' ? 'New Delhi' : d.locality)} for each one.</span></p>
+        <p class="note" style="margin:-6px 0 0">${ic('info')}<span>Tap a service to open it and pick as many as you like. Next, we suggest VivahKart Verified partners near ${esc(d.locality === 'Delhi' ? 'New Delhi' : d.locality)} for each one.</span></p>
         <div class="plan-tabs" id="plan-tabs" role="tablist">${planTabs()}</div>
         ${d.view === 'main'
           ? `<div class="plan-cats plan-cats-main">${PLAN_MAIN.map(id => planTile(catOf(id))).join('')}${planOthersTile()}</div>`
@@ -650,12 +650,12 @@
         <div class="tbl-wrap"><table class="tbl plan-rv"><thead><tr><th>Service</th><th>Partner</th><th class="r">Amount</th></tr></thead><tbody>
           ${lines.map(l => `<tr><td><span class="rv-svc"><span class="rv-ph" ${bg(catOf(l.c).tile || catOf(l.c).img, 200)}></span>${esc(catOf(l.c).short)}</span></td><td><span class="rv-svc"><span class="rv-ph" ${bg(l.v.photos[0], 200)}></span><span><b>${esc(l.v.name)}</b><br><small>${esc(planPkg(l.v).name)} · ★ ${l.v.rating}${l.v.offer ? ` · ${l.v.offer}% off` : ''}</small>${l.v.perPlate ? `<br><small>${dietDot(d.diet)}${inr(l.unit)} per plate × ${d.guests} guests</small>` : ''}</span></span></td><td class="r">${inr(l.price)}</td></tr>`).join('')}
           <tr><td colspan="2">GST on services (18%, illustrative)</td><td class="r">${inr(gst)}</td></tr>
-          <tr><td colspan="2">ShaadiKart platform fee (0.5%)</td><td class="r">${inr(fp.fee)}</td></tr>
+          <tr><td colspan="2">VivahKart platform fee (0.5%)</td><td class="r">${inr(fp.fee)}</td></tr>
           <tr><td colspan="2">GST on platform fee (18%)</td><td class="r">${inr(fp.gst)}</td></tr>
           <tr><td colspan="2"><b>Estimated total</b></td><td class="r"><b>${inr(total)}</b></td></tr></tbody></table></div>
-        <div class="care-line">${ic('medical')}<span><b>ShaadiKart Care included:</b> free priority medical help on your ${PL.type === 'Wedding' ? 'wedding' : 'event'} day (demo promise).</span></div>
+        <div class="care-line">${ic('medical')}<span><b>VivahKart Care included:</b> free priority medical help on your ${PL.type === 'Wedding' ? 'wedding' : 'event'} day (demo promise).</span></div>
         ${queryField(d.query != null ? d.query : S.cart.query, 'pl')}
-        <div class="soft-note">${ic('heart')}<div><b>Nothing to pay right now.</b><p>We will first check your date with each partner and bring you their confirmations. Once they have said yes, you can secure your booking with a 25% advance (${inr(adv + fp.total)}, including the ShaadiKart platform fee). If a partner is not free on your date, we will help you find another one, and the rest of your booking carries on as planned.${cartCount() ? ' Services already in your cart are included too.' : ''}</p><small>The platform fee is 0.5% of your total cart value plus GST. It is collected once, with your first payment.</small></div></div>`;
+        <div class="soft-note">${ic('heart')}<div><b>Nothing to pay right now.</b><p>We will first check your date with each partner and bring you their confirmations. Once they have said yes, you can secure your booking with a 25% advance (${inr(adv + fp.total)}, including the VivahKart platform fee). If a partner is not free on your date, we will help you find another one, and the rest of your booking carries on as planned.${cartCount() ? ' Services already in your cart are included too.' : ''}</p><small>The platform fee is 0.5% of your total cart value plus GST. It is collected once, with your first payment.</small></div></div>`;
     }
     const nextOk = step !== 2 || d.cats.length > 0;
     const foot = `<div class="plan-f">
@@ -704,7 +704,7 @@
               <span class="lv-t"><b>${esc(x.name)}</b><small>${esc(x.area)}, ${esc(x.locality)}</small><span class="lv-m"><span class="stars">${ic('star')}${x.rating}</span><span class="lv-rate">${rate(x)}</span>${x.offer ? `<span class="tag tag-gold">${x.offer}% off</span>` : ''}</span></span>
               ${(pl.picks && pl.picks[LV.cat] === x.id) ? `<i class="ck on">${ic('check')}</i>` : ''}</button>`).join('')}</div>
           <div class="lv-detail" id="lv-detail">
-            <div class="lv-dh"><h4>${esc(v.name)}</h4><div class="lv-dm"><span class="tag tag-green">${ic('shield')}ShaadiKart Verified</span><span class="stars">${ic('star')}${v.rating} <small>(${v.reviews} reviews)</small></span><span>${ic('pin')} ${esc(v.area)}, ${esc(v.locality)}</span></div></div>
+            <div class="lv-dh"><h4>${esc(v.name)}</h4><div class="lv-dm"><span class="tag tag-green">${ic('shield')}VivahKart Verified</span><span class="stars">${ic('star')}${v.rating} <small>(${v.reviews} reviews)</small></span><span>${ic('pin')} ${esc(v.area)}, ${esc(v.locality)}</span></div></div>
             ${v.menu
               ? `${tierPick(v, tier, diet, 'lv-tier')}<h5 class="lv-h">${ic('utensils')}What is in the ${esc(pk.name)} package ${v.menuNV ? `<span class="diet-switch mini">${['veg', 'nonveg'].map(x => `<button class="${diet === x ? 'on' : ''}" data-act="lv-diet" data-diet="${x}">${dietDot(x)}${dietLabel(x)}</button>`).join('')}</span>` : `<span class="diet-switch mini"><span class="tag tag-grey">${dietDot('veg')}Pure veg</span></span>`}</h5>${menuHtml(v, tier, diet)}`
               : `<div class="lv-pk tiers" role="radiogroup" aria-label="Package options">${v.packages.map(p => `<button type="button" class="lv-tier-btn ${p.id === tier ? 'on' : ''}" data-act="lv-tier" data-t="${p.id}" role="radio" aria-checked="${p.id === tier}" style="cursor:pointer;text-align:left;background:${p.id === tier ? 'linear-gradient(180deg, #fffcf5 0%, #ffffff 100%)' : '#fff'};border:2px solid ${p.id === tier ? 'var(--gold-600)' : 'var(--line)'};border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:6px;width:100%;box-shadow:${p.id === tier ? '0 6px 18px rgba(217,119,6,.2)' : 'none'};transition:all .18s"><div style="display:flex;justify-content:space-between;align-items:center;width:100%"><b style="font-size:15px;color:var(--plum-950)">${esc(p.name)}</b><span style="font-size:15px;font-weight:700;color:var(--primary)">${v.perPlate ? `${inr(unitPrice(v, p, diet))} <small style="font-size:11px;color:var(--muted)">/ plate</small>` : inr(unitPrice(v, p))}</span></div><ul class="lv-inc" style="margin:4px 0 0;padding-left:14px;font-size:12.5px;color:#4a4068">${p.includes.map(x => `<li>${esc(x)}</li>`).join('')}</ul></button>`).join('')}</div>`}
@@ -736,36 +736,36 @@
   /* ---------- Chat assistant (demo, rule-based: no AI service is connected) ---------- */
   const CHAT_KB = [
     [/book|how.*work|process|start/, 'Add partners to one event cart (or use Start Planning), add any questions, and send your requests. Each partner confirms your date and replies to your questions. Once you confirm their replies, you pay a 25% advance, and every service is booked separately.'],
-    [/fee|commission|platform/, 'The ShaadiKart platform fee is 0.5% of your total cart value plus 18% GST. It is charged once, with your first payment, and is not refundable.'],
+    [/fee|commission|platform/, 'The VivahKart platform fee is 0.5% of your total cart value plus 18% GST. It is charged once, with your first payment, and is not refundable.'],
     [/pay|upi|card|emi|net ?bank|neft|rtgs|cash/, 'You can pay by UPI (up to ₹1,00,000 per payment; larger amounts are split), net banking or card (up to ₹5,00,000), card EMI, or bank transfer (NEFT or RTGS) for big amounts. Cash is for small balances paid to the partner.'],
     [/cancel|refund/, 'You can cancel one service without cancelling the others. Refunds follow each partner\'s policy and return to your original payment method in 5 to 7 working days. Track them under My Bookings, Refund tracker.'],
     [/resched|new date|change.*date/, 'Open My Bookings, then Reschedule. Each partner accepts the new date separately, and your current date stays until they all do.'],
-    [/care|medical|emergency|doctor|ambulance/, 'ShaadiKart Care gives you free priority medical help on your wedding day for every booking: an on-call doctor and ambulance coordination to your venue.'],
+    [/care|medical|emergency|doctor|ambulance/, 'VivahKart Care gives you free priority medical help on your wedding day for every booking: an on-call doctor and ambulance coordination to your venue.'],
     [/plate|veg|menu|food|cater|standard|premium/, 'Venues and caterers are priced per plate, with separate veg and non-veg rates. Packages come as Standard, Premium and Premium Plus. Open a partner to see every food type in each package.'],
     [/room|stay|hotel|accommodat/, 'Venue pages list their rooms, room types, rate per night and check-in and check-out times. Add your room needs in the questions box before you send your request.'],
     [/pandit|kundli|astro|muhurat|mandir|temple|arya/, 'Find Pandit Ji, Kundli matching, astrology and muhurat under Pandit Ji & Spiritual. The Mandir page lists real Arya Samaj Mandirs with their sources. They are public information and cannot be booked here yet.'],
     [/kitty/, 'Kitty Party Packages are priced per package for a stated number of guests (for example up to 15, 25 or 40) and include the lounge, snacks, games and decor.'],
     [/haldi|mehendi|mehndi|henna/, 'Haldi & Mehendi has haldi decor and setups plus mehendi artists. Open any partner to see their past work.'],
-    [/verified/, 'ShaadiKart Verified marks partners we check before they appear on ShaadiKart (demo wording for this concept).'],
+    [/verified/, 'VivahKart Verified marks partners we check before they appear on VivahKart (demo wording for this concept).'],
     [/human|agent|support|complain|dispute|help|talk/, 'Of course. You can raise a ticket under My Bookings, Support, or use Help, Contact us, and our team will get back to you.']
   ];
-  const CHAT_CHIPS = ['How booking works', 'Platform fee', 'Payment options', 'Cancel one service', 'ShaadiKart Care', 'Menus and per plate', 'Talk to support'];
+  const CHAT_CHIPS = ['How booking works', 'Platform fee', 'Payment options', 'Cancel one service', 'VivahKart Care', 'Menus and per plate', 'Talk to support'];
   let CHAT = null;
-  const chatReply = t => { const hit = CHAT_KB.find(([re]) => re.test(t.toLowerCase())); return hit ? hit[1] : 'I am a demo assistant, so I may not know that one yet. I can help with booking, fees, payments, cancellations, menus, rooms and ShaadiKart Care, or you can raise a ticket for the team.'; };
+  const chatReply = t => { const hit = CHAT_KB.find(([re]) => re.test(t.toLowerCase())); return hit ? hit[1] : 'I am a demo assistant, so I may not know that one yet. I can help with booking, fees, payments, cancellations, menus, rooms and VivahKart Care, or you can raise a ticket for the team.'; };
   function chatRender() {
     const root = $('#chat-root'), fab = $('#chat-fab');
     if (!CHAT || !CHAT.open) { root.innerHTML = ''; fab.hidden = false; return; }
     fab.hidden = true;
     const last = CHAT.msgs[CHAT.msgs.length - 1];
-    root.innerHTML = `<div class="chat" role="dialog" aria-label="ShaadiKart Assistant">
-      <div class="chat-h"><span class="chat-av">${ic('message')}</span><div><b>ShaadiKart Assistant</b><small>Demo assistant · replies instantly</small></div><button class="x-btn" data-act="chat-close" aria-label="Close chat">${ic('x')}</button></div>
+    root.innerHTML = `<div class="chat" role="dialog" aria-label="VivahKart Assistant">
+      <div class="chat-h"><span class="chat-av">${ic('message')}</span><div><b>VivahKart Assistant</b><small>Demo assistant · replies instantly</small></div><button class="x-btn" data-act="chat-close" aria-label="Close chat">${ic('x')}</button></div>
       <div class="chat-b" id="chat-b">${CHAT.msgs.map(m => `<div class="cm ${m.f}">${esc(m.t)}</div>`).join('')}</div>
       <div class="chat-chips">${CHAT_CHIPS.map(c => `<button class="chip" data-act="chat-q" data-q="${esc(c)}">${esc(c)}</button>`).join('')}${last && last.f === 'bot' && /ticket/.test(last.t) ? `<a class="chip on" href="#/bookings/_/support">Go to Support</a>` : ''}</div>
       <form class="chat-f" data-form="chat"><input name="m" placeholder="Ask about booking, fees, payments…" autocomplete="off" aria-label="Your message"><button class="btn btn-primary btn-sm" type="submit">Send</button></form></div>`;
     const b = $('#chat-b'); b.scrollTop = b.scrollHeight;
   }
   function chatOpen() {
-    if (!CHAT) CHAT = { open: true, msgs: [{ f: 'bot', t: 'Namaste! I am the ShaadiKart assistant. Ask me about booking, fees, payments, menus, rooms or cancellations, or pick a topic below.' }] };
+    if (!CHAT) CHAT = { open: true, msgs: [{ f: 'bot', t: 'Namaste! I am the VivahKart assistant. Ask me about booking, fees, payments, menus, rooms or cancellations, or pick a topic below.' }] };
     CHAT.open = true; chatRender(); const i = $('#chat-root input'); if (i) i.focus();
   }
   function chatSend(t) {
@@ -863,7 +863,7 @@
     const navA = (h, l, on) => `<a href="${h}" class="${on ? 'on' : ''}">${l}</a>`;
     $('#site-header').className = p0 === '' ? 'over' : '';
     $('#site-header').innerHTML = `<div class="wrap hdr">
-      <a href="#/" class="brand" aria-label="ShaadiKart home">${logo(true)}<small>${esc(B.tagline)}</small></a>
+      <a href="#/" class="brand" aria-label="VivahKart home">${logo(true)}<small>${esc(B.tagline)}</small></a>
       <label class="loc">${ic('pin')}<span class="sr-only">Location</span>
         <select data-change="locality" aria-label="Location">
           ${D.LOCALITIES.map(l => `<option ${S.locality === l ? 'selected' : ''}>${l === 'Delhi' ? 'New Delhi' : l}</option>`).join('')}
@@ -901,8 +901,8 @@
       <div>${logo(true)}<p style="margin:10px 0 0;font-size:13.5px">${esc(B.tagline)}</p><div class="script">One Platform. Every Event. One Cart.</div></div>
       <div><h4>Explore</h4>${D.CATEGORIES.slice(0, 5).map(c => `<a href="#/category/${c.id}">${esc(c.name)}</a>`).join('')}<a href="#/categories">All categories</a></div>
       <div><h4>Your event</h4><a href="#/cart">My Cart</a><a href="#/wishlist">Wishlist</a><a href="#/bookings">My Bookings</a><a href="#/bookings/_/refunds">Refund tracker</a><a href="#/bookings/_/support">Help &amp; support</a></div>
-      <div><h4>ShaadiKart</h4><a href="#/about">About Us</a><a href="#/partners">Our Partners</a><a href="#/offers">Offers</a><button data-act="business-login">Business Login</button><button data-act="reset">Reset demo data</button></div>
-    </div><div class="foot-bottom">© 2026 ShaadiKart (working name) · Concept demo with illustrative partners, prices and payments · Photos from Unsplash</div>`;
+      <div><h4>VivahKart</h4><a href="#/about">About Us</a><a href="#/partners">Our Partners</a><a href="#/offers">Offers</a><button data-act="business-login">Business Login</button><button data-act="reset">Reset demo data</button></div>
+    </div><div class="foot-bottom">© 2026 VivahKart · Concept demo with illustrative partners, prices and payments · Photos from Unsplash</div>`;
   }
 
   /* ---------- phone mockups ---------- */
@@ -934,7 +934,7 @@
   function vcard(v) {
     const c = catOf(v.cat);
     return `<article class="vcard">
-      <div class="ph-wrap"><a href="#/partner/${v.id}" class="ph" ${bg(v.photos[0], 600)} aria-label="${esc(v.name)}"><span class="tag tag-green">${ic('shield')}ShaadiKart Verified</span></a>${heartBtn(v.id)}</div>
+      <div class="ph-wrap"><a href="#/partner/${v.id}" class="ph" ${bg(v.photos[0], 600)} aria-label="${esc(v.name)}"><span class="tag tag-green">${ic('shield')}VivahKart Verified</span></a>${heartBtn(v.id)}</div>
       <div class="body">
         <div class="meta"><span>${esc(c.short)}</span>·<span>${esc(v.area)}, ${esc(v.locality)}</span></div>
         <h3><a href="#/partner/${v.id}" style="color:inherit">${esc(v.name)}</a></h3>
@@ -990,13 +990,13 @@
           </div>
         </div>
         <div class="tcard whyc" id="why">
-          <div class="tc-h"><h3>${ic('gem')}Why Choose ShaadiKart?</h3></div>
+          <div class="tc-h"><h3>${ic('gem')}Why Choose VivahKart?</h3></div>
           <div class="why4">
-            <div>${ic('shield')}<b>ShaadiKart Verified</b><span>Partners &amp; Reviews</span></div>
+            <div>${ic('shield')}<b>VivahKart Verified</b><span>Partners &amp; Reviews</span></div>
             <div>${ic('receipt')}<b>Transparent Pricing</b><span>No Hidden Charges</span></div>
             <a href="#/cart">${ic('cart')}<b>One Cart for</b><span>All Services</span></a>
             <a href="#/bookings/_/support">${ic('headset')}<b>24x7 Support</b><span>Always Here</span></a>
-            <button class="why-care" data-act="care">${ic('medical')}<span><b>ShaadiKart Care</b> Free priority medical help on your wedding day</span></button>
+            <button class="why-care" data-act="care">${ic('medical')}<span><b>VivahKart Care</b> Free priority medical help on your wedding day</span></button>
           </div>
         </div>
       </div>
@@ -1011,29 +1011,29 @@
     const what = [
       ['cart', 'One Event, One Cart', 'Add a venue, décor, photographer, caterer, music, makeup and more to a single event cart and see one clear total.', 'saf'],
       ['receipt', 'Prices you can read', 'Venues and caterers are priced per plate, with veg and non-veg rates, so you can see the cost for your guest count at a glance. GST and our platform fee are shown up front.', 'ros'],
-      ['shield', 'ShaadiKart Verified partners', 'Every partner you see carries the ShaadiKart Verified badge, so you know exactly who you are booking.', 'pur'],
+      ['shield', 'VivahKart Verified partners', 'Every partner you see carries the VivahKart Verified badge, so you know exactly who you are booking.', 'pur'],
       ['flame', 'Rituals and tradition', 'From Pandit Ji and Kundli matching to muhurat and mandir weddings, spiritual services sit right beside the rest of your plan.', 'gold'],
-      ['medical', 'ShaadiKart Care', 'Free priority medical help on your wedding day for every booking, so the celebration stays a celebration.', 'ros'],
+      ['medical', 'VivahKart Care', 'Free priority medical help on your wedding day for every booking, so the celebration stays a celebration.', 'ros'],
       ['calendarCheck', 'Booked partner by partner', 'Each partner confirms your date on their own. If one cannot make it, the rest of your booking carries on, and you can cancel or reschedule one service without touching the others.', 'saf']
     ];
     const steps = [['Tell us about your event', 'Date, guests, city and budget.'], ['Compare partners', 'See rates, ratings, artists and their work.'], ['Book partner by partner', 'Each one confirms your date before you pay.'], ['Celebrate', 'Track everything in one place, with support when you need it.']];
     const values = [['Clarity', 'No hidden charges and no jargon.'], ['Care', 'We look after the details, and after you.'], ['Respect for tradition', 'Every family does it differently, and we make room for that.'], ['Fair to partners', 'Clear terms and timely payments, so good partners grow with us.']];
     return `<section class="about-hero" ${bg('hero-mandap', 1800)}><div class="wrap about-hero-in">
-        <span class="tag tag-gold">${ic('heart')}About ShaadiKart</span>
+        <span class="tag tag-gold">${ic('heart')}About VivahKart</span>
         <h1>Every shaadi is a story.<br><span class="script">We help you plan it in one place.</span></h1>
-        <p>ShaadiKart brings venues, décor, photographers, caterers, Pandit Ji and more together in one cart, with clear prices and partners we stand behind.</p>
+        <p>VivahKart brings venues, décor, photographers, caterers, Pandit Ji and more together in one cart, with clear prices and partners we stand behind.</p>
         <div class="about-cta"><button class="btn btn-gold" data-act="plan" data-step="1">Start Planning Now ${ic('arrowRight')}</button><a class="btn btn-ghost" href="#/partners">Meet our partners</a></div>
       </div></section>
 
       <section class="about-why"><div class="wrap about-two">
         <div><h2 class="about-h">Why we exist</h2>
           <p>Planning a wedding in India usually means dozens of phone calls, scattered Instagram pages and quotes that never quite match. Families spend weeks chasing dates, comparing prices that cannot be compared, and worrying about deposits.</p>
-          <p>We started ShaadiKart to take that weight off. One place to discover, compare and book everything a celebration needs, with the warmth of a family planner and the clarity of a good app.</p>
+          <p>We started VivahKart to take that weight off. One place to discover, compare and book everything a celebration needs, with the warmth of a family planner and the clarity of a good app.</p>
           <p>We begin with weddings and grow to every milestone around them: engagements, birthdays, anniversaries and the rituals that make each one meaningful.</p></div>
         <div class="about-photo" ${bg(D.PHOTOS.couple, 900)} role="img" aria-label="A couple in wedding attire"><span class="script">One Platform. Every Event. One Cart.</span></div>
       </div></section>
 
-      <section class="about-what"><div class="wrap"><h2 class="about-h center">What ShaadiKart gives you</h2>
+      <section class="about-what"><div class="wrap"><h2 class="about-h center">What VivahKart gives you</h2>
         <div class="about-cards">${what.map(([i, t, x, tone]) => `<article class="about-card ${tone}"><span class="ac-ic">${ic(i)}</span><h3>${t}</h3><p>${x}</p>${mandala}</article>`).join('')}</div></div></section>
 
       <section class="about-how"><div class="wrap"><h2 class="about-h center">How it works</h2>
@@ -1046,10 +1046,10 @@
         <div><h2 class="about-h">Where we are</h2>
           <p>We are starting in Delhi NCR: New Delhi, Gurugram, Noida, Ghaziabad and Faridabad. After that, city by city, only as fast as we can keep quality high.</p>
           <div class="about-cities">${['New Delhi', 'Gurugram', 'Noida', 'Ghaziabad', 'Faridabad'].map(c => `<span class="chip on">${ic('pin')}${c}</span>`).join('')}${['Jaipur', 'Mumbai', 'Pune'].map(c => `<span class="chip">${c} · soon</span>`).join('')}</div></div>
-        <div class="about-partner"><h3>Run a venue, studio, kitchen or mandap?</h3><p>ShaadiKart brings you customers who are ready to book, simple tools to manage requests, and clear terms.</p><button class="btn btn-gold" data-act="partner-login">${ic('store')}Partner login</button></div>
+        <div class="about-partner"><h3>Run a venue, studio, kitchen or mandap?</h3><p>VivahKart brings you customers who are ready to book, simple tools to manage requests, and clear terms.</p><button class="btn btn-gold" data-act="partner-login">${ic('store')}Partner login</button></div>
       </div></section>
 
-      <div class="wrap"><p class="note about-note">${ic('info')}<span>ShaadiKart is a concept demo. Partners, prices and ratings shown on this site are illustrative.</span></p></div>`;
+      <div class="wrap"><p class="note about-note">${ic('info')}<span>VivahKart is a concept demo. Partners, prices and ratings shown on this site are illustrative.</span></p></div>`;
   }
 
   function pageMandir() {
@@ -1063,9 +1063,9 @@
     <div class="wrap">
       <div class="mandir-top">
         <div class="box mandir-cost"><span class="tag tag-gold">${ic('receipt')}Typical cost</span><b>${esc(C.range)}</b><p>${esc(C.note)}</p><small>Sources: ${src(C.sources)}</small></div>
-        <div class="box mandir-cta"><b>Need a Pandit Ji, samagri or a photographer for the mandir wedding?</b><p>Book ShaadiKart Verified partners and keep everything in one cart.</p><a class="btn btn-primary btn-sm" href="#/category/spiritual">Pandit Ji &amp; Spiritual ${ic('arrowRight')}</a></div>
+        <div class="box mandir-cta"><b>Need a Pandit Ji, samagri or a photographer for the mandir wedding?</b><p>Book VivahKart Verified partners and keep everything in one cart.</p><a class="btn btn-primary btn-sm" href="#/category/spiritual">Pandit Ji &amp; Spiritual ${ic('arrowRight')}</a></div>
       </div>
-      <div class="callout gold" style="margin:4px 0 16px">${ic('info')}<span><b>Public info, not a ShaadiKart partner.</b> These temples are not yet onboarded, so they are not ShaadiKart Verified and cannot be booked here. Contact the temple directly, confirm the fee, the documents needed and government marriage registration (separate from the mandir certificate).</span></div>
+      <div class="callout gold" style="margin:4px 0 16px">${ic('info')}<span><b>Public info, not a VivahKart partner.</b> These temples are not yet onboarded, so they are not VivahKart Verified and cannot be booked here. Contact the temple directly, confirm the fee, the documents needed and government marriage registration (separate from the mandir certificate).</span></div>
       <div class="mandir-grid">${M.map(m => `<article class="mandir">
         <div class="mandir-h">${ic('temple')}<div><h3>${esc(m.name)}</h3><span>${esc(m.area)}</span><div>${m.weddings === 'yes' ? `<span class="tag tag-green">${ic('check')}Listed for weddings</span>` : `<span class="tag tag-amber">${ic('info')}Ask about weddings</span>`}</div></div></div>
         <p class="mandir-addr">${ic('pin')}<span>${esc(m.address)}</span></p>
@@ -1077,14 +1077,14 @@
   }
 
   function pageCategories() {
-    return `<div class="wrap"><div class="page-h"><h1>${ic('menu')} All categories</h1><p>${D.CATEGORIES.length} categories · ShaadiKart Verified partners in Delhi NCR</p></div>
+    return `<div class="wrap"><div class="page-h"><h1>${ic('menu')} All categories</h1><p>${D.CATEGORIES.length} categories · VivahKart Verified partners in Delhi NCR</p></div>
       <div class="cat-grid cat-grid-lg">${D.CATEGORIES.map(c => `<a class="cat-tile" href="#/category/${c.id}"><div class="ph" ${bg(c.img, 500)}></div><span>${esc(c.name)}<small>${D.PARTNERS.filter(v => v.cat === c.id).length} partners · ${esc(c.subs.slice(0, 2).join(', '))}</small></span></a>`).join('')}</div></div>`;
   }
 
   function pagePartners(q) {
     const cat = q.get('cat') || '';
     const list = D.PARTNERS.filter(v => !cat || v.cat === cat).sort((a, b) => b.rating - a.rating);
-    return `<div class="wrap"><div class="page-h"><h1>${ic('store')} Our Partners</h1><p>${list.length} ShaadiKart Verified partners across Delhi NCR · illustrative profiles</p></div>
+    return `<div class="wrap"><div class="page-h"><h1>${ic('store')} Our Partners</h1><p>${list.length} VivahKart Verified partners across Delhi NCR · illustrative profiles</p></div>
       <div class="filters"><div class="cat-strip"><a class="chip ${cat ? '' : 'on'}" href="#/partners">All</a>${D.CATEGORIES.map(c => `<a class="chip ${cat === c.id ? 'on' : ''}" href="#/partners?cat=${c.id}">${ic(c.icon)}${esc(c.short)}</a>`).join('')}</div></div>
       <div class="partner-grid" style="margin-bottom:40px">${list.map(vcard).join('')}</div></div>${cmpBar()}`;
   }
@@ -1092,7 +1092,7 @@
   function pageOffers() {
     const list = D.PARTNERS.filter(v => v.offer).sort((a, b) => b.offer - a.offer);
     return `<div class="wrap"><div class="page-h"><h1>${ic('sparkles')} Offers</h1><p>Launch offers from partners in Delhi NCR. The discount is applied automatically in your cart.</p></div>
-      <div class="callout gold" style="margin:14px 0 20px">${ic('gift')}<span>Partner discounts apply automatically in your cart. A ShaadiKart platform fee of <b>0.5% of your total cart value + 18% GST</b> is charged once per booking. Offers are illustrative for this demo.</span></div>
+      <div class="callout gold" style="margin:14px 0 20px">${ic('gift')}<span>Partner discounts apply automatically in your cart. A VivahKart platform fee of <b>0.5% of your total cart value + 18% GST</b> is charged once per booking. Offers are illustrative for this demo.</span></div>
       <div class="partner-grid" style="margin-bottom:40px">${list.map(vcard).join('')}</div></div>${cmpBar()}`;
   }
 
@@ -1534,7 +1534,7 @@
     <div class="biz-row-top">
       <div class="biz-hero-banner">
         <div class="biz-hero-content">
-          <h1 class="biz-hero-headline">Grow Your Business with <span class="biz-gold-text">ShaadiKart</span></h1>
+          <h1 class="biz-hero-headline">Grow Your Business with <span class="biz-gold-text">VivahKart</span></h1>
           <p class="biz-hero-subtitle">Get more bookings, showcase your services and be the first choice for every celebration!</p>
           <button class="biz-gold-pill" data-act="biz-premium">Explore Premium Benefits →</button>
         </div>
@@ -1760,7 +1760,7 @@
       <div class="biz-boost-banner">
         <div>
           <h3 class="biz-boost-title">Increase Your Bookings</h3>
-          <p class="biz-boost-sub">Get Featured on ShaadiKart</p>
+          <p class="biz-boost-sub">Get Featured on VivahKart</p>
         </div>
         <div>
           <button class="biz-gold-pill" data-act="biz-boost">Boost Listing →</button>
@@ -1773,7 +1773,7 @@
           <p style="font-size:12.5px;color:#64567C;margin:0 0 14px;line-height:1.4">Our business support team is here to help you.</p>
           <button class="biz-gold-btn" data-act="biz-contact-support">Contact Support →</button>
         </div>
-        <div class="biz-help-avatar-wrap" style="background-image:url('${D.img('photo-1544785349-c4a5301826fd', 200)}')"></div>
+        <div class="biz-help-avatar-wrap" style="background-image:url('${D.img(D.PHOTOS.supportAvatar, 200)}')"></div>
       </div>
     </div>`;
   }
@@ -2069,7 +2069,7 @@
       </div>
       <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px;background:#f9f7fd;padding:12px 16px;border-radius:10px;border:1px solid rgba(226,218,242,0.8)">
         <div>
-          <b style="font-size:14px;color:#281448">ShaadiKart Signature Transformation</b>
+          <b style="font-size:14px;color:#281448">VivahKart Signature Transformation</b>
           <p style="margin:2px 0 0;font-size:12px;color:#7A6F91">Includes Mandap pillars, entrance floral arch, stage ambient uplighting and 30 banquet tables.</p>
         </div>
         <span class="tag tag-gold" style="font-size:13px;padding:6px 12px">Package Value: ₹1,50,000</span>
@@ -2368,7 +2368,7 @@
             </thead>
             <tbody>
               <tr>
-                <td><b>SKP#8841</b></td>
+                <td><b>VKP#8841</b></td>
                 <td>Nov 2025 Advance Payout</td>
                 <td>₹1,20,000</td>
                 <td>₹1,200</td>
@@ -2378,7 +2378,7 @@
                 <td><button class="biz-tbl-action" data-act="biz-download-invoice" data-id="8841">Download Invoice</button></td>
               </tr>
               <tr>
-                <td><b>SKP#8840</b></td>
+                <td><b>VKP#8840</b></td>
                 <td>Oct 2025 Balance Clearance</td>
                 <td>₹2,60,000</td>
                 <td>₹2,600</td>
@@ -2388,7 +2388,7 @@
                 <td><button class="biz-tbl-action" data-act="biz-download-invoice" data-id="8840">Download Invoice</button></td>
               </tr>
               <tr>
-                <td><b>SKP#8839</b></td>
+                <td><b>VKP#8839</b></td>
                 <td>Sep 2025 Payout Settlement</td>
                 <td>₹1,80,000</td>
                 <td>₹1,800</td>
@@ -2513,7 +2513,7 @@
 
       <div class="biz-boost-banner" style="margin:16px 0 24px">
         <div>
-          <h3 class="biz-boost-title">ShaadiKart Prime Placement</h3>
+          <h3 class="biz-boost-title">VivahKart Prime Placement</h3>
           <p class="biz-boost-sub">Featured in top 3 search results across Delhi NCR with Verified Gold badge and 3x enquiry boost.</p>
         </div>
         <div>
@@ -2632,7 +2632,7 @@
       </div>
 
       <div style="display:flex;gap:18px;align-items:center;background:#f9f7fd;padding:20px;border-radius:12px;border:1px solid rgba(226,218,242,0.8);margin:14px 0 24px">
-        <div class="biz-help-avatar-wrap" style="background-image:url('${D.img('photo-1544785349-c4a5301826fd', 200)}')"></div>
+        <div class="biz-help-avatar-wrap" style="background-image:url('${D.img(D.PHOTOS.supportAvatar, 200)}')"></div>
         <div>
           <h3 style="margin:0 0 4px;font-size:16px;color:#281448">Priya Verma · Senior Business Success Manager</h3>
           <p style="margin:0 0 10px;font-size:13px;color:#64567C">Assigned to ${esc(v.name)}. Available 7 days a week, 9:00 AM – 8:00 PM IST.</p>
@@ -2756,7 +2756,7 @@
     <section class="cat-banner" ${bg(c.img, 1600)}><div class="wrap">
       <div class="crumbs"><a href="#/">Home</a>${ic('chevronRight')}<span>${esc(c.name)}</span></div>
       <h1>${esc(c.name)}</h1>
-      <div>Planning: <b>${esc(S.cart.event.type)}</b> · ${list.length} ShaadiKart Verified partners in Delhi NCR</div>
+      <div>Planning: <b>${esc(S.cart.event.type)}</b> · ${list.length} VivahKart Verified partners in Delhi NCR</div>
       <div class="chips">${c.subs.map(s => `<span class="chip">${esc(s)}</span>`).join('')}</div>
     </div></section>
     <div class="wrap">
@@ -2848,14 +2848,14 @@
             <span class="ps-banner-icon">${ic('shield')}</span>
             <div class="ps-banner-content">
               <b>Authentic Venue Architecture (Undecorated)</b>
-              <p>Inspected on-site by ShaadiKart specialists. These genuine architectural photographs document the actual property dimensions, finishes, ceiling heights, and structural layout before any wedding styling is applied.</p>
+              <p>Inspected on-site by VivahKart specialists. These genuine architectural photographs document the actual property dimensions, finishes, ceiling heights, and structural layout before any wedding styling is applied.</p>
             </div>
           </div>`;
         } else if (x.key === 'decor') {
           bannerHtml = `<div class="ps-banner ps-decor-banner">
             <span class="ps-banner-icon">${ic('sparkles')}</span>
             <div class="ps-banner-content">
-              <b>Wedding Transformation Preview ${decor ? `· Styled by ${esc(decor.name)}` : '· ShaadiKart Signature Decor'}</b>
+              <b>Wedding Transformation Preview ${decor ? `· Styled by ${esc(decor.name)}` : '· VivahKart Signature Decor'}</b>
               <p>See how the exact same spaces shown in Raw are elevated with mandap floral pillars, ambient warm uplighting, ceremonial backdrop draping, and formal banquet seating.</p>
             </div>
           </div>`;
@@ -2887,7 +2887,7 @@
           return `<div class="ps-card">
             <figure ${bg(p, 700)} role="img" aria-label="${esc(v.name + ', ' + cap)}">
               <span class="ps-badge ${badgeClass}">${badgeText}</span>
-              ${x.key === 'raw' ? `<span class="ps-watermark">${ic('shield')}ShaadiKart Verified</span>` : ''}
+              ${x.key === 'raw' ? `<span class="ps-watermark">${ic('shield')}VivahKart Verified</span>` : ''}
             </figure>
             <div class="ps-card-body">
               <h4 class="ps-card-title">${esc(cap)}</h4>
@@ -2902,7 +2902,7 @@
         </div>`;
       }).join('')}
       <div class="ps-footer-disclaimer">
-        <p class="note">${ic('info')}<span><b>Illustrative AI Concept Preview:</b> Photographs represent the authentic property verified on-site by ShaadiKart (${esc(v.setsVerified)}). Decoration styling and populated crowd simulations are illustrative previews designed to help visualize guest density and ambiance prior to your host consultation.</span></p>
+        <p class="note">${ic('info')}<span><b>Illustrative AI Concept Preview:</b> Photographs represent the authentic property verified on-site by VivahKart (${esc(v.setsVerified)}). Decoration styling and populated crowd simulations are illustrative previews designed to help visualize guest density and ambiance prior to your host consultation.</span></p>
       </div>
     </div>`;
   };
@@ -2930,7 +2930,7 @@
           <div class="v-head">
             <span class="tag tag-plum">${ic(c.icon)}${esc(c.name)}</span>
             <h1>${esc(v.name)}</h1>
-            <div class="meta"><span>${ic('pin')} ${esc(v.area)}, ${esc(v.locality)}</span><span class="stars">${ic('star')}${v.rating}</span><span>${v.reviews} reviews</span><span class="tag tag-green">${ic('shield')}ShaadiKart Verified</span></div>
+            <div class="meta"><span>${ic('pin')} ${esc(v.area)}, ${esc(v.locality)}</span><span class="stars">${ic('star')}${v.rating}</span><span>${v.reviews} reviews</span><span class="tag tag-green">${ic('shield')}VivahKart Verified</span></div>
             ${v.perPlate || v.vegOnly ? `<div class="meta" style="margin-top:8px">${v.cap ? `<span class="tag tag-plum">${ic('users2')}${v.kind} · ${capLabel(v)}</span>` : ''}${dietTags(v)}</div>` : ''}
           </div>
           <div class="box" style="margin-top:18px"><h2>About</h2>
@@ -2980,7 +2980,7 @@
             </tbody></table></div>
             <p class="note" style="margin-top:10px">${ic('info')}<span>Cancelling this service never cancels the other services in your event.</span></p>
           </div>
-          <div class="box"><h2>ShaadiKart Verified reviews</h2>
+          <div class="box"><h2>VivahKart Verified reviews</h2>
             ${v.reviewList.map(r => `<div class="review"><div class="who">${esc(r.name)} <span class="stars">${ic('star')}${r.stars}.0</span><span class="tag tag-green">${ic('check')}Completed booking</span></div><p>${esc(r.text)}</p></div>`).join('')}
           </div>
         </div>
@@ -3067,7 +3067,7 @@
             ${lines.map(l => `<div class="sum-row"><span>${esc(catOf(l.v.cat).short)} · ${esc(l.v.name)}</span><span>${inr(l.price)}</span></div>`).join('')}
             <div class="sum-row" style="border-top:1px solid var(--line);margin-top:6px;padding-top:10px"><span>Services subtotal</span><span>${inr(t.sub)}</span></div>
             <div class="sum-row"><span>GST on services (18%, illustrative)</span><span>${inr(t.gst)}</span></div>
-            <div class="sum-row"><span>ShaadiKart platform fee (0.5%)</span><span>${lines.length ? inr(t.fee) : '—'}</span></div>
+            <div class="sum-row"><span>VivahKart platform fee (0.5%)</span><span>${lines.length ? inr(t.fee) : '—'}</span></div>
             <div class="sum-row"><span>GST on platform fee (18%)</span><span>${lines.length ? inr(t.feeGst) : '—'}</span></div>
             <div class="sum-row total"><span>Estimated total</span><span>${inr(lines.length ? t.total : 0)}</span></div>
             <div class="sum-row" style="color:var(--muted)"><span>Due after confirmation (25% advance + platform fee)</span><span>${inr(lines.length ? t.advance : 0)}</span></div>
@@ -3082,7 +3082,7 @@
 
   /* ---------- See My Event: Act 1 (The Space), Act 2 (Dressed for you), Act 3 (Experience Your Wedding) ---------- */
   const SME = { act: 1, tip: null, sweep: 0, dtip: null, time: 0, viewMode: 'photo', scene: 'celebration', modalScene: null };
-  const SME_LABEL = '<span class="sme-imp">Illustrative AI Concept Preview · Fictional guests depicted for crowd density guidance · Real styling finalized with your ShaadiKart Host</span>';
+  const SME_LABEL = '<span class="sme-imp">Illustrative AI Concept Preview · Fictional guests depicted for crowd density guidance · Real styling finalized with your VivahKart Host</span>';
   const SME_ELEM = {
     'mandap': ['Mandap', 'The sacred centrepiece for the pheras, framed to the stage position.', 50, 42],
     'floral arch': ['Floral arch', 'A flower-framed entrance for the couple\u2019s walk in.', 50, 22],
@@ -3133,7 +3133,7 @@
         lounge: { name: 'Open Gathering & Social Lounge', count: cLounge, pct: Math.round((cLounge / total) * 100) },
         entrance: { name: 'Entrance & Welcome Foyer', count: cEntrance, pct: Math.round((cEntrance / total) * 100) }
       },
-      note: overcrowded ? `${esc(venue ? venue.name : 'Venue')} comfortably hosts up to ${cap[1]} guests. For ${total} guests, your ShaadiKart Host will arrange staggered seating or an expanded lawn enclosure.` : ''
+      note: overcrowded ? `${esc(venue ? venue.name : 'Venue')} comfortably hosts up to ${cap[1]} guests. For ${total} guests, your VivahKart Host will arrange staggered seating or an expanded lawn enclosure.` : ''
     };
   }
 
@@ -3307,7 +3307,7 @@
         </button>
       </div>`;
 
-    const disclaimerBanner = `<div class="sme-disclaimer">${ic('shield')}<span><b>Illustrative AI Concept Preview:</b> Fictional guests depicted for crowd density guidance. Real styling finalized with your ShaadiKart Host.</span></div>`;
+    const disclaimerBanner = `<div class="sme-disclaimer">${ic('shield')}<span><b>Illustrative AI Concept Preview:</b> Fictional guests depicted for crowd density guidance. Real styling finalized with your VivahKart Host.</span></div>`;
 
     // OPTION B: Photorealistic Celebration Experience with 3 selectable scenes
     const sceneCards = [
@@ -3380,7 +3380,7 @@
   function perkCard(ev) {
     const done = !!journeyOf(ev).visitRequested;
     return `<div class="perk-card${done ? ' done' : ''}" data-ev="${ev.id}"><span class="perk-ic">${ic('gift')}</span>
-      <div><b>A gift from ShaadiKart</b><p>Your hall hosts a private walk-through and tasting this Saturday, hosted by ShaadiKart. Reserve a seat, no obligation.</p></div>
+      <div><b>A gift from VivahKart</b><p>Your hall hosts a private walk-through and tasting this Saturday, hosted by VivahKart. Reserve a seat, no obligation.</p></div>
       ${done ? `<span class="perk-done">Reserved ${ic('check')}</span>` : `<button type="button" class="btn btn-gold" data-act="reserve-perk">Reserve a seat</button>`}</div>`;
   }
   function seeMyEvent(ev) {
@@ -3404,7 +3404,7 @@
       'requests-sent': `Requests sent to ${n} partner${n === 1 ? '' : 's'}`,
       'partners-confirm': `${ok} of ${n} confirmed`,
       'see-my-event': `${ok} of ${n} confirmed. Your event preview is ready`,
-      conversation: 'Meeting with ShaadiKart completed',
+      conversation: 'Meeting with VivahKart completed',
       blueprint: 'Blueprint approved',
       payment: 'Payment in progress',
       booked: 'All services booked'
@@ -3419,7 +3419,7 @@
       card('partners-confirm', 'Partners confirm', `<p class="gate-p">${ok} of ${n} confirmed.</p>`),
       card('see-my-event', 'See My Event', seeMyEvent(ev)),
       journeyStage(ev) === 'see-my-event' || journeyOf(ev).visitRequested ? perkCard(ev) : '',
-      card('conversation', 'Conversation', hostCard(ev) + (gateOn(ev) ? gateBox(ev) : `<p class="gate-p">Your meeting with ShaadiKart is complete.</p>`)),
+      card('conversation', 'Conversation', hostCard(ev) + (gateOn(ev) ? gateBox(ev) : `<p class="gate-p">Your meeting with VivahKart is complete.</p>`)),
       card('blueprint', 'Blueprint', blueprintCard(ev)),
       card('payment', 'Payment', `<p class="gate-p">Pay your advance once the steps above are complete.</p><a class="btn btn-gold" href="#/checkout/${ev.id}">${ic('receipt')}Go to payment</a>`),
       card('booked', 'Booked', ev.payments.length ? `<a class="btn btn-ghost" href="#/confirmed/${ev.id}">View confirmation</a>` : `<p class="gate-p">Your confirmation appears here after payment.</p>`)
@@ -3431,7 +3431,7 @@
   function hostCard(ev) {
     const h = journeyOf(ev).host;
     return `<div class="host-card"><span class="host-av" aria-hidden="true">${ic('user')}</span>
-      <div><b>${esc(h.name)}</b><small>${esc(h.role)} · ${h.years} years with ShaadiKart · ${esc(h.languages)}</small>
+      <div><b>${esc(h.name)}</b><small>${esc(h.role)} · ${h.years} years with VivahKart · ${esc(h.languages)}</small>
       <p>${gateOf(ev).held ? `Your host, ${esc(h.name.split(' ')[0])}` : `${esc(h.name.split(' ')[0])} will call you within 2 hours to hear about your ${esc(String(ev.type || 'event').toLowerCase())}.`}</p></div></div>`;
   }
   function blueprintCard(ev) {
@@ -3513,7 +3513,7 @@
               ${payable.map(s => `<div class="sum-row"><span>${esc(partner(s.partnerId).name)}</span><span>${inr(svcTotal(s))}</span></div>`).join('')}
               <div class="sum-row" style="border-top:1px solid var(--line);margin-top:6px;padding-top:10px"><span>Cart total value</span><span>${inr(totalDue)}</span></div>
               ${totalPaid > 0 ? `<div class="sum-row" style="color:var(--green)"><span>Previously paid</span><span>- ${inr(totalPaid)}</span></div>` : ''}
-              ${fp.total ? `<div class="sum-row"><span>ShaadiKart platform fee (0.5%)</span><span>${inr(fp.fee)}</span></div><div class="sum-row"><span>GST on platform fee (18%)</span><span>${inr(fp.gst)}</span></div>` : ''}
+              ${fp.total ? `<div class="sum-row"><span>VivahKart platform fee (0.5%)</span><span>${inr(fp.fee)}</span></div><div class="sum-row"><span>GST on platform fee (18%)</span><span>${inr(fp.gst)}</span></div>` : ''}
               <div class="sum-row total"><span>${isBalancePayment ? 'Balance Due' : 'Total'}</span><span>${inr(isBalancePayment ? balanceRemaining : totalDue + fp.total)}</span></div>
               <div class="pay-opts" style="margin-top:10px">
                 ${isBalancePayment ? `
@@ -3523,8 +3523,8 @@
                   <label class="pay-opt pay-amt"><input type="radio" name="amt" value="full" data-change="pay-amt" data-amount="${totalDue + fp.total}"><span class="pm-t"><b>Pay in full</b><small>${inr(totalDue)}${fp.total ? ` + platform fee &amp; GST ${inr(fp.total)}` : ''}</small></span><span class="r">${inr(totalDue + fp.total)}</span></label>
                 `}
               </div>
-              <p class="note" style="margin-top:6px">${ic('info')}<span>${isBalancePayment ? 'No extra platform fee on balance payments.' : 'ShaadiKart platform fee: 0.5% of the total cart value + 18% GST, charged once with this payment. Non-refundable.'}</span></p>
-              <div class="care-line" style="margin-top:12px">${ic('medical')}<span><b>ShaadiKart Care included</b>: free priority medical help on your ${S.cart.event.type === 'Wedding' ? 'wedding' : 'event'} day.</span></div>
+              <p class="note" style="margin-top:6px">${ic('info')}<span>${isBalancePayment ? 'No extra platform fee on balance payments.' : 'VivahKart platform fee: 0.5% of the total cart value + 18% GST, charged once with this payment. Non-refundable.'}</span></p>
+              <div class="care-line" style="margin-top:12px">${ic('medical')}<span><b>VivahKart Care included</b>: free priority medical help on your ${S.cart.event.type === 'Wedding' ? 'wedding' : 'event'} day.</span></div>
               <h3 style="margin-top:16px">Method</h3>
               <div id="pay-methods">${payMethods(isBalancePayment ? balanceRemaining : advBase + fp.total)}</div>
               <button class="btn btn-gold btn-block" style="margin-top:14px" type="submit">Proceed to Pay ${ic('arrowRight')}</button>
@@ -3632,7 +3632,7 @@
   const TAB_RENDER = {
     services(ev) {
       const live = liveSvcs(ev);
-      return `${activeSvcs(ev).length ? `<div class="care-card">${ic('medical')}<div><b>ShaadiKart Care is active for ${fmtDate(ev.date)}</b><span>Free priority medical help at your venue on the wedding day: on-call doctor and ambulance coordination. Emergency line (demo): +91 00000 00000.</span></div></div>` : ''}
+      return `${activeSvcs(ev).length ? `<div class="care-card">${ic('medical')}<div><b>VivahKart Care is active for ${fmtDate(ev.date)}</b><span>Free priority medical help at your venue on the wedding day: on-call doctor and ambulance coordination. Emergency line (demo): +91 00000 00000.</span></div></div>` : ''}
       <div class="callout gold" style="margin-bottom:14px">${ic('info')}<span>Each service is tracked and can be cancelled or rescheduled on its own. Cancelling photography will <b>not</b> cancel your venue, catering or decoration.</span></div>
       ${live.map(s => {
         const v = partner(s.partnerId), ss = svcStatus(s), tot = svcTotal(s);
@@ -3752,37 +3752,37 @@
     const when = m ? `${fmtDate(m.date)} at ${m.time}` : 'a time that suits you';
     const label = e.type ? `${e.type.toLowerCase()}` : 'event';
     if (!lines.length) return openModal('WhatsApp catalog', `<p style="margin:0">Add services to your cart first. Your WhatsApp catalog is built from the cart.</p>`);
-    const cards = lines.map(l => `<div class="wa-card"><span class="wa-ph" ${bg(l.v.photos[0], 400)}></span><div><b>${esc(l.v.name)}</b><small>${esc(catOf(l.v.cat).short)} · ${esc(l.tier)}</small>${l.detail ? `<small>${esc(l.detail)}</small>` : ''}<span class="wa-pr">${inr(l.amount)}</span><span class="wa-vf">${ic('shield')}ShaadiKart Verified</span></div></div>`).join('');
+    const cards = lines.map(l => `<div class="wa-card"><span class="wa-ph" ${bg(l.v.photos[0], 400)}></span><div><b>${esc(l.v.name)}</b><small>${esc(catOf(l.v.cat).short)} · ${esc(l.tier)}</small>${l.detail ? `<small>${esc(l.detail)}</small>` : ''}<span class="wa-pr">${inr(l.amount)}</span><span class="wa-vf">${ic('shield')}VivahKart Verified</span></div></div>`).join('');
     const body = `<div class="wa-demo">
       <div class="wa-phone" aria-label="WhatsApp preview">
-        <div class="wa-top"><span class="wa-av">${ic('shield')}</span><div><b>ShaadiKart Customer Service</b><small>Business account · demo</small></div></div>
+        <div class="wa-top"><span class="wa-av">${ic('shield')}</span><div><b>VivahKart Customer Service</b><small>Business account · demo</small></div></div>
         <div class="wa-chat" id="wa-chat">
-          <div class="wa-b" id="wa-1"><p>Namaste${first ? ' ' + esc(first) : ''},</p><p>This is ShaadiKart Customer Service. You asked about your ${esc(label)} on ${fmtDate(e.date)} for ${e.guests} guests in ${esc(e.locality)}. Here is your selection:</p>
+          <div class="wa-b" id="wa-1"><p>Namaste${first ? ' ' + esc(first) : ''},</p><p>This is VivahKart Customer Service. You asked about your ${esc(label)} on ${fmtDate(e.date)} for ${e.guests} guests in ${esc(e.locality)}. Here is your selection:</p>
             <ol>${lines.map(l => `<li>${esc(l.v.name)}, ${esc(l.tier)}: <b>${inr(l.amount)}</b></li>`).join('')}</ol><p><b>Total: ${inr(total)}</b> (incl. GST)</p><i>${hhmm(now())}</i></div>
           <div class="wa-cat" id="wa-2"><div class="wa-cat-h">Your catalog · ${lines.length} ${lines.length === 1 ? 'service' : 'services'}</div>${cards}</div>
-          <div class="wa-b" id="wa-3"><p><b>What happens next</b></p><ol><li>We call you within 2 hours of your enquiry</li><li>Meeting with a ShaadiKart executive: ${esc(when)}</li><li>Payment then opens on the ShaadiKart website. If we miss you, please call ${CALL_NO}</li></ol>
+          <div class="wa-b" id="wa-3"><p><b>What happens next</b></p><ol><li>We call you within 2 hours of your enquiry</li><li>Meeting with a VivahKart executive: ${esc(when)}</li><li>Payment then opens on the VivahKart website. If we miss you, please call ${CALL_NO}</li></ol>
             <p id="wa-safe" class="wa-safe">${ic('shield')}For your safety, we never ask for your OTP, card number or UPI PIN on WhatsApp.</p><i>${hhmm(now())}</i></div>
         </div>
         <div class="wa-chips"><button type="button" data-act="wa-chip" data-q="Reschedule my meeting">Reschedule meeting</button><button type="button" data-act="wa-chip" data-q="I have a question">Ask a question</button><button type="button" data-act="wa-chip" data-q="Please call me">Speak to us</button></div>
       </div>
       <div class="wa-notes"><h4>How to read this</h4>
-        <ol class="wa-key"><li><b>One clear opening.</b> Who we are, which event, how many guests. No forwards, no links.</li><li><b>Your cart, line by line.</b> Names, tier and price with GST, so nothing is a surprise.</li><li><b>A catalog card per service,</b> with the partner photo and the ShaadiKart Verified mark.</li><li><b>Plain next steps.</b> Our call, the meeting, then payment. Call us only if we miss you.</li><li><b>A safety line.</b> We never ask for OTP, card number or UPI PIN here.</li></ol>
-        <p class="note">${ic('info')}<span>This is a demo screen. In the live product our customer service sends this from the official ShaadiKart business number and guides the customer step by step.</span></p>
+        <ol class="wa-key"><li><b>One clear opening.</b> Who we are, which event, how many guests. No forwards, no links.</li><li><b>Your cart, line by line.</b> Names, tier and price with GST, so nothing is a surprise.</li><li><b>A catalog card per service,</b> with the partner photo and the VivahKart Verified mark.</li><li><b>Plain next steps.</b> Our call, the meeting, then payment. Call us only if we miss you.</li><li><b>A safety line.</b> We never ask for OTP, card number or UPI PIN here.</li></ol>
+        <p class="note">${ic('info')}<span>This is a demo screen. In the live product our customer service sends this from the official VivahKart business number and guides the customer step by step.</span></p>
         <button type="button" class="btn btn-ghost btn-sm" data-act="wa-copy">Copy message text</button></div></div>`;
-    window.__waText = `Namaste${first ? ' ' + first : ''},\nThis is ShaadiKart Customer Service. You asked about your ${label} on ${fmtDate(e.date)} for ${e.guests} guests in ${e.locality}. Here is your selection:\n` + lines.map((l, i) => `${i + 1}. ${l.v.name}, ${l.tier}: ${inr(l.amount)}`).join('\n') + `\nTotal: ${inr(total)} (incl. GST)\n\nWhat happens next:\n1. We call you within 2 hours of your enquiry\n2. Meeting with a ShaadiKart executive: ${when}\n3. Payment then opens on the ShaadiKart website. If we miss you, please call ${CALL_NO}\n\nFor your safety, we never ask for your OTP, card number or UPI PIN on WhatsApp.`;
+    window.__waText = `Namaste${first ? ' ' + first : ''},\nThis is VivahKart Customer Service. You asked about your ${label} on ${fmtDate(e.date)} for ${e.guests} guests in ${e.locality}. Here is your selection:\n` + lines.map((l, i) => `${i + 1}. ${l.v.name}, ${l.tier}: ${inr(l.amount)}`).join('\n') + `\nTotal: ${inr(total)} (incl. GST)\n\nWhat happens next:\n1. We call you within 2 hours of your enquiry\n2. Meeting with a VivahKart executive: ${when}\n3. Payment then opens on the VivahKart website. If we miss you, please call ${CALL_NO}\n\nFor your safety, we never ask for your OTP, card number or UPI PIN on WhatsApp.`;
     openModal('WhatsApp catalog (demo)', body, { wide: true, still: true });
   }
 
-  /* ---------- Concierge console (ShaadiKart staff, demo) ---------- */
+  /* ---------- Concierge console (VivahKart staff, demo) ---------- */
   function pageConcierge(id) {
-    if (!S.staff) return `<div class="wrap"><div class="empty" style="padding:70px 20px">${ic('headset')}<h2 style="color:var(--plum-900);margin:0 0 6px">ShaadiKart Concierge</h2><p>For ShaadiKart staff. Log in to manage customer meetings, calls and payment unlocks.</p><button class="btn btn-primary" data-act="staff-login">Staff login</button></div></div>`;
+    if (!S.staff) return `<div class="wrap"><div class="empty" style="padding:70px 20px">${ic('headset')}<h2 style="color:var(--plum-900);margin:0 0 6px">VivahKart Concierge</h2><p>For VivahKart staff. Log in to manage customer meetings, calls and payment unlocks.</p><button class="btn btn-primary" data-act="staff-login">Staff login</button></div></div>`;
     const evs = S.events.filter(ev => gateOn(ev) || gateOf(ev).unlocked).sort((a, b) => b.createdAt - a.createdAt);
     const count = k => evs.filter(ev => gateStage(ev) === k).length;
     const open = id && id !== '_' ? S.events.find(e => e.id === id) : null;
     const queue = `<div class="box"><h2>Customer queue</h2>${evs.length ? `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Customer</th><th>Event</th><th>Stage</th><th class="r"></th></tr></thead><tbody>
       ${evs.map(ev => { const m = gateOf(ev).meeting; return `<tr><td><b>${esc(custName(ev))}</b><br><small>${ev.customer ? '+91 ' + esc(ev.customer.phone) : ''}</small></td><td>${esc(ev.name)}<br><small>${fmtDate(ev.date)} · ${ev.guests} guests${m ? ` · meeting ${fmtDate(m.date)} ${esc(m.time)}` : ''}</small></td><td>${gateTag(ev)}</td><td class="r"><a class="btn btn-primary btn-sm" href="#/concierge/${ev.id}">Open</a></td></tr>`; }).join('')}</tbody></table></div>` : `<div class="empty" style="padding:26px">${ic('headset')}<p>No customers in the queue. Send a booking request from the customer side and it appears here.</p></div>`}</div>`;
     return `<div class="wrap">
-      <div class="page-h"><h1>${ic('headset')} ShaadiKart Concierge</h1><p>${esc(S.staff.name)} · Customer Success <span class="tag tag-amber">Demo</span></p></div>
+      <div class="page-h"><h1>${ic('headset')} VivahKart Concierge</h1><p>${esc(S.staff.name)} · Customer Success <span class="tag tag-amber">Demo</span></p></div>
       <div class="ev-stats pd-stats">
         <div><small>Meetings to schedule</small><b>${count('meeting')}</b></div><div><small>Meetings booked</small><b>${count('meeting-wait')}</b></div>
         <div><small>Calls and verification</small><b>${count('call')}</b></div><div><small>Ready to unlock</small><b>${count('unlock')}</b></div>
@@ -3890,11 +3890,11 @@
   // Spec section 7 message table. Moments not yet wired (perk, blueprint) are ready for later tasks to push.
   const WA_MSG = {
     preview: () => 'Your event is ready to see.',
-    host: h => `${h.name}, your ShaadiKart host, will call you within 2 hours.`,
+    host: h => `${h.name}, your VivahKart host, will call you within 2 hours.`,
     miss: () => `We tried to reach you. You can call us any time on ${CALL_NO}.`,
     perk: () => 'Your walk-through is confirmed. We look forward to meeting you.',
     blueprint: () => 'Your event blueprint is ready to review and approve.',
-    payment: () => 'You can now pay on the ShaadiKart website.\n' + WA_SAFE,
+    payment: () => 'You can now pay on the VivahKart website.\n' + WA_SAFE,
     booked: () => 'Congratulations! Your booking is confirmed. You will receive a detailed confirmation shortly.',
     confirm: n => `✔ ${n} has confirmed your date.`,
     unavailable: n => `${n} is not available on your date. Your host will suggest alternatives.`
@@ -3999,7 +3999,7 @@
     const isBiz = tab === 'business' || tab === 'partner';
     const seg = `<div class="seg seg2" role="tablist"><button role="tab" aria-selected="${!isBiz}" class="${!isBiz ? 'on' : ''}" data-act="login-tab" data-tab="customer">${ic('user')}Customer</button><button role="tab" aria-selected="${isBiz}" class="${isBiz ? 'on' : ''}" data-act="login-tab" data-tab="business">${ic('store')}Business</button></div>`;
     if (isBiz) return openModal('Login / Sign Up', `${seg}<form data-form="business-login" class="modal-b" style="padding:0">
-      <p style="margin:0;color:var(--muted)">For venues, decorators, photographers and other ShaadiKart businesses.</p>
+      <p style="margin:0;color:var(--muted)">For venues, decorators, photographers and other VivahKart businesses.</p>
       <label class="field">Your business<select name="pid">${D.CATEGORIES.map(c => `<optgroup label="${esc(c.name)}">${D.PARTNERS.filter(v => v.cat === c.id).map(v => `<option value="${v.id}" ${v.id === 'royal-banquet' ? 'selected' : ''}>${esc(v.name)}</option>`).join('')}</optgroup>`).join('')}</select></label>
       <label class="field">Registered mobile<input name="phone" required inputmode="numeric" pattern="[0-9]{10}" maxlength="10" placeholder="10-digit number" autocomplete="off" value="${'98100' + '11221'}"></label>
       <button class="btn btn-primary" type="submit">Send OTP</button>
@@ -4023,7 +4023,7 @@
     const lines = cartLines();
     if (!lines.length) return;
     const ce = S.cart.event;
-    const ev = { id: 'SK-EV-' + Math.floor(10000 + Math.random() * 89999), name: ce.name || `My ${ce.type}`, type: ce.type, date: ce.date, guests: ce.guests, locality: ce.locality, createdAt: now(), services: [], payments: [], refunds: [], cancellations: [], reschedules: [], tickets: [], customer: S.user ? { name: S.user.name, phone: S.user.phone } : null };
+    const ev = { id: 'VK-EV-' + Math.floor(10000 + Math.random() * 89999), name: ce.name || `My ${ce.type}`, type: ce.type, date: ce.date, guests: ce.guests, locality: ce.locality, createdAt: now(), services: [], payments: [], refunds: [], cancellations: [], reschedules: [], tickets: [], customer: S.user ? { name: S.user.name, phone: S.user.phone } : null };
     addSvcsToEvent(ev, lines, now());
     S.events.push(ev);
     waThreadPush(ev, 'catalog', waCatalog(ev, 'Your catalog'));
@@ -4164,7 +4164,7 @@
     'staff-login'() {
       const staffList = ['Ananya Sharma (Concierge Lead)', 'Rahul Verma (Relationship Manager)', 'Priya Iyer (Operations)', 'Vikram Malhotra (Executive)'];
       openModal('Staff Login', `<form data-form="staff-login" class="modal-b" style="padding:0">
-        <p style="margin:0;color:var(--muted)">For ShaadiKart operations and concierge staff.</p>
+        <p style="margin:0;color:var(--muted)">For VivahKart operations and concierge staff.</p>
         <label class="field">Staff member<select name="who">${staffList.map(s => `<option value="${s.split(' (')[0]}">${s}</option>`).join('')}</select></label>
         <label class="field">Passcode<input type="password" name="code" placeholder="1234" value="1234" required></label>
         <button class="btn btn-primary" type="submit">Sign in</button></form>`);
@@ -4357,13 +4357,13 @@
     },
     'biz-download-invoice'(el) {
       const id = el.dataset.id || '8841';
-      openModal(`GST Tax Invoice — SKP#${id}`, `<div class="receipt">
+      openModal(`GST Tax Invoice — VKP#${id}`, `<div class="receipt">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
           ${logo(true)}
           <span class="tag tag-green">${ic('check')}Settled &amp; Paid</span>
         </div>
         <dl class="kv" style="margin-top:14px">
-          <dt>Invoice Ref</dt><dd>SKP#${id}</dd>
+          <dt>Invoice Ref</dt><dd>VKP#${id}</dd>
           <dt>Settlement Date</dt><dd>20 Nov 2025</dd>
           <dt>Beneficiary</dt><dd>Royal Banquet &amp; Conventions Pvt. Ltd.</dd>
           <dt>GSTIN</dt><dd>07AAAAA0000A1Z5</dd>
@@ -4439,7 +4439,7 @@
       </form>`);
     },
     'biz-premium'() {
-      openModal('ShaadiKart Verified Business Premium', `<div class="modal-b" style="padding:0;text-align:center">
+      openModal('VivahKart Verified Business Premium', `<div class="modal-b" style="padding:0;text-align:center">
         <div style="width:54px;height:54px;margin:0 auto 12px;border-radius:50%;background:#FFFBEB;color:#D97706;display:flex;align-items:center;justify-content:center">
           ${ic('crown')}
         </div>
@@ -4458,7 +4458,7 @@
     'biz-contact-support'() {
       openModal('Business Support Helpline', `<div class="modal-b" style="padding:0">
         <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px">
-          <div class="biz-help-avatar-wrap" style="width:50px;height:50px;background-image:url('${D.img('photo-1544785349-c4a5301826fd', 150)}')"></div>
+          <div class="biz-help-avatar-wrap" style="width:50px;height:50px;background-image:url('${D.img(D.PHOTOS.supportAvatar, 150)}')"></div>
           <div>
             <h4 style="margin:0;font-size:15px;color:#281448">Our Business Support Team</h4>
             <span style="font-size:12px;color:#7A6F91">Dedicated support for verified businesses</span>
@@ -4516,7 +4516,7 @@
     'cg-inbound'(el) { const g = gateOf(S.events.find(e => e.id === el.dataset.ev)); if (!g.inbound) g.inbound = { t: now() }; save(); render(); dockRender(); toast('Customer call logged', 'phone'); },
     'cg-unlock'(el) {
       const ev = S.events.find(e => e.id === el.dataset.ev), g = gateOf(ev);
-      if (!g.held || !verified(g) || !journeyOf(ev).blueprintApproved) return; g.unlocked = { t: now(), by: S.staff ? S.staff.name : 'ShaadiKart executive' }; save(); render(); dockRender(); toast('Payment unlocked for the customer', 'check');
+      if (!g.held || !verified(g) || !journeyOf(ev).blueprintApproved) return; g.unlocked = { t: now(), by: S.staff ? S.staff.name : 'VivahKart executive' }; save(); render(); dockRender(); toast('Payment unlocked for the customer', 'check');
     },
     'cg-wa-preview'(el) { waModal(S.events.find(e => e.id === el.dataset.ev)); },
     'cg-wa-send'(el) { const g = gateOf(S.events.find(e => e.id === el.dataset.ev)); g.waSent = now(); save(); render(); toast('WhatsApp catalog sent to the customer (demo)', 'message'); },
@@ -4833,7 +4833,7 @@
       toast(isSelected ? `Noted: ${roomName} requirement added for concierge` : `Removed: ${roomName}`, isSelected ? 'check' : 'info');
     },
     care() {
-      openModal('ShaadiKart Care', `<div class="care-card">${ic('medical')}<div><b>Free with every ShaadiKart booking</b><span>If a medical emergency happens at your wedding, ShaadiKart arranges priority medical help: an on-call doctor and ambulance coordination to your venue.</span></div></div>
+      openModal('VivahKart Care', `<div class="care-card">${ic('medical')}<div><b>Free with every VivahKart booking</b><span>If a medical emergency happens at your wedding, VivahKart arranges priority medical help: an on-call doctor and ambulance coordination to your venue.</span></div></div>
         <ul class="care-list"><li>Activated automatically when your first booking is confirmed</li><li>Covers the wedding day at your booked venue</li><li>Shown with an emergency line in My Bookings</li></ul>
         <p class="note">${ic('info')}<span>Demo promise for this concept website. Medical partners and service terms are to be finalised before launch.</span></p>`);
     },
@@ -4880,7 +4880,7 @@
     contact() {
       openModal('Contact us', `<div class="side-list">
         <div class="callout">${ic('phone')}<span><b>Phone (demo)</b><br>${CALL_NO} · 9 am – 9 pm</span></div>
-        <div class="callout">${ic('message')}<span><b>Email (demo)</b><br>help@shaadikart.example</span></div>
+        <div class="callout">${ic('message')}<span><b>Email (demo)</b><br>help@vivahkart.com</span></div>
         <div class="callout gold">${ic('info')}<span>Have a booking? Raise a ticket from My Bookings → Support so we can see your order.</span></div></div>
         <div class="modal-f"><a class="btn btn-primary" href="#/bookings/_/support">Go to Support</a></div>`);
     },
@@ -4902,7 +4902,7 @@
         <tr><td><b>Total</b></td><td class="r">${inr(paid)}</td><td class="r"><b style="color:var(--green)">${inr(refund)}</b></td></tr></tbody></table></div>
         ${scope === 'service' && others.length ? `<div class="callout gold">${ic('shield')}<span><b>Only this service is cancelled.</b> These stay confirmed: ${others.map(s => esc(partner(s.partnerId).name)).join(', ')}.</span></div>` : ''}
         <label class="field">Reason<select name="reason">${['Changed plans', 'Found a better option', 'Budget changed', 'Event postponed', 'Partner issue', 'Other'].map(x => `<option>${x}</option>`).join('')}</select></label>
-        <p class="note">${ic('info')}<span>Refund goes back to the original payment method in 5–7 working days (illustrative). The ShaadiKart platform fee is non-refundable.</span></p>
+        <p class="note">${ic('info')}<span>Refund goes back to the original payment method in 5–7 working days (illustrative). The VivahKart platform fee is non-refundable.</span></p>
         <div class="modal-f"><button type="button" class="btn btn-ghost" data-act="close-modal">Keep booking</button><button class="btn btn-danger" type="submit">Confirm cancellation</button></div></form>`);
     },
     'pay-balance'(el) {
@@ -4924,7 +4924,7 @@
         <dl class="kv" style="margin-top:12px"><dt>Receipt no.</dt><dd>${p.id.replace('PAY', 'RCPT')}</dd><dt>Transaction</dt><dd>${p.id}</dd><dt>Date</dt><dd>${fmtDT(p.t)}</dd><dt>Billed to</dt><dd>${esc(S.user ? S.user.name : 'Customer')}</dd><dt>Event</dt><dd>${esc(ev.name)} · ${fmtDate(ev.date)}</dd><dt>Method</dt><dd>${esc(p.method)} · ${esc(p.kind)}</dd></dl>
         <div class="tbl-wrap" style="margin-top:12px"><table class="tbl"><thead><tr><th>Service</th><th class="r">Amount</th></tr></thead><tbody>
           ${p.items.map(i => { const s = ev.services.find(x => x.id === i.svcId), v = partner(s.partnerId); return `<tr><td>${esc(v.name)}<br><small>${esc(catOf(v.cat).short)} · ${s.confirmId}</small></td><td class="r">${inr(i.amount)}</td></tr>`; }).join('')}
-          ${p.fee ? `<tr><td>ShaadiKart platform fee (0.5% of cart value) + 18% GST</td><td class="r">${inr(p.fee)}</td></tr>` : ''}
+          ${p.fee ? `<tr><td>VivahKart platform fee (0.5% of cart value) + 18% GST</td><td class="r">${inr(p.fee)}</td></tr>` : ''}
           <tr><td><b>Total paid</b></td><td class="r"><b>${inr(p.amount)}</b></td></tr></tbody></table></div>
         <p class="note" style="margin-top:10px">${ic('info')}<span>Demo receipt. Not a tax invoice. Partner GST invoices would be issued by each partner.</span></p></div>
         `);
@@ -5362,8 +5362,8 @@
   window.addEventListener('scroll', () => { $('#site-header').classList.toggle('solid', window.scrollY > 30); }, { passive: true });
   window.addEventListener('hashchange', () => { curQ = nextQ || new URLSearchParams(); nextQ = null; render(); });
 
-  document.body.insertAdjacentHTML('beforeend', `<button id="chat-fab" class="chat-fab" data-act="chat" aria-label="Chat with ShaadiKart Assistant">${ic('message')}<span>Chat</span></button><div id="chat-root"></div>`);
+  document.body.insertAdjacentHTML('beforeend', `<button id="chat-fab" class="chat-fab" data-act="chat" aria-label="Chat with VivahKart Assistant">${ic('message')}<span>Chat</span></button><div id="chat-root"></div>`);
   footer();
   render();
-  window.SK_APP = { openLayer, renderLayer, ACT, S, D, render, go, getLV: () => LV, getPL: () => PL, cartLines, cartTotals, openPlan, planToCart, planDraft };
+  window.VK_APP = { openLayer, renderLayer, ACT, S, D, render, go, getLV: () => LV, getPL: () => PL, cartLines, cartTotals, openPlan, planToCart, planDraft };
 })();

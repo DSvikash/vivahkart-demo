@@ -1,4 +1,4 @@
-// Partner-number audit: only the ShaadiKart call number may appear as a 10-digit phone in the app.
+// Partner-number audit: only the VivahKart call number may appear as a 10-digit phone in the app.
 const fs = require('fs');
 const app = fs.readFileSync(__dirname + '/js/app.js', 'utf8');
 const data = fs.readFileSync(__dirname + '/js/data.js', 'utf8');
