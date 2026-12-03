@@ -1769,7 +1769,7 @@
 
       <div class="biz-card biz-help-card">
         <div class="biz-help-left">
-          <h3 class="biz-card-title" style="margin-bottom:6px">${ic('headset')} Need Help?</h3>
+          <h3 class="biz-card-title" style="margin-bottom:6px">${ic('headset')} VivahKart Business Support</h3>
           <p style="font-size:12.5px;color:#64567C;margin:0 0 14px;line-height:1.4">Our business support team is here to help you.</p>
           <button class="biz-gold-btn" data-act="biz-contact-support">Contact Support →</button>
         </div>
@@ -2626,12 +2626,12 @@
     <div class="biz-card">
       <div class="biz-card-head">
         <div>
-          <h2 style="margin:0 0 4px;font-size:20px;font-weight:800;color:#1f1435">Business Support Team</h2>
-          <p style="margin:0;font-size:12.5px;color:#64567C">Dedicated relationship managers helping you maximize bookings and manage events smoothly.</p>
+          <h2 style="margin:0 0 4px;font-size:20px;font-weight:800;color:#1f1435">VivahKart Business Support</h2>
+          <p style="margin:0;font-size:12.5px;color:#64567C">Dedicated VivahKart relationship managers helping you maximize bookings and manage events smoothly.</p>
         </div>
       </div>
 
-      <div style="display:flex;gap:18px;align-items:center;background:#f9f7fd;padding:20px;border-radius:12px;border:1px solid rgba(226,218,242,0.8);margin:14px 0 24px">
+      <div style="display:flex;gap:18px;align-items:center;flex-wrap:wrap;background:#f9f7fd;padding:20px;border-radius:12px;border:1px solid rgba(226,218,242,0.8);margin:14px 0 24px">
         <div class="biz-help-avatar-wrap" style="background-image:url('${D.img(D.PHOTOS.supportAvatar, 200)}')"></div>
         <div>
           <h3 style="margin:0 0 4px;font-size:16px;color:#281448">Priya Verma · Senior Business Success Manager</h3>
@@ -2640,7 +2640,7 @@
         </div>
       </div>
 
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+      <div class="biz-support-grid">
         <!-- Create Ticket Form -->
         <div style="background:#fff;padding:18px;border-radius:12px;border:1px solid rgba(226,218,242,0.8)">
           <h4 style="margin:0 0 12px;font-size:15px;color:#281448">Raise a Business Request</h4>
@@ -3886,7 +3886,7 @@
   }, 1000);
 
   /* ---------- Demo dock: WhatsApp live thread, Concierge tab, demo clock (session-only state, never persisted) ---------- */
-  const WA_SAFE = 'We never ask for OTP, card number or UPI PIN on WhatsApp.';
+  const WA_SAFE = 'VivahKart safety notice: We never ask for OTP, card number or UPI PIN on WhatsApp.';
   // Spec section 7 message table. Moments not yet wired (perk, blueprint) are ready for later tasks to push.
   const WA_MSG = {
     preview: () => 'Your event is ready to see.',
@@ -3955,7 +3955,7 @@
       <div class="wa-foot"><p class="wa-safe">${ic('info')}<span>${WA_SAFE}</span></p>
         <div class="wa-chips">${['Reschedule', 'Ask a question', 'Speak to my host'].map(c => `<button type="button" data-act="dock-chip" data-chip="${c}">${c}</button>`).join('')}</div></div>`;
     const cg = !ev ? '<p class="dock-empty">No event yet.</p>' : `<div class="dock-cg">${cgDetail(ev)}</div>`;
-    return `<div class="dock-h"><b>${ic('message')} Demo mode</b><button type="button" class="x-btn" data-act="dock-toggle" aria-label="Close demo dock">${ic('x')}</button></div>
+    return `<div class="dock-h"><b>${ic('message')} VivahKart Demo mode</b><button type="button" class="x-btn" data-act="dock-toggle" aria-label="Close demo dock">${ic('x')}</button></div>
       ${clock}
       <div class="dock-tabs" role="tablist"><button role="tab" aria-selected="${DOCK.tab === 'wa'}" class="${DOCK.tab === 'wa' ? 'on' : ''}" data-act="dock-tab" data-tab="wa">WhatsApp</button><button role="tab" aria-selected="${DOCK.tab === 'cg'}" class="${DOCK.tab === 'cg' ? 'on' : ''}" data-act="dock-tab" data-tab="cg">Concierge</button></div>
       <div class="dock-body ${DOCK.tab === 'wa' ? 'wa' : 'cg'}">${DOCK.tab === 'wa' ? wa : cg}</div>`;
@@ -4968,7 +4968,7 @@
       if (!/^\d{10}$/.test(phone)) { toast('Enter a 10-digit mobile number', 'alert'); return; }
       const v = partner(pid);
       openModal('Verify OTP', `<form data-form="business-otp" data-pid="${esc(pid)}" data-phone="${esc(phone)}" class="modal-b" style="padding:0">
-        <p style="margin:0;color:var(--muted)">Business login for <b>${esc(v.name)}</b>. OTP sent to +91 ${esc(phone.slice(0, 2))}••••••${esc(phone.slice(-2))}.</p>
+        <p style="margin:0;color:var(--muted)">Business login for <b>${esc(v.name)}</b>. Enter OTP sent by VivahKart to +91 ${esc(phone.slice(0, 2))}••••••${esc(phone.slice(-2))}.</p>
         <div class="callout gold">${ic('info')}<span>Demo OTP: <b>1234</b></span></div>
         <label class="field">OTP<input name="otp" inputmode="numeric" maxlength="4" required autocomplete="one-time-code" autofocus></label>
         <button class="btn btn-primary" type="submit">Verify &amp; open Business Dashboard</button></form>`);
@@ -4979,7 +4979,7 @@
       if (!S.business) S.business = { auth: null, photos: {} };
       S.business.auth = { id: pid, name: v.name, phone: f.dataset.phone, email: 'owner@' + pid + '.com' };
       S.partner = { id: pid, phone: f.dataset.phone };
-      save(); closeModal(); toast(`Welcome, ${v.name}!`, 'store');
+      save(); closeModal(); toast(`Welcome to VivahKart, ${v.name}!`, 'store');
       go('#/business-dashboard');
     },
     'partner-login'(f) { FORMS['business-login'](f); },
@@ -5073,7 +5073,7 @@
       const name = f.name.value.trim(), phone = f.phone.value.trim(), city = f.city.value;
       if (!/^\d{10}$/.test(phone)) { toast('Enter a 10-digit mobile number', 'alert'); return; }
       openModal('Verify OTP', `<form data-form="login-otp" data-name="${esc(name)}" data-phone="${esc(phone)}" data-city="${esc(city)}" class="modal-b" style="padding:0">
-        <p style="margin:0;color:var(--muted)">Enter the OTP sent to +91 ${esc(phone.slice(0, 2))}••••••${esc(phone.slice(-2))}.</p>
+        <p style="margin:0;color:var(--muted)">Enter OTP sent by VivahKart to +91 ${esc(phone.slice(0, 2))}••••••${esc(phone.slice(-2))}.</p>
         <div class="callout gold">${ic('info')}<span>Demo OTP: <b>1234</b></span></div>
         <label class="field">OTP<input name="otp" inputmode="numeric" maxlength="4" required autocomplete="one-time-code"></label>
         <button class="btn btn-primary" type="submit">Verify &amp; continue</button></form>`);
@@ -5081,7 +5081,7 @@
     'login-otp'(f) {
       if (f.otp.value !== '1234') { toast('Incorrect OTP. Use 1234 in this demo.', 'alert'); return; }
       S.user = { name: f.dataset.name, phone: f.dataset.phone, city: f.dataset.city };
-      save(); closeModal(); toast(`Welcome, ${S.user.name.split(' ')[0]}!`, 'heart');
+      save(); closeModal(); toast(`Welcome to VivahKart, ${S.user.name.split(' ')[0]}!`, 'heart');
       const fn = afterLogin; afterLogin = null;
       if (fn) fn(); else render();
     },

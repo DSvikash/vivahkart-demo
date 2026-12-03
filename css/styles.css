@@ -3508,4 +3508,13 @@ textarea[data-change="cg-notes"] { width: 100%; font: inherit; padding: 12px; bo
   box-shadow: 0 2px 8px rgba(245, 158, 11, .25);
 }
 
+.biz-support-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+@media (max-width: 768px) {
+  .biz-support-grid { grid-template-columns: 1fr; }
+}
+
 
