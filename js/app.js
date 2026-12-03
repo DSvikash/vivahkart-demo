@@ -129,9 +129,10 @@
     return {
       v: 1, user: null, locality: 'Delhi',
       cart: { event: { type: 'Wedding', name: '', date: isoPlus(120), guests: 300, locality: 'Delhi', budget: 500000 }, items: [], saved: [] },
+      selectedPkgs: {},
       compare: [], events: [ev],
       business: {
-        auth: { id: 'royal-banquet', name: 'Royal Banquet & Lawns', email: 'partner@royalbanquet.com', phone: '98100' + '11221' },
+        auth: { id: 'royal-banquet', name: 'Royal Banquet & Lawns', email: 'owner@royalbanquet.com', phone: '98100' + '11221' },
         photos: {
           'royal-banquet': JSON.parse(JSON.stringify(D.SEED_ROYAL_PHOTOS || []))
         }
@@ -165,12 +166,16 @@
   let S;
   try { const raw = JSON.parse(localStorage.getItem(KEY)); S = raw && raw.v === 1 ? raw : seed(); } catch (e) { S = seed(); }
 
-  // Ensure business and crm modules exist in active session
+  // Ensure business, selectedPkgs, and crm modules exist in active session
+  if (!S.selectedPkgs) S.selectedPkgs = {};
   if (!S.business) {
     S.business = {
-      auth: { id: 'royal-banquet', name: 'Royal Banquet & Lawns', email: 'partner@royalbanquet.com', phone: '98100' + '11221' },
+      auth: { id: 'royal-banquet', name: 'Royal Banquet & Lawns', email: 'owner@royalbanquet.com', phone: '98100' + '11221' },
       photos: { 'royal-banquet': JSON.parse(JSON.stringify(D.SEED_ROYAL_PHOTOS || [])) }
     };
+  }
+  if (S.business.auth && S.business.auth.email === 'partner@royalbanquet.com') {
+    S.business.auth.email = 'owner@royalbanquet.com';
   }
   if (!S.business.photos || !S.business.photos['royal-banquet']) {
     if (!S.business.photos) S.business.photos = {};
@@ -459,6 +464,38 @@
   }
   const QUERY_CHIPS = ['Need rooms for family', 'Jain food counter', 'Menu tasting before booking', 'Outside decorator allowed?', 'Early check-in'];
   let PGTIER = 'silver';
+  function getPartnerSelection(v) {
+    if (!v) return 'silver';
+    if (!S.selectedPkgs) S.selectedPkgs = {};
+    const inC = inCart(v.id);
+    if (inC && inC.pkg && v.packages.some(p => p.id === inC.pkg)) return inC.pkg;
+    const savedSel = S.selectedPkgs[v.id];
+    if (savedSel && savedSel.packageId && v.packages.some(p => p.id === savedSel.packageId)) return savedSel.packageId;
+    return v.packages[0] ? v.packages[0].id : 'silver';
+  }
+  function setPartnerSelection(vid, pkgId, diet) {
+    const v = partner(vid);
+    if (!v) return null;
+    const p = pkgOf(v, pkgId);
+    const activeDiet = diet || (inCart(vid) && inCart(vid).diet) || (v.vegOnly ? 'veg' : (S.cart.diet || 'veg'));
+    const price = offerPrice(v, p, activeDiet, S.cart.event.guests);
+    if (!S.selectedPkgs) S.selectedPkgs = {};
+    S.selectedPkgs[vid] = {
+      packageId: p.id,
+      tierName: p.name,
+      price,
+      includes: p.includes ? [...p.includes] : [],
+      diet: activeDiet
+    };
+    PGTIER = p.id;
+    const item = inCart(vid);
+    if (item) {
+      item.pkg = p.id;
+      if (diet) item.diet = activeDiet;
+    }
+    save();
+    return S.selectedPkgs[vid];
+  }
   const queryField = (val, kind) => `<div class="qfield"><label class="field">Questions or special requests for your partners (optional)<textarea ${kind === 'pl' ? 'id="pl-query" data-change="pl-query"' : 'data-change="cart-query"'} placeholder="For example: rooms for 10 family members, Jain food counter, menu tasting">${esc(val || '')}</textarea></label><div class="q-chips">${QUERY_CHIPS.map(c => `<button type="button" class="chip" data-act="q-chip" data-q="${esc(c)}">+ ${esc(c)}</button>`).join('')}</div><p class="note">${ic('info')}<span>Each partner replies before you pay, and you confirm their replies first.</span></p></div>`;
 
   /* ---------- Start Planning: 4-step popup (mirrors the "4 Easy Steps" band) ---------- */
@@ -489,11 +526,27 @@
   const PLAN_MAIN = ['venues', 'decor', 'photo', 'catering', 'beauty', 'haldi']; // large cards; every other category sits under "Others"
   let PL = null, LV = null;
   const planDraft = () => {
-    if (PL) return PL;
+    if (PL) {
+      PL.syncedIds = PL.syncedIds || new Set();
+      (S.cart.items || []).forEach(it => {
+        if (PL.syncedIds.has(it.partnerId)) return;
+        PL.syncedIds.add(it.partnerId);
+        const v = partner(it.partnerId);
+        if (v) {
+          if (!PL.cats.includes(v.cat)) PL.cats.push(v.cat);
+          PL.picks[v.cat] = v.id;
+          PL.pkgs = PL.pkgs || {};
+          PL.pkgs[v.cat] = it.pkg;
+        }
+      });
+      return PL;
+    }
     const initialPicks = {};
     const initialPkgs = {};
     const initialCats = [];
+    const syncedIds = new Set();
     (S.cart.items || []).forEach(it => {
+      syncedIds.add(it.partnerId);
       const v = partner(it.partnerId);
       if (v) {
         if (!initialCats.includes(v.cat)) initialCats.push(v.cat);
@@ -501,18 +554,14 @@
         initialPkgs[v.cat] = it.pkg;
       }
     });
-    PL = { ...S.cart.event, diet: S.cart.diet || 'veg', cats: initialCats, picks: initialPicks, pkgs: initialPkgs, view: 'main' };
+    PL = { ...S.cart.event, diet: S.cart.diet || 'veg', cats: initialCats, picks: initialPicks, pkgs: initialPkgs, syncedIds, view: 'main' };
     return PL;
   };
   const planSuggest = cat => D.PARTNERS.filter(v => v.cat === cat)
     .sort((a, b) => capFits(b, PL.guests) - capFits(a, PL.guests) || (b.locality === PL.locality) - (a.locality === PL.locality) || b.rating - a.rating).slice(0, 3);
   const planOptions = cat => { const top = planSuggest(cat), pick = PL.picks[cat]; if (pick && !top.some(v => v.id === pick)) top[top.length - 1] = partner(pick); return top; };
-  // Kitty packages are sized "up to N guests": pick the smallest one that fits, else the largest.
+  // Kitty packages are sized "up to N guests": pick the smallest one that fits unless explicitly chosen.
   const planPkg = v => {
-    if (v.cat === 'kitty') {
-      const cap = k => +((k.name.match(/up to (\d+)/) || [])[1] || 0);
-      return v.packages.find(k => cap(k) >= PL.guests) || v.packages[v.packages.length - 1];
-    }
     if (PL && PL.pkgs && PL.pkgs[v.cat]) {
       const p = v.packages.find(x => x.id === PL.pkgs[v.cat]);
       if (p) return p;
@@ -521,6 +570,15 @@
     if (ex && ex.pkg) {
       const p = v.packages.find(x => x.id === ex.pkg);
       if (p) return p;
+    }
+    const sel = S.selectedPkgs && S.selectedPkgs[v.id];
+    if (sel && sel.packageId) {
+      const p = v.packages.find(x => x.id === sel.packageId);
+      if (p) return p;
+    }
+    if (v.cat === 'kitty') {
+      const cap = k => +((k.name.match(/up to (\d+)/) || [])[1] || 0);
+      return v.packages.find(k => cap(k) >= PL.guests) || v.packages[v.packages.length - 1];
     }
     return v.packages[0];
   };
@@ -604,12 +662,13 @@
         <p class="note" style="margin:-4px 0 0">${ic('info')}<span>We have picked the best-rated partner for you. Tap <b class="sf">+</b> to choose a partner. Tap the <b class="sf">›</b> arrow only if you want to see their artists and work.</span></p>
         ${d.cats.map(c => {
           const cat = catOf(c);
-          const activeTier = (d.pkgs && d.pkgs[c]) || 'silver';
+          const pickedPartner = d.picks[c] ? partner(d.picks[c]) : null;
+          const activeTier = (d.pkgs && d.pkgs[c]) || (pickedPartner ? getPartnerSelection(pickedPartner) : 'silver');
           return `<div class="plan-cat-block">
             <h5>${ic(cat.icon)}${esc(cat.name)}<button class="link-btn" data-act="plan-view" data-cat="${c}">See all ${D.PARTNERS.filter(v => v.cat === c).length} partners ${ic('chevronRight')}</button></h5>
             <div class="plan-opts">${planOptions(c).map(v => {
               const on = d.picks[c] === v.id;
-              const curTier = on ? activeTier : ((d.pkgs && d.pkgs[c]) || 'silver');
+              const curTier = on ? activeTier : ((S.selectedPkgs && S.selectedPkgs[v.id] && S.selectedPkgs[v.id].packageId) || (inCart(v.id) && inCart(v.id).pkg) || (d.pkgs && d.pkgs[c]) || 'silver');
               const p = v.packages.find(x => x.id === curTier) || v.packages[0];
               const fits = capFits(v, d.guests);
               return `<div class="plan-opt ${on ? 'on' : ''}">
@@ -728,7 +787,8 @@
   function openLayer(cat, vid) {
     const pl = planDraft();
     const targetVid = vid || (pl.picks && pl.picks[cat]) || planOptions(cat)[0].id;
-    const existingTier = (pl.pkgs && pl.pkgs[cat]) || (inCart(targetVid) && inCart(targetVid).pkg) || 'silver';
+    const targetV = partner(targetVid);
+    const existingTier = (pl.pkgs && pl.pkgs[cat]) || (targetV ? getPartnerSelection(targetV) : 'silver');
     LV = { cat, vid: targetVid, artist: 0, tier: existingTier };
     renderLayer(true);
   }
@@ -1136,7 +1196,7 @@
     bookings: [
       {
         id: '10248',
-        code: 'SKB#10248',
+        code: 'VKB#10248',
         customer: 'Riya & Arjun',
         phone: '98100•••••',
         event: 'Wedding',
@@ -1154,7 +1214,7 @@
       },
       {
         id: '10247',
-        code: 'SKB#10247',
+        code: 'VKB#10247',
         customer: 'Kabir & Meera',
         phone: '98111•••••',
         event: 'Engagement',
@@ -1172,7 +1232,7 @@
       },
       {
         id: '10246',
-        code: 'SKB#10246',
+        code: 'VKB#10246',
         customer: 'Rohit Verma',
         phone: '98122•••••',
         event: 'Birthday Party',
@@ -1190,7 +1250,7 @@
       },
       {
         id: '10245',
-        code: 'SKB#10245',
+        code: 'VKB#10245',
         customer: 'TechCorp Solutions',
         phone: '98133•••••',
         event: 'Corporate Event',
@@ -1208,7 +1268,7 @@
       },
       {
         id: '10249',
-        code: 'SKB#10249',
+        code: 'VKB#10249',
         customer: 'Ananya & Siddharth',
         phone: '98144•••••',
         event: 'Sangeet & Cocktail',
@@ -1226,7 +1286,7 @@
       },
       {
         id: '10244',
-        code: 'SKB#10244',
+        code: 'VKB#10244',
         customer: 'Priya & Karan',
         phone: '98155•••••',
         event: 'Wedding Reception',
@@ -1244,7 +1304,7 @@
       },
       {
         id: '10243',
-        code: 'SKB#10243',
+        code: 'VKB#10243',
         customer: 'Vikram Malhotra',
         phone: '98166•••••',
         event: 'Anniversary Celebration',
@@ -1267,7 +1327,7 @@
     {
       id: 'notif-1',
       title: 'New Booking Enquiry Received',
-      desc: 'SKB#10249 received for Ananya & Siddharth (18 Jan 2026, 350 Guests)',
+      desc: 'VKB#10249 received for Ananya & Siddharth (18 Jan 2026, 350 Guests)',
       time: '10 mins ago',
       unread: true,
       icon: 'bell'
@@ -1275,7 +1335,7 @@
     {
       id: 'notif-2',
       title: 'Customer Approved Blueprint',
-      desc: 'Riya & Arjun confirmed their decoration Blueprint for SKB#10248',
+      desc: 'Riya & Arjun confirmed their decoration Blueprint for VKB#10248',
       time: '2 hours ago',
       unread: true,
       icon: 'check'
@@ -1283,7 +1343,7 @@
     {
       id: 'notif-3',
       title: 'Payout Processed Successfully',
-      desc: '₹1,20,000 settled to HDFC Bank •••• 4091 (Ref #SKP8841)',
+      desc: '₹1,20,000 settled to HDFC Bank •••• 4091 (Ref #VKP8841)',
       time: 'Yesterday',
       unread: true,
       icon: 'rupee'
@@ -2911,13 +2971,10 @@
     if (!v) return notFound();
     const c = catOf(v.cat);
     const item = inCart(v.id);
-    if (item && item.pkg && v.packages.some(p => p.id === item.pkg)) {
-      PGTIER = item.pkg;
-    } else if (!PGTIER || !v.packages.some(p => p.id === PGTIER)) {
-      PGTIER = v.packages[0] ? v.packages[0].id : 'silver';
-    }
+    PGTIER = getPartnerSelection(v);
     const sel = PGTIER;
-    const diet = (item && item.diet) ? item.diet : (v.vegOnly ? 'veg' : (S.cart.diet || 'veg'));
+    const savedDiet = (S.selectedPkgs && S.selectedPkgs[v.id] && S.selectedPkgs[v.id].diet) || null;
+    const diet = v.vegOnly ? 'veg' : ((item && item.diet) ? item.diet : (savedDiet || S.cart.diet || 'veg'));
     const curPkg = v.packages.find(p => p.id === sel) || v.packages[0];
     const tiers = D.POLICY[v.cat] || D.POLICY.default;
     const g = S.cart.event.guests;
@@ -3047,7 +3104,7 @@
             <h2>Services in your cart</h2>
             ${lines.length ? groups.map(([c, ls]) => ls.map(l => `<div class="cart-item">
                 <a class="ph" href="#/partner/${l.v.id}" ${bg(l.v.photos[0], 300)} aria-label="${esc(l.v.name)}"></a>
-                <div><span class="tag tag-plum">${ic(c.icon)}${esc(c.short)}</span><h4>${esc(l.v.name)}</h4><div class="sub">${l.p.name} package · ${l.v.perPlate ? `${inr(l.unit)} per plate × ${S.cart.event.guests} guests` : esc(l.v.unit)} · ★ ${l.v.rating}</div>
+                <div><span class="tag tag-plum">${ic(c.icon)}${esc(c.short)}</span> <span class="tier-pill tier-${esc(l.p.id)}">${esc(l.p.name)}</span><h4>${esc(l.v.name)}</h4><div class="sub">${esc(l.p.name)} package · ${l.v.perPlate ? `${inr(l.unit)} per plate × ${S.cart.event.guests} guests` : esc(l.v.unit)} · ★ ${l.v.rating}</div>
                   ${l.v.perPlate ? `<label class="diet-pick">${dietDot(l.diet)}<select data-change="diet" data-vid="${l.v.id}" aria-label="Menu for ${esc(l.v.name)}"><option value="veg" ${l.diet === 'veg' ? 'selected' : ''}>Veg menu</option><option value="nonveg" ${l.diet === 'nonveg' ? 'selected' : ''}>Non-veg menu</option></select></label>${capFits(l.v, S.cart.event.guests) ? '' : `<span class="tag tag-red">${ic('alert')}Fits up to ${l.v.cap[1]} guests</span>`}` : ''}
                   <div style="display:flex;gap:14px;margin-top:4px"><a class="link-btn" href="#/partner/${l.v.id}">Change package</a><button class="link-btn" data-act="move-saved" data-vid="${l.v.id}">Save for later</button><button class="link-btn danger" data-act="remove-cart" data-vid="${l.v.id}">Remove</button></div></div>
                 <div class="amt">${inr(l.price)}${l.v.offer ? `<div>${offerTag(l.v)}</div>` : ''}</div></div>`).join('')).join('')
@@ -3064,7 +3121,7 @@
           </div>
           <div class="box">
             <h3>Price summary</h3>
-            ${lines.map(l => `<div class="sum-row"><span>${esc(catOf(l.v.cat).short)} · ${esc(l.v.name)}</span><span>${inr(l.price)}</span></div>`).join('')}
+            ${lines.map(l => `<div class="sum-row"><span>${esc(catOf(l.v.cat).short)} · ${esc(l.v.name)} <span class="tier-pill tier-${esc(l.p.id)}">${esc(l.p.name)}</span></span><span>${inr(l.price)}</span></div>`).join('')}
             <div class="sum-row" style="border-top:1px solid var(--line);margin-top:6px;padding-top:10px"><span>Services subtotal</span><span>${inr(t.sub)}</span></div>
             <div class="sum-row"><span>GST on services (18%, illustrative)</span><span>${inr(t.gst)}</span></div>
             <div class="sum-row"><span>VivahKart platform fee (0.5%)</span><span>${lines.length ? inr(t.fee) : '—'}</span></div>
@@ -3473,7 +3530,7 @@
   }
 
   function pageCheckout(id) {
-    const ev = S.events.find(e => e.id === id);
+    const ev = id ? S.events.find(e => e.id === id) : S.events[S.events.length - 1];
     if (!ev) return notFound();
     const svcs = liveSvcs(ev);
     const unavail = svcs.filter(s => svcStatus(s) === 'unavailable');
@@ -3496,7 +3553,7 @@
             <p class="note" style="margin:-4px 0 10px">${ic('info')}<span>Each partner checks its own calendar. An unavailable partner does not cancel the rest of your cart.</span></p>
             ${svcs.map(s => { const v = partner(s.partnerId), ss = svcStatus(s); return `<div class="status-row">
               <div class="ph" ${bg(v.photos[0], 200)}></div>
-              <div><h4>${esc(v.name)}</h4><div class="sub">${esc(catOf(v.cat).short)} · ${pkgOf(v, s.pkg).name}${svcMeta(s)} · ${inr(svcTotal(s))} incl. GST${ss === 'awaiting' ? '' : ss === 'unavailable' ? ' · fully booked on your date' : ` · ${s.confirmId}`}</div>
+              <div><h4>${esc(v.name)} <span class="tier-pill tier-${esc(pkgOf(v, s.pkg).id)}">${esc(pkgOf(v, s.pkg).name)}</span></h4><div class="sub">${esc(catOf(v.cat).short)} · ${pkgOf(v, s.pkg).name} package${svcMeta(s)} · ${inr(svcTotal(s))} incl. GST${ss === 'awaiting' ? '' : ss === 'unavailable' ? ' · fully booked on your date' : ` · ${s.confirmId}`}</div>
               ${s.query && ss !== 'awaiting' && ss !== 'unavailable' ? `<div class="qa"><small>You asked: ${esc(s.query)}</small></div>` : ''}${s.reply && ss !== 'awaiting' && ss !== 'unavailable' ? `<div class="qa reply">${ic('message')}<span>${esc(s.reply)}</span></div>` : ''}
               ${ss === 'unavailable' ? `<div style="display:flex;gap:12px;margin-top:4px"><a class="link-btn" href="#/category/${v.cat}">Find an alternative</a><button class="link-btn danger" data-act="remove-svc" data-ev="${ev.id}" data-svc="${s.id}">Remove from booking</button></div>` : ''}</div>
               <div>${ss === 'awaiting' ? `<span class="tag tag-amber"><span class="spin"></span>Checking date…</span>` : statusTag(ss)}</div></div>`; }).join('')}
@@ -3510,7 +3567,7 @@
             ${!pending && payable.length && needQ ? `<div class="qgate">${ic('message')}<div><b>Please review your partners' replies</b><p>Your dates are confirmed. Read each reply on the left, and when you are happy, confirm to open payment.</p>${payable.map(x => `<div class="qg-row"><b>${esc(partner(x.partnerId).name)}</b><span>${esc(x.reply || 'Your date is confirmed.')}</span></div>`).join('')}</div></div><button type="button" class="btn btn-gold btn-block" data-act="confirm-queries" data-ev="${ev.id}">Confirm and continue to payment ${ic('arrowRight')}</button>` : ''}
             ${!pending && payable.length && !needQ && gated ? gateBox(ev) : ''}
             ${!pending && payable.length && !needQ && !gated ? `
-              ${payable.map(s => `<div class="sum-row"><span>${esc(partner(s.partnerId).name)}</span><span>${inr(svcTotal(s))}</span></div>`).join('')}
+              ${payable.map(s => { const v = partner(s.partnerId), pk = pkgOf(v, s.pkg); return `<div class="sum-row"><span>${esc(v.name)} <span class="tier-pill tier-${esc(pk.id)}">${esc(pk.name)}</span></span><span>${inr(svcTotal(s))}</span></div>`; }).join('')}
               <div class="sum-row" style="border-top:1px solid var(--line);margin-top:6px;padding-top:10px"><span>Cart total value</span><span>${inr(totalDue)}</span></div>
               ${totalPaid > 0 ? `<div class="sum-row" style="color:var(--green)"><span>Previously paid</span><span>- ${inr(totalPaid)}</span></div>` : ''}
               ${fp.total ? `<div class="sum-row"><span>VivahKart platform fee (0.5%)</span><span>${inr(fp.fee)}</span></div><div class="sum-row"><span>GST on platform fee (18%)</span><span>${inr(fp.gst)}</span></div>` : ''}
@@ -4136,16 +4193,25 @@
     'clear-compare'() { S.compare = []; save(); render(); },
     'save-later'(el) {
       const vid = el.dataset.vid;
-      if (!S.cart.saved.some(s => s.partnerId === vid)) S.cart.saved.push({ partnerId: vid, pkg: 'silver' });
+      const v = partner(vid);
+      const ex = inCart(vid);
+      const pkgId = (ex && ex.pkg) || (v ? getPartnerSelection(v) : 'silver');
+      const existingSaved = S.cart.saved.find(s => s.partnerId === vid);
+      if (existingSaved) existingSaved.pkg = pkgId;
+      else S.cart.saved.push({ partnerId: vid, pkg: pkgId });
       S.cart.items = S.cart.items.filter(i => i.partnerId !== vid);
       save(); render(); toast('Saved for later', 'bookmark');
     },
     'move-saved'(el) { ACT['save-later'](el); },
     'saved-to-cart'(el) {
       const vid = el.dataset.vid, sv = S.cart.saved.find(s => s.partnerId === vid);
+      const v = partner(vid);
+      const pkgId = (sv && sv.pkg) || (v ? getPartnerSelection(v) : 'silver');
+      const diet = (S.selectedPkgs && S.selectedPkgs[vid] && S.selectedPkgs[vid].diet) || S.cart.diet || 'veg';
       S.cart.saved = S.cart.saved.filter(s => s.partnerId !== vid);
-      if (!inCart(vid)) S.cart.items.push({ partnerId: vid, pkg: sv ? sv.pkg : 'silver' });
-      save(); render(); toast('Moved to cart', 'cart');
+      if (!inCart(vid)) S.cart.items.push({ partnerId: vid, pkg: pkgId, diet });
+      setPartnerSelection(vid, pkgId, diet);
+      render(); toast('Moved to cart', 'cart');
     },
     'remove-saved'(el) { S.cart.saved = S.cart.saved.filter(s => s.partnerId !== el.dataset.vid); save(); render(); },
     'remove-cart'(el) { S.cart.items = S.cart.items.filter(i => i.partnerId !== el.dataset.vid); save(); render(); toast('Removed from cart', 'trash'); },
@@ -4605,20 +4671,18 @@
         PL.picks[c] = vid;
         PL.pkgs = PL.pkgs || {};
         if (!PL.pkgs[c]) {
-          const ex = inCart(vid);
-          PL.pkgs[c] = (ex && ex.pkg) || 'silver';
+          const v = partner(vid);
+          PL.pkgs[c] = v ? getPartnerSelection(v) : 'silver';
         }
       }
       el.closest('.pt-list').querySelectorAll('.pt-p').forEach(b => { const on = PL.picks[c] === b.dataset.vid; b.classList.toggle('sel', on); b.setAttribute('aria-pressed', String(on)); b.querySelector('.pt-mark').innerHTML = ic(on ? 'check' : 'plus'); });
     },
     'plan-pick'(el) {
       const c = el.dataset.cat, vid = el.dataset.vid;
+      const v = partner(vid);
       PL.picks[c] = vid;
       PL.pkgs = PL.pkgs || {};
-      if (!PL.pkgs[c]) {
-        const ex = inCart(vid);
-        PL.pkgs[c] = (ex && ex.pkg) || 'silver';
-      }
+      if (!PL.pkgs[c]) PL.pkgs[c] = v ? getPartnerSelection(v) : 'silver';
       openPlan(3);
     },
     'plan-tier'(el, e) {
@@ -4627,22 +4691,35 @@
       PL.picks[c] = vid;
       PL.pkgs = PL.pkgs || {};
       PL.pkgs[c] = t;
+      setPartnerSelection(vid, t, PL.diet);
       openPlan(3);
       toast(`${catOf(c).short}: ${partner(vid).name} (${t.toUpperCase()} tier)`, 'check');
     },
     'plan-view'(el) { openLayer(el.dataset.cat, el.dataset.vid); },
     'close-layer'() { closeLayer(); },
     'layer-bg'(el, e) { if (e.target === el) closeLayer(); },
-    'lv-cat'(el) { LV.cat = el.dataset.cat; LV.vid = PL.picks[LV.cat] || planOptions(LV.cat)[0].id; LV.artist = 0; renderLayerKeep(); },
+    'lv-cat'(el) {
+      LV.cat = el.dataset.cat;
+      LV.vid = PL.picks[LV.cat] || planOptions(LV.cat)[0].id;
+      LV.artist = 0;
+      const tv = partner(LV.vid);
+      LV.tier = (PL && PL.pkgs && PL.pkgs[LV.cat]) || (tv ? getPartnerSelection(tv) : 'silver');
+      renderLayerKeep();
+    },
     'lv-partner'(el) {
       LV.vid = el.dataset.vid;
       LV.artist = 0;
-      const existingTier = (PL && PL.pkgs && PL.pkgs[LV.cat]) || (inCart(LV.vid) && inCart(LV.vid).pkg) || 'silver';
+      const tv = partner(LV.vid);
+      const existingTier = (tv && S.selectedPkgs && S.selectedPkgs[LV.vid] && S.selectedPkgs[LV.vid].packageId) || (PL && PL.pkgs && PL.pkgs[LV.cat]) || (tv ? getPartnerSelection(tv) : 'silver');
       LV.tier = existingTier;
       renderLayerKeep(true);
     },
     'lv-artist'(el) { LV.artist = +el.dataset.i; renderLayerKeep(); },
-    'lv-tier'(el) { LV.tier = el.dataset.t; renderLayerKeep(); },
+    'lv-tier'(el) {
+      LV.tier = el.dataset.t;
+      if (LV.vid) setPartnerSelection(LV.vid, LV.tier, PL && PL.diet);
+      renderLayerKeep();
+    },
     'lv-diet'(el) { PL.diet = el.dataset.diet; renderLayerKeep(); },
     'lv-choose'() {
       const v = partner(LV.vid), st = PL.step;
@@ -4651,6 +4728,7 @@
       PL.pkgs = PL.pkgs || {};
       PL.pkgs[LV.cat] = tier;
       if (!PL.cats.includes(LV.cat)) PL.cats.push(LV.cat);
+      setPartnerSelection(LV.vid, tier, PL.diet);
       closeLayer();
       openPlan(st === 2 ? 2 : 3);
       toast(`${v.name} selected (${tier} tier)`, 'check');
@@ -4658,36 +4736,35 @@
     'select-pkg-add'(el, e) {
       if (e) e.stopPropagation();
       const vid = el.dataset.vid, pkgId = el.dataset.pkg;
-      PGTIER = pkgId;
       const v = partner(vid);
       if (!v) return;
       const f = $(`form[data-form="add-to-cart"][data-vid="${vid}"]`);
       const diet = f && f.diet ? f.diet.value : (v.vegOnly ? 'veg' : (S.cart.diet || 'veg'));
-      const p = v.packages.find(x => x.id === pkgId) || v.packages[0];
+      const p = pkgOf(v, pkgId);
       const g = S.cart.event.guests;
       const tot = offerPrice(v, p, diet, g);
       const ex = inCart(vid);
       if (ex) {
-        ex.pkg = pkgId;
+        ex.pkg = p.id;
         ex.diet = diet;
       } else {
-        S.cart.items.push({ partnerId: vid, pkg: pkgId, diet });
+        S.cart.items.push({ partnerId: vid, pkg: p.id, diet });
       }
       S.cart.saved = S.cart.saved.filter(s => s.partnerId !== vid);
-      save();
+      setPartnerSelection(vid, p.id, diet);
       render();
       toast(`${p.name} package ${ex ? 'updated in' : 'added to'} cart · ${inr(tot)}`, 'cart');
     },
     'select-pkg'(el) {
       const vid = el.dataset.vid, pkgId = el.dataset.pkg;
-      PGTIER = pkgId;
       const v = partner(vid);
       if (!v) return;
       const f = $(`form[data-form="add-to-cart"][data-vid="${vid}"]`);
       const diet = f && f.diet ? f.diet.value : (v.vegOnly ? 'veg' : (S.cart.diet || 'veg'));
       const g = S.cart.event.guests;
-      const p = v.packages.find(x => x.id === pkgId) || v.packages[0];
+      const p = pkgOf(v, pkgId);
       const tot = offerPrice(v, p, diet, g);
+      setPartnerSelection(vid, p.id, diet);
 
       // 1. Update main column tier cards
       document.querySelectorAll('.pkg-tier-card').forEach(c => {
@@ -4810,8 +4887,8 @@
         const item = inCart(v.id);
         if (item) {
           item.diet = diet;
-          save();
         }
+        setPartnerSelection(v.id, curTier, diet);
       }
       toast(`Switched to ${dietLabel(diet)} menu`, 'check');
     },
@@ -4867,8 +4944,9 @@
     'plan-book'() { planToCart(); closeModal(); ACT['send-requests'](); },
     wish(el) {
       const vid = el.dataset.vid;
+      const v = partner(vid);
       if (isWished(vid)) { S.cart.saved = S.cart.saved.filter(s => s.partnerId !== vid); toast('Removed from wishlist', 'heart'); }
-      else { S.cart.saved.push({ partnerId: vid, pkg: 'silver' }); toast(`${partner(vid).name} added to wishlist`, 'heart'); }
+      else { S.cart.saved.push({ partnerId: vid, pkg: v ? getPartnerSelection(v) : 'silver' }); toast(`${v.name} added to wishlist`, 'heart'); }
       save(); render();
     },
     policy() {
@@ -5051,9 +5129,10 @@
     },
     'add-to-cart'(f) {
       const vid = f.dataset.vid;
+      const v = partner(vid);
       const rad = f.querySelector('input[name="pkg"]:checked');
-      const pkg = (rad ? rad.value : (f.pkg ? f.pkg.value : null)) || PGTIER || 'silver';
-      const diet = (f.diet && f.diet.value) ? f.diet.value : (S.cart.diet || 'veg');
+      const pkg = (rad ? rad.value : (f.pkg ? f.pkg.value : null)) || (v ? getPartnerSelection(v) : PGTIER) || 'silver';
+      const diet = (f.diet && f.diet.value) ? f.diet.value : (v && v.vegOnly ? 'veg' : (S.cart.diet || 'veg'));
       if (f.date && f.date.value) S.cart.event.date = f.date.value;
       const ex = inCart(vid);
       if (ex) {
@@ -5063,11 +5142,10 @@
         S.cart.items.push({ partnerId: vid, pkg, diet });
       }
       S.cart.saved = S.cart.saved.filter(s => s.partnerId !== vid);
-      const v = partner(vid);
-      const p = v ? (v.packages.find(x => x.id === pkg) || v.packages[0]) : { name: pkg };
-      save();
+      const p = v ? pkgOf(v, pkg) : { id: pkg, name: pkg };
+      setPartnerSelection(vid, p.id, diet);
       render();
-      toast(ex ? `${p.name} package updated in cart` : `${partner(vid).name} (${p.name} package) added to your cart`, 'cart');
+      toast(ex ? `${p.name} package updated in cart` : `${v.name} (${p.name} package) added to your cart`, 'cart');
     },
     'login-phone'(f) {
       const name = f.name.value.trim(), phone = f.phone.value.trim(), city = f.city.value;
@@ -5221,8 +5299,8 @@
       if (item) {
         item.pkg = pkgId;
         item.diet = diet;
-        save();
       }
+      setPartnerSelection(v.id, pkgId, diet);
     },
     diet(el) { const it = inCart(el.dataset.vid); if (it) { it.diet = el.value; save(); render(); } }
   };

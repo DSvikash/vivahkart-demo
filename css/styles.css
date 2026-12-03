@@ -3517,4 +3517,24 @@ textarea[data-change="cg-notes"] { width: 100%; font: inherit; padding: 12px; bo
   .biz-support-grid { grid-template-columns: 1fr; }
 }
 
+.tier-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  background: var(--plum-100);
+  color: var(--primary);
+  vertical-align: middle;
+}
+.tier-pill.tier-gold {
+  background: #fef3c7;
+  color: #92400e;
+}
+.tier-pill.tier-platinum {
+  background: linear-gradient(135deg, #4a22b0 0%, #281448 100%);
+  color: #f7c548;
+}
+
 

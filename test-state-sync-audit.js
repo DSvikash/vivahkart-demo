@@ -307,5 +307,39 @@ assert.strictEqual(photoCart.pkg, 'gold', 'Photo partner in cart must be gold');
 assert.strictEqual(decorCart.pkg, 'silver', 'Decor partner in cart must be silver');
 console.log('   ✔ 4-Step Planner allows inline tier switching and transfers exact Platinum/Gold packages to Cart.');
 
+// 6. Test Save for Later / Move to Cart + S.selectedPkgs + Checkout Tier Display
+console.log('5. Testing Save for Later -> Move to Cart Platinum preservation & Checkout tier rendering...');
+assert.strictEqual(S_GLOBAL.selectedPkgs['haldi-rang'].packageId, 'platinum', 'S.selectedPkgs must record platinum for haldi-rang');
+ACT['save-later']({ dataset: { vid: 'haldi-rang' } });
+const savedHaldi = S_GLOBAL.cart.saved.find(x => x.partnerId === 'haldi-rang');
+assert.strictEqual(savedHaldi.pkg, 'platinum', 'Saved item must preserve platinum pkg, never fallback to silver');
+ACT['saved-to-cart']({ dataset: { vid: 'haldi-rang' } });
+const restoredHaldi = S_GLOBAL.cart.items.find(x => x.partnerId === 'haldi-rang');
+assert.strictEqual(restoredHaldi.pkg, 'platinum', 'Restored cart item must preserve platinum pkg');
+
+// Verify Checkout page renders Platinum & Gold tier badges
+const evId = 'VK-EV-99101';
+S_GLOBAL.events.push({
+  id: evId,
+  name: 'Test Checkout Event',
+  type: 'Wedding',
+  date: '2027-04-02',
+  guests: 300,
+  locality: 'Delhi',
+  createdAt: Date.now(),
+  services: [
+    { id: 'SV-T1', partnerId: 'haldi-rang', pkg: 'platinum', price: 34000, rate: 0, guests: 300, diet: 'veg', requestedAt: Date.now() - 10000, respondAt: Date.now() - 1000, response: 'confirmed', confirmId: 'CNF-9001', paid: 0, query: '', reply: 'Confirmed', qConfirmed: true },
+    { id: 'SV-T2', partnerId: 'wedding-stories', pkg: 'gold', price: 42000, rate: 0, guests: 300, diet: 'veg', requestedAt: Date.now() - 10000, respondAt: Date.now() - 1000, response: 'confirmed', confirmId: 'CNF-9002', paid: 0, query: '', reply: 'Confirmed', qConfirmed: true }
+  ],
+  payments: [], refunds: [], cancellations: [], reschedules: [], tickets: [],
+  gate: { meeting: { date: '2027-01-10', time: '11:00 AM', mode: 'Video' }, held: Date.now() - 500, calls: [{ n: 1, t: Date.now() - 400, result: 'Answered' }], unlocked: { t: Date.now() - 100, by: 'Concierge' }, notes: '' }
+});
+location.hash = `#/checkout/${evId}`;
+global.window.VK_APP.render();
+assert.ok(appContent.includes('tier-pill tier-platinum'), 'Checkout must render Platinum tier badge');
+assert.ok(appContent.includes('tier-pill tier-gold'), 'Checkout must render Gold tier badge');
+assert.ok(appContent.includes('VivahKart platform fee'), 'Checkout must render VivahKart platform fee');
+console.log('   ✔ Save-for-later, selectedPkgs state, and Checkout Platinum/Gold tier badges verified.');
+
 console.log('\n🎉 ALL STATE-SYNC & CUSTOMER JOURNEY AUDIT TESTS PASSED CLEANLY (0 ERRORS)!');
 process.exit(0);

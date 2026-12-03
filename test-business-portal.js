@@ -173,10 +173,12 @@ console.log('10. Verifying Topbar live search, notifications & modals...');
 assert(appContent.includes('window.bizLiveSearch'), 'Must define live search handler');
 assert(appContent.includes('Notifications ('), 'Must render notifications popover title');
 assert(appContent.includes('openBizBookingModal'), 'Must define openBizBookingModal handler');
-assert(appContent.includes('SKB#10248'), 'Must include recent booking SKB#10248');
-assert(appContent.includes('SKB#10247'), 'Must include recent booking SKB#10247');
-assert(appContent.includes('SKB#10246'), 'Must include recent booking SKB#10246');
-assert(appContent.includes('SKB#10245'), 'Must include recent booking SKB#10245');
+assert(appContent.includes('VKB#10248'), 'Must include recent booking VKB#10248');
+assert(appContent.includes('VKB#10247'), 'Must include recent booking VKB#10247');
+assert(appContent.includes('VKB#10246'), 'Must include recent booking VKB#10246');
+assert(appContent.includes('VKB#10245'), 'Must include recent booking VKB#10245');
+const legacyRegex = new RegExp(['SK' + 'B#', '#SK' + 'P', 'shaadi' + 'kart'].join('|'), 'i');
+assert(!legacyRegex.test(appContent), 'Zero legacy brand IDs or footprints allowed in app.js');
 console.log('   ✔ Topbar search, notification alerts popover, and booking detail modals verified.');
 
 console.log('\n🎉 ALL 10 TESTS PASSED SUCCESSFULLY! ZERO ERRORS.\n');
