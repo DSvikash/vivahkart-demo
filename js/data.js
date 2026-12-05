@@ -597,7 +597,7 @@
   const SUB_PHOTOS = {
     'Marriage & banquet halls': 'photo-1768851142332-75f3d1b47452',
     'Farmhouses & lawns': 'photo-1675247488725-22d1b78e75db',
-    'Hotels & resorts': 'photo-1783314867628-220ab03cac99',
+    'Hotels & resorts': 'room-suite',
     'Party halls & rooftops': 'photo-1779301674216-506de8607c87',
     'Sports grounds': 'photo-1675693303492-9a5bc898bf94',
     'Corporate event spaces': 'photo-1542665952-14513db15293',
@@ -611,10 +611,10 @@
     'Live streaming': 'photo-1540575467063-178a50c2df87',
     'Album & video editing': 'photo-1630526720753-aa4e71acf67d',
     'Catering companies': 'photo-1742281257687-092746ad6021',
-    'Veg / non-veg menus': 'photo-1742281258189-3b933879867a',
-    'Live food counters': 'photo-1742281257707-0c7f7e5ca9c6',
-    'Sweets, bakeries & cakes': 'photo-1558301211-0d8c8ddee6ec',
-    'Beverage counters': 'photo-1742281257707-0c7f7e5ca9c6',
+    'Veg / non-veg menus': 'food-main-course',
+    'Live food counters': 'photo-1779301674216-506de8607c87',
+    'Sweets, bakeries & cakes': 'food-mithai',
+    'Beverage counters': 'food-welcome-drinks',
     'DJ & sound': 'photo-1470225620780-dba8ba36b745',
     'Live singers & bands': 'photo-1533174072545-7a4b6ad7a6c3',
     'Dance performers': 'photo-1758810409996-583f3bad7d51',
@@ -655,7 +655,7 @@
     'Guest transport': 'photo-1777227953254-9f543992f739',
     'Airport pickup & drop': 'photo-1570907870057-e1e338bc0665',
     'Chairs, tables & sofas': 'photo-1759124650320-d629a3d73d9f',
-    'Crockery & cutlery': 'photo-1511795409834-ef04bbd61622',
+    'Crockery & cutlery': 'cat-crockery',
     'Tents & canopies': 'photo-1782567531550-22e74704f7e3',
     'Generators & equipment': 'photo-1727931301188-55b23fa9672e',
     'Bridal & groom wear': 'photo-1617627143750-d86bc21e42bb',
@@ -668,8 +668,30 @@
     'Team-building activities': 'photo-1540575467063-178a50c2df87'
   };
 
+  // Food menu course & venue room tile photos (full-bleed HD photography per section name)
+  const MENU_PHOTOS = {
+    'Welcome drinks': 'food-welcome-drinks',
+    Starters: 'food-starters',
+    'Main course': 'food-main-course',
+    Breads: 'food-breads',
+    Desserts: 'food-desserts',
+    'Live counters': 'photo-1779301674216-506de8607c87',
+    'Mithai boxes': 'food-mithai',
+    Cakes: 'photo-1558301211-0d8c8ddee6ec',
+    'Chaat & namkeen': 'food-chaat'
+  };
+
+  const ROOM_PHOTOS = {
+    'Deluxe AC': 'room-deluxe',
+    'Standard AC': 'room-deluxe',
+    'Family suite': 'room-suite',
+    'Bridal suite': 'room-suite',
+    'Garden cottage': 'room-cottage',
+    'Farm cottage': 'room-cottage'
+  };
+
   window.VK_DATA = {
-    img, BRAND, PHOTOS, CATEGORIES, SUB_PHOTOS, LOCALITIES, EVENT_TYPES, EVENT_CATEGORIES, PARTNERS, POLICY,
+    img, BRAND, PHOTOS, CATEGORIES, SUB_PHOTOS, MENU_PHOTOS, ROOM_PHOTOS, LOCALITIES, EVENT_TYPES, EVENT_CATEGORIES, PARTNERS, POLICY,
     MANDIRS, MANDIR_COST, MANDIR_CHECKED, VENUE_ANCHORS, DECOR_PROFILES,
     BUSINESS_LOGIN_BG, SEED_ROYAL_PHOTOS
   };

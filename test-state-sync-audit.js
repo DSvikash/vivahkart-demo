@@ -287,7 +287,18 @@ ACT['plan-cat']({ dataset: { cat: 'haldi' } });
 assert.ok(layerContent.includes('Haldi Rang Studio'), 'Clicking category must immediately open Screen 3 layer');
 assert.ok(layerContent.includes('data-act="lv-add-cart"'), 'Screen 3 must have direct Add to Cart');
 assert.ok(layerContent.includes('data-act="close-layer"'), 'Screen 3 must have Back button');
+assert.ok(layerContent.includes('Verified') || layerContent.includes('sub-tile'), 'Screen 3 must render verified visual tiles');
 assert.ok(!layerContent.includes('Verified photo sets'), 'Customer Screen 3 must NOT render Verified photo sets (1. Raw / 2. Decor / 3. Guests)');
+
+// Verify Royal Banquet Hall partner page renders full-bleed menu course & room tiles without 3-step sets
+location.hash = '#/partner/royal-banquet';
+global.window.VK_APP.render();
+assert.ok(appContent.includes('menu-sec-photo'), 'Royal Banquet Hall must render full-bleed menu course tiles');
+assert.ok(appContent.includes('food-welcome-drinks'), 'Welcome drinks must use bundled welcome drinks photo');
+assert.ok(appContent.includes('food-starters'), 'Starters must use bundled starters photo');
+assert.ok(appContent.includes('food-breads'), 'Breads must use bundled breads photo');
+assert.ok(appContent.includes('food-desserts'), 'Desserts must use bundled desserts photo');
+assert.ok(appContent.includes('rm-tile-photo'), 'Venue rooms must use full-bleed room photo tiles');
 
 // Select Platinum in Screen 3 and click Add to Cart
 ACT['lv-tier']({ dataset: { t: 'platinum' } });
@@ -360,6 +371,8 @@ assert.ok(appContent.includes('tier-pill tier-platinum'), 'Checkout must render 
 assert.ok(appContent.includes('tier-pill tier-gold'), 'Checkout must render Gold tier badge');
 assert.ok(appContent.includes('VivahKart platform fee'), 'Checkout must render VivahKart platform fee');
 assert.ok(appContent.includes('Proceed to Pay'), 'Checkout must immediately enable Proceed to Pay without gate');
+assert.ok(appContent.includes('GPay') && appContent.includes('PhonePe') && appContent.includes('Paytm') && appContent.includes('CRED'), 'Checkout UPI tile must show GPay, PhonePe, Paytm, and CRED badges');
+assert.ok(appContent.includes('VISA') && appContent.includes('Mastercard') && appContent.includes('RuPay'), 'Checkout Card tile must show VISA, Mastercard, and RuPay badges');
 assert.ok(!appContent.includes('Your booking journey'), 'Checkout must NOT block payment with old multi-step gate');
 console.log('   ✔ Save-for-later, 5-stage My Event, and unlocked Direct Payment Checkout verified.');
 

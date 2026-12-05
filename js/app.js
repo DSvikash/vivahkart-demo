@@ -391,11 +391,50 @@
   // Payment methods with original logo-style marks (not official trademarks).
   const PAY_LOGOS = {
     UPI: '<svg viewBox="0 0 56 34" aria-hidden="true"><rect x=".5" y=".5" width="55" height="33" rx="7" fill="#fff" stroke="#ddd6f3"/><text x="8" y="22.5" font-family="Arial,Helvetica,sans-serif" font-weight="800" font-style="italic" font-size="14" fill="#4b4f56">UPI</text><path d="M38 9l6.5 8-6.5 8z" fill="#f7931e"/><path d="M42.5 9l6.5 8-6.5 8z" fill="#138808"/></svg>',
-    Card: '<svg viewBox="0 0 56 34" aria-hidden="true"><rect width="56" height="34" rx="7" fill="#3b1a92"/><rect y="7" width="56" height="5" fill="#22105a"/><rect x="7" y="16" width="10" height="8" rx="1.5" fill="#f7c548"/><rect x="21" y="24" width="18" height="2.5" rx="1.2" fill="#c9b8fb"/><circle cx="42" cy="22" r="5" fill="#eea73a" opacity=".9"/><circle cx="48" cy="22" r="5" fill="#f7c548" opacity=".85"/></svg>',
+    Card: '<svg viewBox="0 0 56 34" aria-hidden="true"><rect width="56" height="34" rx="7" fill="#2d1b69"/><rect y="7" width="56" height="5" fill="#170b3b"/><rect x="7" y="16" width="10" height="8" rx="1.5" fill="#f7c548"/><rect x="21" y="24" width="14" height="2.5" rx="1.2" fill="#e9d5ff"/><circle cx="41" cy="21" r="5" fill="#eb001b" opacity=".92"/><circle cx="47" cy="21" r="5" fill="#f79e1b" opacity=".88"/></svg>',
     'Net banking': '<svg viewBox="0 0 56 34" aria-hidden="true"><rect x=".5" y=".5" width="55" height="33" rx="7" fill="#e9f6ef" stroke="#bfe3cd"/><path d="M28 6l13 6H15z" fill="#1f7a4c"/><rect x="17" y="13" width="22" height="2" fill="#1f7a4c"/><rect x="19" y="16" width="3" height="9" fill="#1f7a4c"/><rect x="26.5" y="16" width="3" height="9" fill="#1f7a4c"/><rect x="34" y="16" width="3" height="9" fill="#1f7a4c"/><rect x="15" y="26" width="26" height="2.5" rx="1" fill="#1f7a4c"/></svg>',
     'Bank transfer': '<svg viewBox="0 0 56 34" aria-hidden="true"><rect x=".5" y=".5" width="55" height="33" rx="7" fill="#eef2ff" stroke="#c7d2fe"/><path d="M10 17h26" stroke="#3b1a92" stroke-width="2.4" stroke-linecap="round"/><path d="M31 11l6 6-6 6" fill="none" stroke="#3b1a92" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><text x="10" y="29" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="7.5" fill="#3b1a92">NEFT · RTGS</text><rect x="40" y="9" width="9" height="12" rx="1.5" fill="#f7c548"/></svg>',
     'Card EMI': '<svg viewBox="0 0 56 34" aria-hidden="true"><rect width="56" height="34" rx="7" fill="#22105a"/><rect x="7" y="9" width="12" height="9" rx="1.5" fill="#f7c548"/><text x="24" y="17" font-family="Arial,Helvetica,sans-serif" font-weight="800" font-size="10" fill="#fff">EMI</text><path d="M8 25h40" stroke="#c9b8fb" stroke-width="2" stroke-linecap="round" stroke-dasharray="6 4"/></svg>',
     Cash: '<svg viewBox="0 0 56 34" aria-hidden="true"><rect x=".5" y=".5" width="55" height="33" rx="7" fill="#fff6dc" stroke="#f6dc9a"/><rect x="8" y="8" width="40" height="18" rx="3" fill="#7cc79a" stroke="#2f8a57"/><circle cx="28" cy="17" r="6" fill="#e9f6ef" stroke="#2f8a57"/><text x="28" y="20.5" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="9" fill="#1f5f3c">₹</text></svg>'
+  };
+  const PAY_APPS = {
+    UPI: [
+      ['GPay', '#fff', '#1f2937', '<svg viewBox="0 0 18 18"><circle cx="9" cy="9" r="8" fill="#f3f4f6"/><path d="M13.6 9.2c0-.4 0-.7-.1-1H9v1.9h2.6a2.3 2.3 0 0 1-1 1.5v1.2h1.6a4.7 4.7 0 0 0 1.4-3.6z" fill="#4285f4"/><path d="M9 13.8a4.5 4.5 0 0 0 3.2-1.1l-1.6-1.2a2.8 2.8 0 0 1-4.1-1.5H4.9v1.3A4.8 4.8 0 0 0 9 13.8z" fill="#34a853"/><path d="M6.5 10a2.7 2.7 0 0 1 0-1.9V6.8H4.9a4.8 4.8 0 0 0 0 4.4l1.6-1.2z" fill="#fbbc05"/><path d="M9 6.3c.7 0 1.3.2 1.8.7l1.3-1.3A4.6 4.6 0 0 0 4.9 6.8l1.6 1.3c.4-1 1.4-1.8 2.5-1.8z" fill="#ea4335"/></svg>'],
+      ['PhonePe', '#5f259f', '#fff', '<svg viewBox="0 0 18 18"><circle cx="9" cy="9" r="8" fill="#5f259f"/><text x="9" y="12.5" text-anchor="middle" font-family="Arial,sans-serif" font-weight="800" font-size="10" fill="#fff">पे</text></svg>'],
+      ['Paytm', '#e6f7ff', '#002970', '<svg viewBox="0 0 18 18"><rect x="1" y="1" width="16" height="16" rx="4" fill="#00baf2"/><rect x="1" y="9" width="16" height="8" rx="2" fill="#002970"/><text x="9" y="13" text-anchor="middle" font-family="Arial,sans-serif" font-weight="800" font-size="6.5" fill="#fff">PAY</text></svg>'],
+      ['CRED', '#16161a', '#f5f5f5', '<svg viewBox="0 0 18 18"><polygon points="9,2 15,5 15,12 9,16 3,12 3,5" fill="none" stroke="#f5a623" stroke-width="1.6"/><path d="M6.5 7.5h5v3.2L9 12.5l-2.5-1.8z" fill="#fff"/></svg>'],
+      ['BHIM', '#fff7ed', '#9a3412', '<svg viewBox="0 0 18 18"><path d="M6 3l6 6-6 6z" fill="#f97316"/><path d="M9 3l6 6-6 6z" fill="#16a34a" opacity=".9"/></svg>']
+    ],
+    Card: [
+      ['VISA', '#1a1f71', '#fff', '<svg viewBox="0 0 22 14"><rect width="22" height="14" rx="2.5" fill="#1a1f71"/><text x="11" y="10" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-style="italic" font-size="7" fill="#fff">VISA</text></svg>'],
+      ['Mastercard', '#1f1937', '#fff', '<svg viewBox="0 0 22 14"><circle cx="8.5" cy="7" r="4.8" fill="#eb001b"/><circle cx="13.5" cy="7" r="4.8" fill="#f79e1b" opacity=".9"/></svg>'],
+      ['RuPay', '#eef2ff', '#1e3a8a', '<svg viewBox="0 0 22 14"><path d="M13 3l4 4-4 4z" fill="#f97316"/><path d="M16 3l4 4-4 4z" fill="#16a34a"/><text x="6.5" y="10" text-anchor="middle" font-family="Arial,sans-serif" font-weight="800" font-size="6" fill="#1e3a8a">Ru</text></svg>'],
+      ['AMEX', '#016fd0', '#fff', '<svg viewBox="0 0 22 14"><rect width="22" height="14" rx="2.5" fill="#016fd0"/><text x="11" y="9.8" text-anchor="middle" font-family="Arial,sans-serif" font-weight="800" font-size="5.8" fill="#fff">AMEX</text></svg>']
+    ],
+    'Net banking': [
+      ['HDFC', '#eef2ff', '#004c8f', ''],
+      ['ICICI', '#fff7ed', '#b02a30', ''],
+      ['SBI', '#eff6ff', '#1d4ed8', ''],
+      ['Axis', '#fdf2f8', '#97144d', '']
+    ],
+    'Card EMI': [
+      ['VISA EMI', '#1a1f71', '#fff', ''],
+      ['Mastercard', '#1f1937', '#fff', '<svg viewBox="0 0 22 14"><circle cx="8.5" cy="7" r="4.8" fill="#eb001b"/><circle cx="13.5" cy="7" r="4.8" fill="#f79e1b" opacity=".9"/></svg>'],
+      ['RuPay', '#eef2ff', '#1e3a8a', '']
+    ],
+    'Bank transfer': [
+      ['NEFT', '#eef2ff', '#3b1a92', ''],
+      ['RTGS', '#fef3c7', '#92400e', ''],
+      ['IMPS', '#ecfdf5', '#065f46', '']
+    ],
+    Cash: [
+      ['₹ Cash Receipt', '#fef9c3', '#854d0e', '']
+    ]
+  };
+  const payAppStrip = id => {
+    const list = PAY_APPS[id];
+    if (!list || !list.length) return '';
+    return `<span class="pm-apps">${list.map(([label, bgc, fg, icon]) => `<span class="pm-app" style="background:${bgc};color:${fg}">${icon || ''}<span>${label}</span></span>`).join('')}</span>`;
   };
   // Researched limits (see 03_Research/VivahKart_Payment_Model_Research_2026-11-10.md): UPI ₹1 lakh per payment,
   // cards and net banking ₹5 lakh per payment, NEFT no cap, RTGS from ₹2 lakh. Treat as guidance; the bank decides.
@@ -403,18 +442,18 @@
   const payOptions = amt => {
     const parts = Math.ceil(amt / UPI_LIMIT), within = amt <= CARD_LIMIT;
     return [
-      { id: 'UPI', sub: 'Google Pay, PhonePe, Paytm or any UPI app', ok: true, note: amt <= UPI_LIMIT ? `Up to ${inr(UPI_LIMIT)} per payment` : `Above the ${inr(UPI_LIMIT)} UPI limit, so we split it into ${parts} payments of about ${inr(Math.ceil(amt / parts))}` },
+      { id: 'UPI', sub: 'Google Pay, PhonePe, Paytm, CRED or any UPI app', ok: true, note: amt <= UPI_LIMIT ? `Up to ${inr(UPI_LIMIT)} per payment` : `Above the ${inr(UPI_LIMIT)} UPI limit, so we split it into ${parts} payments of about ${inr(Math.ceil(amt / parts))}` },
       { id: 'Net banking', sub: 'All major Indian banks', ok: within, note: within ? `Up to ${inr(CARD_LIMIT)} per payment` : `Above ${inr(CARD_LIMIT)}. Please use bank transfer` },
-      { id: 'Card', sub: 'Credit or debit · Visa, Mastercard, RuPay', ok: within, note: within ? `Up to ${inr(CARD_LIMIT)} per payment, subject to your card limit` : `Above ${inr(CARD_LIMIT)}. Please use bank transfer` },
+      { id: 'Card', sub: 'Credit or debit · Visa, Mastercard, RuPay, AMEX', ok: within, note: within ? `Up to ${inr(CARD_LIMIT)} per payment, subject to your card limit` : `Above ${inr(CARD_LIMIT)}. Please use bank transfer` },
       { id: 'Card EMI', sub: 'Spread over 3 to 12 months with your card issuer', ok: within && amt >= 10000, note: 'Interest and fees as per your card issuer' },
-      { id: 'Bank transfer', sub: 'NEFT or RTGS to your VivahKart payment account', ok: true, note: amt >= RTGS_MIN ? `RTGS works from ${inr(RTGS_MIN)}, with no upper limit` : `NEFT has no limit. RTGS starts at ${inr(RTGS_MIN)}` },
+      { id: 'Bank transfer', sub: 'NEFT, RTGS or IMPS to your VivahKart payment account', ok: true, note: amt >= RTGS_MIN ? `RTGS works from ${inr(RTGS_MIN)}, with no upper limit` : `NEFT has no limit. RTGS starts at ${inr(RTGS_MIN)}` },
       { id: 'Cash', sub: 'Pay the partner in cash and get their receipt', ok: true, note: 'Paid directly to the partner' }
     ];
   };
   const payBest = amt => amt <= UPI_LIMIT ? 'UPI' : amt <= CARD_LIMIT ? 'Net banking' : 'Bank transfer';
   const payMethods = (amt, sel) => {
     const opts = payOptions(amt), best = payBest(amt), cur = opts.find(o => o.id === sel && o.ok) ? sel : best;
-    return `<div class="pay-opts pay-methods">${opts.map(o => `<label class="pay-opt pm${o.ok ? '' : ' off'}"><input type="radio" name="method" value="${o.id}" ${o.id === cur ? 'checked' : ''} ${o.ok ? '' : 'disabled'}><span class="pm-logo">${PAY_LOGOS[o.id]}</span><span class="pm-t"><b>${o.id}${o.id === best ? ' <span class="tag tag-green">Recommended</span>' : ''}</b><small>${o.sub}</small><small class="pm-note">${o.note}</small></span></label>`).join('')}</div>`;
+    return `<div class="pay-opts pay-methods">${opts.map(o => `<label class="pay-opt pm${o.ok ? '' : ' off'}"><input type="radio" name="method" value="${o.id}" ${o.id === cur ? 'checked' : ''} ${o.ok ? '' : 'disabled'}><span class="pm-logo">${PAY_LOGOS[o.id]}</span><span class="pm-t"><b>${o.id}${o.id === best ? ' <span class="tag tag-green">Recommended</span>' : ''}</b><small>${o.sub}</small>${payAppStrip(o.id)}<small class="pm-note">${o.note}</small></span></label>`).join('')}</div>`;
   };
   const svcMeta = s => s.rate ? ` · ${dietLabel(s.diet)} · ${inr(s.rate)} × ${s.guests} guests` : '';
   const offerTag = v => v.offer ? `<span class="tag tag-gold">${ic('sparkles')}${v.offer}% off</span>` : '';
@@ -438,13 +477,19 @@
   const menuCount = (v, id, diet) => { const m = menuOf(v, id, diet); return m ? Object.values(m).reduce((a, l) => a + l.length, 0) : 0; };
   const menuHtml = (v, tier, diet) => {
     const m = menuOf(v, tier, diet); if (!m) return '';
-    return `<div class="menu-grid">${Object.keys(m).sort((a, b) => MENU_ORDER.indexOf(a) - MENU_ORDER.indexOf(b)).map(k => `<div class="menu-sec"><h6>${esc(k)} <small>${m[k].length}</small></h6><ul>${m[k].map(x => `<li>${dietDot(x.nv ? 'nonveg' : 'veg')}${esc(x.n)}</li>`).join('')}</ul></div>`).join('')}</div>`;
+    return `<div class="menu-grid">${Object.keys(m).sort((a, b) => MENU_ORDER.indexOf(a) - MENU_ORDER.indexOf(b)).map(k => {
+      const mImg = (D.MENU_PHOTOS && D.MENU_PHOTOS[k]) || (v.photos && v.photos[0]) || D.PHOTOS.hero;
+      return `<div class="menu-sec menu-sec-photo" ${bg(mImg, 700)}><div class="menu-sec-in"><h6>${esc(k)} <small>${m[k].length}</small></h6><ul>${m[k].map(x => `<li>${dietDot(x.nv ? 'nonveg' : 'veg')}${esc(x.n)}</li>`).join('')}</ul></div></div>`;
+    }).join('')}</div>`;
   };
   const tierPick = (v, tier, diet, act) => `<div class="lv-pk tiers">${v.packages.map(p => `<button class="${p.id === tier ? 'on' : ''}" data-act="${act}" data-t="${p.id}"><b>${esc(p.name)}</b><span>${v.perPlate ? `${inr(unitPrice(v, p, diet))} <small>/ plate</small>` : inr(unitPrice(v, p))}</span><small>${menuCount(v, p.id, diet)} food types</small></button>`).join('')}</div>`;
   const roomsHtml = v => {
     const r = v.rooms; if (!r) return `<p class="note">${ic('info')}<span>No rooms on site. Ask in your query and we will suggest nearby stays.</span></p>`;
     return `<div class="rooms"><div class="rm-top"><b>${r.total} rooms</b><span>${r.comp} complimentary for the families · Check-in ${r.checkin} · Check-out ${r.checkout}</span></div>
-      <div class="rm-types">${r.types.map(([n, c, rate, s]) => `<div data-act="toggle-room" data-room="${esc(n)}" tabindex="0" role="button"><b>${esc(n)}</b><small>${c} rooms · sleeps ${s}</small><span>${inr(rate)} <small>/ night</small></span></div>`).join('')}</div>
+      <div class="rm-types">${r.types.map(([n, c, rate, s]) => {
+        const rImg = (D.ROOM_PHOTOS && D.ROOM_PHOTOS[n]) || 'room-deluxe';
+        return `<div class="rm-tile-photo" data-act="toggle-room" data-room="${esc(n)}" ${bg(rImg, 700)} tabindex="0" role="button"><span class="rm-tile-in"><b>${esc(n)}</b><small>${c} rooms · sleeps ${s}</small><span>${inr(rate)} <small>/ night</small></span></span></div>`;
+      }).join('')}</div>
       <div class="rm-am">${r.amenities.map(a => `<span class="chip">${esc(a)}</span>`).join('')}</div>
       <p class="note">${ic('info')}<span>Room rates are per night and illustrative. Tap a room type to note your requirement for the booking request.</span></p></div>`;
   };
@@ -612,7 +657,7 @@
   const planOthersList = () => planOthersIds().map(catOf).filter(Boolean);
   const planOthersSel = () => { const oids = planOthersIds(); return PL.cats.filter(id => oids.includes(id)).length; };
   const subPhoto = (subName, catObj) => (D.SUB_PHOTOS && D.SUB_PHOTOS[subName]) || (catObj && (catObj.tile || catObj.img)) || D.PHOTOS.hero;
-  const subTile = (subName, catObj) => `<div class="sub-tile"><span class="sub-ph" ${bg(subPhoto(subName, catObj), 400)} role="img" aria-label="${esc(subName)}"></span><span class="sub-nm">${esc(subName)}</span></div>`;
+  const subTile = (subName, catObj) => `<div class="sub-tile" ${bg(subPhoto(subName, catObj), 600)} role="img" aria-label="${esc(subName)}"><span class="sub-nm">${esc(subName)}</span></div>`;
   function planTile(c) {
     const list = D.PARTNERS.filter(v => v.cat === c.id);
     const cheap = list.reduce((a, v) => fromPrice(v) < fromPrice(a) ? v : a, list[0]);
@@ -622,8 +667,8 @@
     const on = PL.cats.includes(c.id) || !!cartMatch;
     const pickedPkg = pickedV ? pkgOf(pickedV, (cartMatch && cartMatch.pkg) || (PL.pkgs && PL.pkgs[c.id]) || getPartnerSelection(pickedV)) : null;
     return `<div class="plan-tile ${on ? 'on' : ''}">
-      <button type="button" class="plan-cat plan-cat-photo ${on ? 'on' : ''}" data-act="plan-cat" data-cat="${c.id}" aria-pressed="${on}">
-        <span class="pc-photo" ${bg(c.tile || c.img, 700)}><span class="cat-badge">${ic(c.icon)}</span>${planMark(on)}</span>
+      <button type="button" class="plan-cat plan-cat-photo ${on ? 'on' : ''}" data-act="plan-cat" data-cat="${c.id}" aria-pressed="${on}" ${bg(c.tile || c.img, 800)}>
+        <span class="pc-top"><span class="cat-badge">${ic(c.icon)}</span>${planMark(on)}</span>
         <span class="pc-nm"><b>${esc(c.name)}</b><span class="pc-sub">${esc(c.sub || c.subs.slice(0, 2).join(', '))}</span><small>${pickedV ? `Selected: ${esc(pickedV.name)}${pickedPkg ? ` (${esc(pickedPkg.name)})` : ''}` : `${list.length} partners · from ${inr(fromPrice(cheap))}${cheap.perPlate ? ' / plate' : ''}`}</small></span>
       </button>
       ${on ? `<button type="button" class="plan-uncheck" data-act="plan-uncheck" data-cat="${c.id}" aria-label="Uncheck ${esc(c.name)}">${ic('x')} Uncheck</button>` : ''}
@@ -637,7 +682,7 @@
   const planOthersTile = () => {
     const olist = planOthersList();
     const photoId = (olist[0] && (olist[0].tile || olist[0].img)) || D.PHOTOS.events.Wedding;
-    return `<div class="plan-tile plan-tile-static"><button type="button" class="plan-cat plan-cat-photo plan-others-card" data-act="plan-tab" data-v="others"><span class="pc-photo" ${bg(photoId, 700)}><span class="cat-badge">${ic('dots')}</span><i class="ck go">${ic('chevronRight')}</i></span><span class="pc-nm">${planOthersTileText()}</span></button></div>`;
+    return `<div class="plan-tile plan-tile-static"><button type="button" class="plan-cat plan-cat-photo plan-others-card" data-act="plan-tab" data-v="others" ${bg(photoId, 800)}><span class="pc-top"><span class="cat-badge">${ic('dots')}</span><i class="ck go">${ic('chevronRight')}</i></span><span class="pc-nm">${planOthersTileText()}</span></button></div>`;
   };
   const planTabs = () => `<button role="tab" aria-selected="${PL.view === 'main'}" class="${PL.view === 'main' ? 'on' : ''}" data-act="plan-tab" data-v="main">Main services</button><button role="tab" aria-selected="${PL.view === 'others'}" class="${PL.view === 'others' ? 'on' : ''}" data-act="plan-tab" data-v="others">Others <i>${planOthersList().length}</i>${planOthersSel() ? `<b>${planOthersSel()}</b>` : ''}</button>`;
   const planCount = () => `${ic('sparkles')}<b>${cartCount()}</b> in cart · <b>${PL.cats.length}</b> service${PL.cats.length === 1 ? '' : 's'} selected`;
@@ -1049,12 +1094,12 @@
     <section class="sheet sheet-themed"><div class="wrap">
       <div class="sec-h"><h2 class="pill-h">What are you planning?</h2><a class="view-all" href="#/categories">All ${D.CATEGORIES.length} categories ${ic('arrowRight')}</a></div>
       <div class="pop-grid">
-        ${PLAN_MAIN.map(id => { const c = catOf(id), cnt = D.PARTNERS.filter(v => v.cat === id).length; return `<a class="cat-glass-card cat-photo-card" href="#/category/${c.id}">
-          <span class="cgc-photo" ${bg(c.tile || c.img, 700)}><span class="cat-badge">${ic(c.icon)}</span></span>
+        ${PLAN_MAIN.map(id => { const c = catOf(id), cnt = D.PARTNERS.filter(v => v.cat === id).length; return `<a class="cat-glass-card cat-photo-card" href="#/category/${c.id}" ${bg(c.tile || c.img, 800)}>
+          <span class="cgc-top"><span class="cat-badge">${ic(c.icon)}</span></span>
           <span class="cgc-txt"><b>${esc(c.name)}</b><small>${esc(c.sub || '')}</small><span class="cgc-meta">${cnt} partners ${ic('chevronRight')}</span></span>
         </a>`; }).join('')}
-        <a class="cat-glass-card cat-photo-card cat-glass-others" href="#/categories">
-          <span class="cgc-photo" ${bg(catOf('spiritual').tile || D.PHOTOS.events.Wedding, 700)}><span class="cat-badge">${ic('dots')}</span></span>
+        <a class="cat-glass-card cat-photo-card cat-glass-others" href="#/categories" ${bg(catOf('spiritual').tile || D.PHOTOS.events.Wedding, 800)}>
+          <span class="cgc-top"><span class="cat-badge">${ic('dots')}</span></span>
           <span class="cgc-txt"><b>More Categories</b><small>Pandit Ji, Kitty Party, Transport &amp; ${D.CATEGORIES.length - PLAN_MAIN.length} more</small><span class="cgc-meta">View all ${D.CATEGORIES.length} ${ic('chevronRight')}</span></span>
         </a>
       </div>
@@ -1164,7 +1209,7 @@
 
   function pageCategories() {
     return `<div class="wrap"><div class="page-h"><h1>${ic('menu')} All categories</h1><p>${D.CATEGORIES.length} categories · VivahKart Verified partners in Delhi NCR</p></div>
-      <div class="pop-grid" style="margin:16px 0 40px">${D.CATEGORIES.map(c => { const cnt = D.PARTNERS.filter(v => v.cat === c.id).length; return `<a class="cat-glass-card cat-photo-card" href="#/category/${c.id}"><span class="cgc-photo" ${bg(c.tile || c.img, 700)}><span class="cat-badge">${ic(c.icon)}</span></span><span class="cgc-txt"><b>${esc(c.name)}</b><small>${esc(c.sub || c.subs.slice(0, 2).join(', '))}</small><span class="cgc-meta">${cnt} partners ${ic('chevronRight')}</span></span></a>`; }).join('')}</div></div>`;
+      <div class="pop-grid" style="margin:16px 0 40px">${D.CATEGORIES.map(c => { const cnt = D.PARTNERS.filter(v => v.cat === c.id).length; return `<a class="cat-glass-card cat-photo-card" href="#/category/${c.id}" ${bg(c.tile || c.img, 800)}><span class="cgc-top"><span class="cat-badge">${ic(c.icon)}</span></span><span class="cgc-txt"><b>${esc(c.name)}</b><small>${esc(c.sub || c.subs.slice(0, 2).join(', '))}</small><span class="cgc-meta">${cnt} partners ${ic('chevronRight')}</span></span></a>`; }).join('')}</div></div>`;
   }
 
   function pagePartners(q) {
