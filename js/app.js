@@ -498,7 +498,7 @@
   }
   const queryField = (val, kind) => `<div class="qfield"><label class="field">Questions or special requests for your partners (optional)<textarea ${kind === 'pl' ? 'id="pl-query" data-change="pl-query"' : 'data-change="cart-query"'} placeholder="For example: rooms for 10 family members, Jain food counter, menu tasting">${esc(val || '')}</textarea></label><div class="q-chips">${QUERY_CHIPS.map(c => `<button type="button" class="chip" data-act="q-chip" data-q="${esc(c)}">+ ${esc(c)}</button>`).join('')}</div><p class="note">${ic('info')}<span>Each partner replies before you pay, and you confirm their replies first.</span></p></div>`;
 
-  /* ---------- Start Planning: 4-step popup (mirrors the "4 Easy Steps" band) ---------- */
+  /* ---------- Start Planning: 3-step popup (mirrors the "Plan your event in 3 easy steps" band) ---------- */
   /* ---------- Guest ranges per event type (dropdown + custom) ---------- */
   // A range is priced at its upper end, so quotes never under-count the plates.
   const GUEST_RANGES = {
@@ -522,7 +522,11 @@
     return `<label class="field">Guests<select ${sid} ${nameAttr ? 'name="guestsSel"' : 'data-change="pl-gsel"'} aria-label="Number of guests">${guestRanges(t).map(r => `<option value="${r[1]}" ${sel === String(r[1]) ? 'selected' : ''}>${r[0]}–${r[1]} guests</option>`).join('')}<option value="custom" ${sel === 'custom' ? 'selected' : ''}>Custom number…</option></select>
       <input ${nid} type="number" min="1" step="1" value="${g}" aria-label="Custom number of guests" style="margin-top:8px" ${sel === 'custom' ? '' : 'hidden'}></label>`;
   };
-  const PLAN_STEPS = [['Choose Event', 'Wedding / Birthday / More'], ['Explore Partners', 'Compare &amp; Select'], ['Add to Cart', 'One Cart for All'], ['Book &amp; Celebrate', 'Make it Memorable']];
+  const PLAN_STEPS = [
+    ['Tell Us Your Event Details', 'Type, date &amp; guests'],
+    ['Choose Your Services &amp; Partners', 'Compare &amp; pick tiers'],
+    ['Send Booking Requests', 'Review &amp; confirm']
+  ];
   const PLAN_MAIN = ['venues', 'decor', 'photo', 'catering', 'beauty', 'haldi']; // large cards; every other category sits under "Others"
   let PL = null, LV = null;
   const planDraft = () => {
@@ -623,19 +627,76 @@
     : `<span class="pp-thumbs">${v.history.map(h => `<span ${bg(h.img, 160)}></span>`).join('')}</span>`;
   const ppRow = (v, cat) => `<li class="pp-row"><div class="pp-top"><span class="pp-n">${esc(v.name)}${PL.picks[cat] === v.id ? ' <span class="tag tag-green">Your pick</span>' : ''}</span><span class="stars">${ic('star')}${v.rating}</span><span class="pp-r">${inr(fromPrice(v))}${v.perPlate ? ' <small>/ plate</small>' : ''}</span></div>
     <div class="pp-prev">${ppPreview(v)}<button class="link-btn" data-act="plan-view" data-cat="${cat}" data-vid="${v.id}">See work ${ic('chevronRight')}</button></div></li>`;
+  function planPartnerChoices(d) {
+    if (!d.cats.length) return `<p class="plan-hint">${ic('info')}<span>Tap a service above to choose partners and package tiers (Silver, Gold, Platinum).</span></p>`;
+    d.cats.forEach(c => {
+      if (!d.picks[c] || !partner(d.picks[c]) || partner(d.picks[c]).cat !== c) {
+        d.picks[c] = planSuggest(c)[0].id;
+      }
+    });
+    const perPlateCats = d.cats.filter(c => D.PARTNERS.some(v => v.cat === c && v.perPlate));
+    const lines = planLines(), sub = lines.reduce((a, l) => a + l.price, 0), svcT = Math.round(sub * (1 + GST)), tot = svcT + feeParts(svcT).total;
+    const pct = d.budget ? Math.round(tot / d.budget * 100) : 0;
+    return `<div class="plan-3h" style="margin-top:8px"><h4 class="plan-h">Choose one partner &amp; package for each service</h4>
+      ${perPlateCats.length ? `<div class="diet-switch" role="group" aria-label="Food preference"><span>Food for ${d.guests} guests:</span>${['veg', 'nonveg'].map(x => `<button class="${d.diet === x ? 'on' : ''}" data-act="plan-diet" data-diet="${x}" aria-pressed="${d.diet === x}">${dietDot(x)}${dietLabel(x)}</button>`).join('')}</div>` : ''}</div>
+      <p class="note" style="margin:2px 0 8px">${ic('info')}<span>We have picked a top-rated partner for each selected service. Switch Silver, Gold, or Platinum tiers below, or tap <b>›</b> to view work.</span></p>
+      ${d.cats.map(c => {
+        const cat = catOf(c);
+        const pickedPartner = d.picks[c] ? partner(d.picks[c]) : null;
+        const activeTier = (d.pkgs && d.pkgs[c]) || (pickedPartner ? getPartnerSelection(pickedPartner) : 'silver');
+        return `<div class="plan-cat-block">
+          <h5>${ic(cat.icon)}${esc(cat.name)}<button class="link-btn" data-act="plan-view" data-cat="${c}">See all ${D.PARTNERS.filter(v => v.cat === c).length} partners ${ic('chevronRight')}</button></h5>
+          <div class="plan-opts">${planOptions(c).map(v => {
+            const on = d.picks[c] === v.id;
+            const curTier = on ? activeTier : ((S.selectedPkgs && S.selectedPkgs[v.id] && S.selectedPkgs[v.id].packageId) || (inCart(v.id) && inCart(v.id).pkg) || (d.pkgs && d.pkgs[c]) || 'silver');
+            const p = v.packages.find(x => x.id === curTier) || v.packages[0];
+            const fits = capFits(v, d.guests);
+            return `<div class="plan-opt ${on ? 'on' : ''}">
+              <button class="po-photo" data-act="plan-pick" data-cat="${c}" data-vid="${v.id}" aria-label="Choose ${esc(v.name)}"><span class="ph" ${bg(v.photos[0], 300)}></span><i class="po-plus ${on ? 'on' : ''}">${ic(on ? 'check' : 'plus')}</i></button>
+              <div class="po-body" style="cursor:default">
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;width:100%">
+                  <div>
+                    <b style="font-size:15px;color:var(--plum-950)">${esc(v.name)}</b>
+                    <small style="display:block;color:var(--muted);font-size:12px">${esc(v.area)}, ${esc(v.locality)} · <span class="stars">${ic('star')}${v.rating}</span></small>
+                  </div>
+                  <button type="button" class="btn btn-sm ${on ? 'btn-ghost' : 'btn-primary'}" data-act="plan-pick" data-cat="${c}" data-vid="${v.id}" style="padding:4px 10px;font-size:12px">
+                    ${on ? `${ic('check')} Selected` : 'Select'}
+                  </button>
+                </div>
+                <div style="margin-top:6px">
+                  ${v.perPlate ? `<span class="po-p">${dietDot(d.diet)}${inr(unitPrice(v, p, d.diet))} <small>/ plate (${esc(p.name)})</small>${v.offer ? ` <span class="tag tag-gold">${v.offer}% off</span>` : ''}</span>
+                    <small class="po-x">× ${d.guests} = <b>${inr(offerPrice(v, p, d.diet, d.guests))}</b></small>
+                    ${v.cap ? `<small class="po-cap ${fits ? '' : 'bad'}">${ic('users2')}${v.kind} · ${capLabel(v)}${fits ? '' : ' · too small'}</small>` : ''}`
+                  : `<span class="po-p">${inr(unitPrice(v, p))}${v.offer ? ` <span class="tag tag-gold">${v.offer}% off</span>` : ''} <small>(${esc(p.name)} package)</small></span>${v.vegOnly ? `<small class="po-cap">${dietDot('veg')}Pure veg</small>` : ''}`}
+                </div>
+                <div class="po-tiers" role="radiogroup" aria-label="Package tier for ${esc(v.name)}">
+                  ${v.packages.map(pkg => `<button type="button" class="po-tier-chip ${pkg.id === p.id ? 'on' : ''}" data-act="plan-tier" data-cat="${c}" data-vid="${v.id}" data-t="${pkg.id}" role="radio" aria-checked="${pkg.id === p.id}">
+                    <b>${esc(pkg.name)}</b> <span>${v.perPlate ? inr(unitPrice(v, pkg, d.diet)) : inr(unitPrice(v, pkg))}</span>
+                  </button>`).join('')}
+                </div>
+              </div>
+              <button class="po-more" data-act="plan-view" data-cat="${c}" data-vid="${v.id}" aria-label="See details of ${esc(v.name)}">${ic('chevronRight')}</button>
+              ${on ? `<i class="ck on">${ic('check')}</i>` : ''}
+            </div>`;
+          }).join('')}</div>
+        </div>`;
+      }).join('')}
+      <div class="plan-budget"><div class="sum-row"><span>Estimated total incl. GST and platform fee</span><b>${inr(tot)}</b></div><div class="meter ${pct > 100 ? 'over' : ''}"><i style="width:${Math.min(pct, 100)}%"></i></div><div class="note">${ic(pct > 100 ? 'alert' : 'info')}<span>${pct}% of your ${inr(d.budget)} budget${pct > 100 ? '. Try another partner or a veg menu to bring it down.' : '.'}</span></div></div>`;
+  }
   function planPanel() {
-    return PL.cats.length ? '' : `<p class="plan-hint">${ic('info')}<span>Tap a service to open it. Its top partners, with rating and rate, appear on the photo itself.</span></p>`;
+    return planPartnerChoices(planDraft());
   }
   function openPlan(step) {
     const d = planDraft();
-    if (step >= 3) d.cats.forEach(c => { if (!d.picks[c] || partner(d.picks[c]).cat !== c) d.picks[c] = planSuggest(c)[0].id; });
+    const s = Math.max(1, Math.min(3, +step || 1));
+    if (s >= 2) d.cats.forEach(c => { if (!d.picks[c] || !partner(d.picks[c]) || partner(d.picks[c]).cat !== c) d.picks[c] = planSuggest(c)[0].id; });
     const still = !!$('#modal-root .modal');
-    const keepScroll = still && PL.step === step ? $('#modal-root .modal').scrollTop : 0;
-    d.step = step;
-    const head = `<ol class="plan-steps">${PLAN_STEPS.map(([t, sub], i) => `<li class="${i + 1 === step ? 'cur' : i + 1 < step ? 'done' : ''}"><button data-act="plan" data-step="${i + 1}"><span class="n">${i + 1 < step ? ic('check') : i + 1}</span><span><b>${t}</b><small>${sub}</small></span></button></li>`).join('')}</ol>`;
+    const keepScroll = still && PL.step === s ? $('#modal-root .modal').scrollTop : 0;
+    d.step = s;
+    const head = `<ol class="plan-steps">${PLAN_STEPS.map(([t, sub], i) => `<li class="${i + 1 === s ? 'cur' : i + 1 < s ? 'done' : ''}"><button data-act="plan" data-step="${i + 1}"><span class="n">${i + 1 < s ? ic('check') : i + 1}</span><span><b>${t}</b><small>${sub}</small></span></button></li>`).join('')}</ol>`;
     const perPlateCats = d.cats.filter(c => D.PARTNERS.some(v => v.cat === c && v.perPlate));
     let body = '';
-    if (step === 1) {
+    if (s === 1) {
       body = `<h4 class="plan-h">What are you planning?</h4>
         <div class="event-types">${D.EVENT_TYPES.map(t => `<button class="event-type ${d.type === t ? 'on' : ''}" data-act="plan-type" data-type="${t}" ${bg(D.PHOTOS.events[t], 500)}><span>${t}</span></button>`).join('')}</div>
         <div class="form-grid" style="margin-top:6px">
@@ -644,83 +705,35 @@
           <label class="field">Location<select id="pl-loc" data-change="pl-loc">${D.LOCALITIES.map(l => `<option value="${l}" ${d.locality === l ? 'selected' : ''}>${l === 'Delhi' ? 'New Delhi' : l}</option>`).join('')}</select></label>
           <label class="field">Budget (₹)<input id="pl-budget" type="number" min="0" step="5000" data-change="pl-budget" value="${d.budget}"></label>
         </div>`;
-    } else if (step === 2) {
+    } else if (s === 2) {
       body = `<h4 class="plan-h">Which services do you need for your ${esc(d.type.toLowerCase())}?</h4>
-        <p class="note" style="margin:-6px 0 0">${ic('info')}<span>Tap a service to open it and pick as many as you like. Next, we suggest VivahKart Verified partners near ${esc(d.locality === 'Delhi' ? 'New Delhi' : d.locality)} for each one.</span></p>
+        <p class="note" style="margin:-6px 0 0">${ic('info')}<span>Tap a service to pick VivahKart Verified partners near ${esc(d.locality === 'Delhi' ? 'New Delhi' : d.locality)} and select your package tier.</span></p>
         <div class="plan-tabs" id="plan-tabs" role="tablist">${planTabs()}</div>
         ${d.view === 'main'
           ? `<div class="plan-cats plan-cats-main">${PLAN_MAIN.map(id => planTile(catOf(id))).join('')}${planOthersTile()}</div>`
           : `<div class="plan-cats plan-cats-oth">${planOthersList().map(planTile).join('')}</div>`}
-        <div id="plan-panel" class="plan-panel">${planPanel()}</div>
         ${d.cats.includes('venues') ? `<p class="note">${ic('utensils')}<span>Venue prices are <b>per plate and include food</b>. Add Food &amp; Catering only for an outside caterer or extra live counters.</span></p>` : ''}
-        <p class="plan-count" id="plan-count">${planCount()}</p>`;
-    } else if (step === 3) {
-      const lines = planLines(), sub = lines.reduce((a, l) => a + l.price, 0), svcT = Math.round(sub * (1 + GST)), tot = svcT + feeParts(svcT).total;
-      const pct = d.budget ? Math.round(tot / d.budget * 100) : 0;
-      body = `<div class="plan-3h"><h4 class="plan-h">Choose one partner for each service</h4>
-        ${perPlateCats.length ? `<div class="diet-switch" role="group" aria-label="Food preference"><span>Food for ${d.guests} guests:</span>${['veg', 'nonveg'].map(x => `<button class="${d.diet === x ? 'on' : ''}" data-act="plan-diet" data-diet="${x}" aria-pressed="${d.diet === x}">${dietDot(x)}${dietLabel(x)}</button>`).join('')}</div>` : ''}</div>
-        <p class="note" style="margin:-4px 0 0">${ic('info')}<span>We have picked the best-rated partner for you. Tap <b class="sf">+</b> to choose a partner. Tap the <b class="sf">›</b> arrow only if you want to see their artists and work.</span></p>
-        ${d.cats.map(c => {
-          const cat = catOf(c);
-          const pickedPartner = d.picks[c] ? partner(d.picks[c]) : null;
-          const activeTier = (d.pkgs && d.pkgs[c]) || (pickedPartner ? getPartnerSelection(pickedPartner) : 'silver');
-          return `<div class="plan-cat-block">
-            <h5>${ic(cat.icon)}${esc(cat.name)}<button class="link-btn" data-act="plan-view" data-cat="${c}">See all ${D.PARTNERS.filter(v => v.cat === c).length} partners ${ic('chevronRight')}</button></h5>
-            <div class="plan-opts">${planOptions(c).map(v => {
-              const on = d.picks[c] === v.id;
-              const curTier = on ? activeTier : ((S.selectedPkgs && S.selectedPkgs[v.id] && S.selectedPkgs[v.id].packageId) || (inCart(v.id) && inCart(v.id).pkg) || (d.pkgs && d.pkgs[c]) || 'silver');
-              const p = v.packages.find(x => x.id === curTier) || v.packages[0];
-              const fits = capFits(v, d.guests);
-              return `<div class="plan-opt ${on ? 'on' : ''}">
-                <button class="po-photo" data-act="plan-pick" data-cat="${c}" data-vid="${v.id}" aria-label="Choose ${esc(v.name)}"><span class="ph" ${bg(v.photos[0], 300)}></span><i class="po-plus ${on ? 'on' : ''}">${ic(on ? 'check' : 'plus')}</i></button>
-                <div class="po-body" style="cursor:default">
-                  <div style="display:flex;justify-content:space-between;align-items:flex-start;width:100%">
-                    <div>
-                      <b style="font-size:15px;color:var(--plum-950)">${esc(v.name)}</b>
-                      <small style="display:block;color:var(--muted);font-size:12px">${esc(v.area)}, ${esc(v.locality)} · <span class="stars">${ic('star')}${v.rating}</span></small>
-                    </div>
-                    <button type="button" class="btn btn-sm ${on ? 'btn-ghost' : 'btn-primary'}" data-act="plan-pick" data-cat="${c}" data-vid="${v.id}" style="padding:4px 10px;font-size:12px">
-                      ${on ? `${ic('check')} Selected` : 'Select'}
-                    </button>
-                  </div>
-                  <div style="margin-top:6px">
-                    ${v.perPlate ? `<span class="po-p">${dietDot(d.diet)}${inr(unitPrice(v, p, d.diet))} <small>/ plate (${esc(p.name)})</small>${v.offer ? ` <span class="tag tag-gold">${v.offer}% off</span>` : ''}</span>
-                      <small class="po-x">× ${d.guests} = <b>${inr(offerPrice(v, p, d.diet, d.guests))}</b></small>
-                      ${v.cap ? `<small class="po-cap ${fits ? '' : 'bad'}">${ic('users2')}${v.kind} · ${capLabel(v)}${fits ? '' : ' · too small'}</small>` : ''}`
-                    : `<span class="po-p">${inr(unitPrice(v, p))}${v.offer ? ` <span class="tag tag-gold">${v.offer}% off</span>` : ''} <small>(${esc(p.name)} package)</small></span>${v.vegOnly ? `<small class="po-cap">${dietDot('veg')}Pure veg</small>` : ''}`}
-                  </div>
-                  <div class="po-tiers" role="radiogroup" aria-label="Package tier for ${esc(v.name)}">
-                    ${v.packages.map(pkg => `<button type="button" class="po-tier-chip ${pkg.id === p.id ? 'on' : ''}" data-act="plan-tier" data-cat="${c}" data-vid="${v.id}" data-t="${pkg.id}" role="radio" aria-checked="${pkg.id === p.id}">
-                      <b>${esc(pkg.name)}</b> <span>${v.perPlate ? inr(unitPrice(v, pkg, d.diet)) : inr(unitPrice(v, pkg))}</span>
-                    </button>`).join('')}
-                  </div>
-                </div>
-                <button class="po-more" data-act="plan-view" data-cat="${c}" data-vid="${v.id}" aria-label="See details of ${esc(v.name)}">${ic('chevronRight')}</button>
-                ${on ? `<i class="ck on">${ic('check')}</i>` : ''}
-              </div>`;
-            }).join('')}</div>
-          </div>`;
-        }).join('')}
-        <div class="plan-budget"><div class="sum-row"><span>Estimated total incl. GST and platform fee</span><b>${inr(tot)}</b></div><div class="meter ${pct > 100 ? 'over' : ''}"><i style="width:${Math.min(pct, 100)}%"></i></div><div class="note">${ic(pct > 100 ? 'alert' : 'info')}<span>${pct}% of your ${inr(d.budget)} budget${pct > 100 ? '. Try another partner or a veg menu to bring it down.' : '.'}</span></div></div>`;
+        <p class="plan-count" id="plan-count">${planCount()}</p>
+        <div id="plan-panel" class="plan-panel">${planPanel()}</div>`;
     } else {
       const lines = planLines(), sub = lines.reduce((a, l) => a + l.price, 0), gst = Math.round(sub * GST), fp = feeParts(sub + gst), total = sub + gst + fp.total, adv = Math.round((sub + gst) * ADV);
-      body = `<h4 class="plan-h">Review and book</h4>
+      body = `<h4 class="plan-h">Review &amp; send booking requests</h4>
         <div class="callout"><span>${ic('calendarCheck')}</span><span><b>${esc(d.type)}</b> · ${fmtDate(d.date)} · ${d.guests} guests · ${esc(d.locality === 'Delhi' ? 'New Delhi' : d.locality)}${perPlateCats.length ? ` · ${dietLabel(d.diet)} menu` : ''}</span></div>
         <div class="tbl-wrap"><table class="tbl plan-rv"><thead><tr><th>Service</th><th>Partner</th><th class="r">Amount</th></tr></thead><tbody>
-          ${lines.map(l => `<tr><td><span class="rv-svc"><span class="rv-ph" ${bg(catOf(l.c).tile || catOf(l.c).img, 200)}></span>${esc(catOf(l.c).short)}</span></td><td><span class="rv-svc"><span class="rv-ph" ${bg(l.v.photos[0], 200)}></span><span><b>${esc(l.v.name)}</b><br><small>${esc(planPkg(l.v).name)} · ★ ${l.v.rating}${l.v.offer ? ` · ${l.v.offer}% off` : ''}</small>${l.v.perPlate ? `<br><small>${dietDot(d.diet)}${inr(l.unit)} per plate × ${d.guests} guests</small>` : ''}</span></span></td><td class="r">${inr(l.price)}</td></tr>`).join('')}
+          ${lines.map(l => { const pk = planPkg(l.v); return `<tr><td><span class="rv-svc"><span class="rv-ph" ${bg(catOf(l.c).tile || catOf(l.c).img, 200)}></span>${esc(catOf(l.c).short)}</span></td><td><span class="rv-svc"><span class="rv-ph" ${bg(l.v.photos[0], 200)}></span><span><b>${esc(l.v.name)}</b> <span class="tier-pill tier-${esc(pk.id)}">${esc(pk.name)}</span><br><small>${esc(pk.name)} · ★ ${l.v.rating}${l.v.offer ? ` · ${l.v.offer}% off` : ''}</small>${l.v.perPlate ? `<br><small>${dietDot(d.diet)}${inr(l.unit)} per plate × ${d.guests} guests</small>` : ''}</span></span></td><td class="r">${inr(l.price)}</td></tr>`; }).join('')}
           <tr><td colspan="2">GST on services (18%, illustrative)</td><td class="r">${inr(gst)}</td></tr>
           <tr><td colspan="2">VivahKart platform fee (0.5%)</td><td class="r">${inr(fp.fee)}</td></tr>
           <tr><td colspan="2">GST on platform fee (18%)</td><td class="r">${inr(fp.gst)}</td></tr>
           <tr><td colspan="2"><b>Estimated total</b></td><td class="r"><b>${inr(total)}</b></td></tr></tbody></table></div>
         <div class="care-line">${ic('medical')}<span><b>VivahKart Care included:</b> free priority medical help on your ${PL.type === 'Wedding' ? 'wedding' : 'event'} day (demo promise).</span></div>
         ${queryField(d.query != null ? d.query : S.cart.query, 'pl')}
-        <div class="soft-note">${ic('heart')}<div><b>Nothing to pay right now.</b><p>We will first check your date with each partner and bring you their confirmations. Once they have said yes, you can secure your booking with a 25% advance (${inr(adv + fp.total)}, including the VivahKart platform fee). If a partner is not free on your date, we will help you find another one, and the rest of your booking carries on as planned.${cartCount() ? ' Services already in your cart are included too.' : ''}</p><small>The platform fee is 0.5% of your total cart value plus GST. It is collected once, with your first payment.</small></div></div>`;
+        <div class="soft-note">${ic('heart')}<div><b>Nothing to pay right now.</b><p>We will first check your date with each partner and bring you their confirmations. Once they have said yes, you can secure your booking with a 25% advance (${inr(adv + fp.total)}, including the VivahKart platform fee). If a partner is not free on your date, we will help you find another one, and the rest of your booking carries on as planned.</p><small>The platform fee is 0.5% of your total value plus GST. It is collected once, with your first payment.</small></div></div>`;
     }
-    const nextOk = step !== 2 || d.cats.length > 0;
+    const nextOk = s !== 2 || d.cats.length > 0;
     const foot = `<div class="plan-f">
-      ${step > 1 ? `<button class="btn btn-ghost" data-act="plan" data-step="${step - 1}">← Back</button>` : '<span></span>'}
-      ${step < 4 ? `<button class="btn btn-primary" data-act="plan" data-step="${step + 1}" ${nextOk ? '' : 'disabled'}>Next: ${PLAN_STEPS[step][0]} ${ic('arrowRight')}</button>`
-        : `<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end"><button class="btn btn-ghost" data-act="plan-cart">Add to cart &amp; review</button><button class="btn btn-gold" data-act="plan-book">Send booking requests ${ic('arrowRight')}</button></div>`}
+      ${s > 1 ? `<button class="btn btn-ghost" data-act="plan" data-step="${s - 1}">← Back</button>` : '<span></span>'}
+      ${s < 3 ? `<button class="btn btn-primary" data-act="plan" data-step="${s + 1}" ${nextOk ? '' : 'disabled'}>Next: ${PLAN_STEPS[s][0]} ${ic('arrowRight')}</button>`
+        : `<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end"><button class="btn btn-gold" data-act="plan-book">Send Booking Requests ${ic('arrowRight')}</button></div>`}
     </div>`;
     openModal('Start Planning', head + body + foot, { wide: true, still });
     if (keepScroll) $('#modal-root .modal').scrollTop = keepScroll;
@@ -1020,7 +1033,7 @@
           <h1>Dream Wedding<br>Made <span class="easy script">Easy</span><svg class="swash" viewBox="0 0 120 20" aria-hidden="true"><path d="M2 14 C 40 4, 80 4, 118 8" /></svg></h1>
           <p>Book Venues, Decor, Photographers, Catering &amp; More – <br>All in One Place!</p>
           <div class="hero-steps">
-            <h2>Plan Your Event in <span class="script">4 Easy Steps</span></h2>
+            <h2>Plan your event in <span class="script">3 easy steps</span></h2>
             <div class="hs-row">${PLAN_STEPS.map(([t, sub], i) => `<button class="s4" data-act="plan" data-step="${i + 1}"><span class="n">${i + 1}</span><span><b>${t}</b><small>${sub}</small></span></button>`).join('')}</div>
             <button class="btn btn-gold hs-cta" data-act="plan" data-step="1">Start Planning Now ${ic('arrowRight')}</button>
           </div>
@@ -4676,6 +4689,7 @@
         }
       }
       el.closest('.pt-list').querySelectorAll('.pt-p').forEach(b => { const on = PL.picks[c] === b.dataset.vid; b.classList.toggle('sel', on); b.setAttribute('aria-pressed', String(on)); b.querySelector('.pt-mark').innerHTML = ic(on ? 'check' : 'plus'); });
+      const pPanel = $('#plan-panel'); if (pPanel) pPanel.innerHTML = planPanel();
     },
     'plan-pick'(el) {
       const c = el.dataset.cat, vid = el.dataset.vid;
@@ -4683,7 +4697,7 @@
       PL.picks[c] = vid;
       PL.pkgs = PL.pkgs || {};
       if (!PL.pkgs[c]) PL.pkgs[c] = v ? getPartnerSelection(v) : 'silver';
-      openPlan(3);
+      openPlan(2);
     },
     'plan-tier'(el, e) {
       if (e) e.stopPropagation();
@@ -4692,7 +4706,7 @@
       PL.pkgs = PL.pkgs || {};
       PL.pkgs[c] = t;
       setPartnerSelection(vid, t, PL.diet);
-      openPlan(3);
+      openPlan(2);
       toast(`${catOf(c).short}: ${partner(vid).name} (${t.toUpperCase()} tier)`, 'check');
     },
     'plan-view'(el) { openLayer(el.dataset.cat, el.dataset.vid); },
@@ -4722,7 +4736,7 @@
     },
     'lv-diet'(el) { PL.diet = el.dataset.diet; renderLayerKeep(); },
     'lv-choose'() {
-      const v = partner(LV.vid), st = PL.step;
+      const v = partner(LV.vid);
       const tier = LV.tier || 'silver';
       PL.picks[LV.cat] = LV.vid;
       PL.pkgs = PL.pkgs || {};
@@ -4730,7 +4744,7 @@
       if (!PL.cats.includes(LV.cat)) PL.cats.push(LV.cat);
       setPartnerSelection(LV.vid, tier, PL.diet);
       closeLayer();
-      openPlan(st === 2 ? 2 : 3);
+      openPlan(2);
       toast(`${v.name} selected (${tier} tier)`, 'check');
     },
     'select-pkg-add'(el, e) {
@@ -4939,8 +4953,7 @@
       ev.services.forEach(x => { if (svcStatus(x) === 'confirmed') x.qConfirmed = true; });
       save(); render(); toast(gateOn(ev) && !gateOf(ev).unlocked ? 'Thank you. Next, please schedule your meeting.' : 'Thank you. Payment is now open.', 'check');
     },
-    'plan-diet'(el) { PL.diet = el.dataset.diet; openPlan(3); },
-    'plan-cart'() { const n = planToCart(); closeModal(); toast(`${n} services added to your event cart`, 'cart'); go('#/cart'); },
+    'plan-diet'(el) { PL.diet = el.dataset.diet; openPlan(2); },
     'plan-book'() { planToCart(); closeModal(); ACT['send-requests'](); },
     wish(el) {
       const vid = el.dataset.vid;

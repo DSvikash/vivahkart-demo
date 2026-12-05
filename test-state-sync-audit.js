@@ -248,31 +248,26 @@ assert.ok(cartHtml.includes('Premium package'), 'Cart page must display Premium 
 assert.ok(cartHtml.includes('Silver package'), 'Cart page must display Silver package');
 console.log('   ✔ Multi-Vendor Cart correctly calculates and displays mixed package tiers and platform fees.');
 
-// 5. Test 4-Step Planner Flow with Inline Tier Switching (Step 3 & 4)
-console.log('4. Testing 4-Step Planner inline tier switching (Step 3) and review (Step 4)...');
+// 5. Test 3-Step Planner Flow with Inline Tier Switching (Step 2 & 3)
+console.log('4. Testing 3-Step Planner inline tier switching (Step 2) and review (Step 3)...');
 
 // Open Planner Step 1
 global.window.VK_APP.openPlan(1);
 const pl1 = global.window.VK_APP.getPL();
 assert.strictEqual(pl1.step, 1, 'Planner must be on Step 1');
 
-// Step 2: Choose categories
+// Step 2: Choose services, partners & tiers
 pl1.cats = ['haldi', 'photo', 'decor'];
-global.window.VK_APP.openPlan(2);
-const pl2 = global.window.VK_APP.getPL();
-assert.strictEqual(pl2.step, 2, 'Planner must be on Step 2');
-
-// Step 3: Choose partners & tiers
-pl2.picks = {
+pl1.picks = {
   'haldi': 'haldi-rang',
   'photo': 'wedding-stories',
   'decor': 'phoolwari'
 };
-global.window.VK_APP.openPlan(3);
-const pl3 = global.window.VK_APP.getPL();
-assert.strictEqual(pl3.step, 3, 'Planner must be on Step 3');
-assert.ok(modalContent.includes('class="po-tiers"'), 'Step 3 must render .po-tiers container');
-assert.ok(modalContent.includes('data-act="plan-tier"'), 'Step 3 must render data-act="plan-tier" chips');
+global.window.VK_APP.openPlan(2);
+const pl2 = global.window.VK_APP.getPL();
+assert.strictEqual(pl2.step, 2, 'Planner must be on Step 2');
+assert.ok(modalContent.includes('class="po-tiers"'), 'Step 2 must render .po-tiers container');
+assert.ok(modalContent.includes('data-act="plan-tier"'), 'Step 2 must render data-act="plan-tier" chips');
 
 // Test inline switching to Platinum for Haldi partner
 ACT['plan-tier']({
@@ -289,14 +284,19 @@ ACT['plan-tier']({
 
 assert.ok(updatedPL.pkgs && updatedPL.pkgs['photo'] === 'gold', 'PL.pkgs["photo"] must update to gold');
 
-// Step 4: Review and Book
-global.window.VK_APP.openPlan(4);
-assert.ok(modalContent.includes('Platinum'), 'Step 4 review table must list Platinum package for Haldi partner');
-assert.ok(modalContent.includes('Gold'), 'Step 4 review table must list Gold package for Photo partner');
+// Step 3: Review and Send Booking Requests (Add to Cart removed)
+global.window.VK_APP.openPlan(3);
+const pl3 = global.window.VK_APP.getPL();
+assert.strictEqual(pl3.step, 3, 'Planner must be on Step 3');
+assert.ok(modalContent.includes('Platinum'), 'Step 3 review table must list Platinum package for Haldi partner');
+assert.ok(modalContent.includes('Gold'), 'Step 3 review table must list Gold package for Photo partner');
+assert.ok(modalContent.includes('data-act="plan-book"'), 'Step 3 must have Send Booking Requests action');
+assert.ok(!modalContent.includes('data-act="plan-cart"'), 'Step 3 must NOT include Add to Cart action');
+assert.ok(!/Add to [Cc]art/.test(modalContent), 'Step 3 must NOT display Add to Cart button copy');
 
-// Test planToCart(): adds selected items with chosen tiers into S.cart
+// Test planToCart(): transfers selected items with chosen tiers cleanly for direct booking
 const addedCount = global.window.VK_APP.planToCart();
-assert.strictEqual(addedCount, 3, 'planToCart must add 3 items');
+assert.strictEqual(addedCount, 3, 'planToCart must prepare 3 items');
 
 const haldiCart = S_GLOBAL.cart.items.find(x => x.partnerId === 'haldi-rang');
 const photoCart = S_GLOBAL.cart.items.find(x => x.partnerId === 'wedding-stories');
@@ -305,7 +305,7 @@ const decorCart = S_GLOBAL.cart.items.find(x => x.partnerId === 'phoolwari');
 assert.strictEqual(haldiCart.pkg, 'platinum', 'Haldi partner in cart must be platinum');
 assert.strictEqual(photoCart.pkg, 'gold', 'Photo partner in cart must be gold');
 assert.strictEqual(decorCart.pkg, 'silver', 'Decor partner in cart must be silver');
-console.log('   ✔ 4-Step Planner allows inline tier switching and transfers exact Platinum/Gold packages to Cart.');
+console.log('   ✔ 3-Step Planner allows inline tier switching and routes directly to Send Booking Requests with Platinum/Gold packages preserved.');
 
 // 6. Test Save for Later / Move to Cart + S.selectedPkgs + Checkout Tier Display
 console.log('5. Testing Save for Later -> Move to Cart Platinum preservation & Checkout tier rendering...');
