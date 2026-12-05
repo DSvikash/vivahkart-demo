@@ -346,9 +346,9 @@
       <button class="btn btn-primary" type="submit">${m ? 'Save new time' : 'Confirm meeting'}</button></form>`);
   }
 
-  /* ---------- My Event journey (5 clean stages: Blueprint & Booked removed) ---------- */
+  /* ---------- My Event journey (4 clean stages: See My Event, Blueprint & Booked hidden on customer flow) ---------- */
   const JOURNEY = [
-    ['requests-sent', 'Requests sent'], ['partners-confirm', 'Partners confirm'], ['see-my-event', 'See My Event'],
+    ['requests-sent', 'Requests sent'], ['partners-confirm', 'Partners confirm'],
     ['conversation', 'Conversation'], ['payment', 'Payment']
   ];
   const signal = (ev, type) => { if (!ev || S.staff) return; const j = journeyOf(ev); if (!j.signals) j.signals = []; if (!j.signals.some(x => x.type === type)) { j.signals.push({ type, t: now() }); save(); } };
@@ -357,7 +357,7 @@
   function journeyStage(ev) {
     const svcs = liveSvcs(ev), st = svcs.map(svcStatus);
     if (ev.payments.length || gateOf(ev).held) return 'payment';
-    if (st.length && !st.includes('awaiting')) return 'see-my-event';
+    if (st.length && !st.includes('awaiting')) return 'conversation';
     if (st.some(x => x !== 'awaiting')) return 'partners-confirm';
     return 'requests-sent';
   }
@@ -500,6 +500,7 @@
   // A range is priced at its upper end, so quotes never under-count the plates.
   const GUEST_RANGES = {
     Wedding: [[50, 100], [100, 200], [200, 300], [300, 500], [500, 1000]],
+    'Haldi & Mehendi': [[25, 50], [50, 100], [100, 200], [200, 300]],
     Engagement: [[50, 100], [100, 200], [200, 300], [300, 500]],
     Anniversary: [[20, 50], [50, 100], [100, 200], [200, 300]],
     Corporate: [[20, 50], [50, 100], [100, 250], [250, 500]],
@@ -507,9 +508,9 @@
     'Baby Shower': [[10, 25], [25, 50], [50, 100]],
     'Kitty Party': [[10, 15], [15, 25], [25, 40], [40, 60]]
   };
-  const GUEST_DEFAULT = { Wedding: 300, Engagement: 200, Anniversary: 100, Corporate: 100, Birthday: 50, 'Baby Shower': 25, 'Kitty Party': 25 };
+  const GUEST_DEFAULT = { Wedding: 300, 'Haldi & Mehendi': 100, Engagement: 200, Anniversary: 100, Corporate: 100, Birthday: 50, 'Baby Shower': 25, 'Kitty Party': 25 };
   // Suggested budget = guests x a realistic per-guest spend for the event type, rounded to the nearest Rs 5,000.
-  const BUDGET_PER_GUEST = { Wedding: 1700, Engagement: 1200, Anniversary: 900, Corporate: 1000, Birthday: 700, 'Baby Shower': 700, 'Kitty Party': 800 };
+  const BUDGET_PER_GUEST = { Wedding: 1700, 'Haldi & Mehendi': 900, Engagement: 1200, Anniversary: 900, Corporate: 1000, Birthday: 700, 'Baby Shower': 700, 'Kitty Party': 800 };
   const BUDGET_LOCALITY = { Delhi: 1, Gurugram: 1.1, Noida: 0.95, Ghaziabad: 0.85, Faridabad: 0.85 }; // illustrative cost-level multiplier
   const suggestBudget = (t, g, loc) => Math.max(5000, Math.round(g * (BUDGET_PER_GUEST[t] || 1000) * (BUDGET_LOCALITY[loc] || 1) / 5000) * 5000);
   const guestRanges = t => GUEST_RANGES[t] || GUEST_RANGES.Wedding;
@@ -610,6 +611,8 @@
   const planMark = on => `<i class="ck ${on ? 'on' : ''}">${ic(on ? 'check' : 'plus')}</i>`;
   const planOthersList = () => planOthersIds().map(catOf).filter(Boolean);
   const planOthersSel = () => { const oids = planOthersIds(); return PL.cats.filter(id => oids.includes(id)).length; };
+  const subPhoto = (subName, catObj) => (D.SUB_PHOTOS && D.SUB_PHOTOS[subName]) || (catObj && (catObj.tile || catObj.img)) || D.PHOTOS.hero;
+  const subTile = (subName, catObj) => `<div class="sub-tile"><span class="sub-ph" ${bg(subPhoto(subName, catObj), 400)} role="img" aria-label="${esc(subName)}"></span><span class="sub-nm">${esc(subName)}</span></div>`;
   function planTile(c) {
     const list = D.PARTNERS.filter(v => v.cat === c.id);
     const cheap = list.reduce((a, v) => fromPrice(v) < fromPrice(a) ? v : a, list[0]);
@@ -619,8 +622,8 @@
     const on = PL.cats.includes(c.id) || !!cartMatch;
     const pickedPkg = pickedV ? pkgOf(pickedV, (cartMatch && cartMatch.pkg) || (PL.pkgs && PL.pkgs[c.id]) || getPartnerSelection(pickedV)) : null;
     return `<div class="plan-tile ${on ? 'on' : ''}">
-      <button type="button" class="plan-cat plan-cat-glass ${on ? 'on' : ''}" data-act="plan-cat" data-cat="${c.id}" aria-pressed="${on}">
-        <div class="pc-top"><span class="cat-badge">${ic(c.icon)}</span>${planMark(on)}</div>
+      <button type="button" class="plan-cat plan-cat-photo ${on ? 'on' : ''}" data-act="plan-cat" data-cat="${c.id}" aria-pressed="${on}">
+        <span class="pc-photo" ${bg(c.tile || c.img, 700)}><span class="cat-badge">${ic(c.icon)}</span>${planMark(on)}</span>
         <span class="pc-nm"><b>${esc(c.name)}</b><span class="pc-sub">${esc(c.sub || c.subs.slice(0, 2).join(', '))}</span><small>${pickedV ? `Selected: ${esc(pickedV.name)}${pickedPkg ? ` (${esc(pickedPkg.name)})` : ''}` : `${list.length} partners · from ${inr(fromPrice(cheap))}${cheap.perPlate ? ' / plate' : ''}`}</small></span>
       </button>
       ${on ? `<button type="button" class="plan-uncheck" data-act="plan-uncheck" data-cat="${c.id}" aria-label="Uncheck ${esc(c.name)}">${ic('x')} Uncheck</button>` : ''}
@@ -631,7 +634,11 @@
     const preview = olist.slice(0, 2).map(x => x.short).join(', ');
     return `<b>Others</b><span class="pc-sub">${esc(preview)}${olist.length > 2 ? ' &amp; More' : ''}</span><small>${olist.length} more service${olist.length === 1 ? '' : 's'}${planOthersSel() ? ` · ${planOthersSel()} selected` : ''}</small>`;
   };
-  const planOthersTile = () => `<div class="plan-tile plan-tile-static"><button class="plan-cat plan-cat-glass plan-others-card" data-act="plan-tab" data-v="others"><div class="pc-top"><span class="cat-badge">${ic('dots')}</span><i class="ck go">${ic('chevronRight')}</i></div><span class="pc-nm">${planOthersTileText()}</span></button></div>`;
+  const planOthersTile = () => {
+    const olist = planOthersList();
+    const photoId = (olist[0] && (olist[0].tile || olist[0].img)) || D.PHOTOS.events.Wedding;
+    return `<div class="plan-tile plan-tile-static"><button type="button" class="plan-cat plan-cat-photo plan-others-card" data-act="plan-tab" data-v="others"><span class="pc-photo" ${bg(photoId, 700)}><span class="cat-badge">${ic('dots')}</span><i class="ck go">${ic('chevronRight')}</i></span><span class="pc-nm">${planOthersTileText()}</span></button></div>`;
+  };
   const planTabs = () => `<button role="tab" aria-selected="${PL.view === 'main'}" class="${PL.view === 'main' ? 'on' : ''}" data-act="plan-tab" data-v="main">Main services</button><button role="tab" aria-selected="${PL.view === 'others'}" class="${PL.view === 'others' ? 'on' : ''}" data-act="plan-tab" data-v="others">Others <i>${planOthersList().length}</i>${planOthersSel() ? `<b>${planOthersSel()}</b>` : ''}</button>`;
   const planCount = () => `${ic('sparkles')}<b>${cartCount()}</b> in cart · <b>${PL.cats.length}</b> service${PL.cats.length === 1 ? '' : 's'} selected`;
   function planCartSummaryBar() {
@@ -674,6 +681,7 @@
       body = `<div class="plan-step2-top">
           <button type="button" class="btn btn-ghost btn-sm" data-act="plan" data-step="1">${ic('chevronLeft')} Back</button>
           <h4 class="plan-h" style="margin:0">Which services do you need for your ${esc(d.type.toLowerCase())}?</h4>
+          <button type="button" class="tag tag-gold" style="margin-left:auto;border:1px solid rgba(245,166,35,.5);cursor:pointer" data-act="plan" data-step="1">${esc(d.type)} · Switch event</button>
         </div>
         <p class="note" style="margin:0">${ic('info')}<span>Tap any category below to view VivahKart Verified partners near ${esc(d.locality === 'Delhi' ? 'New Delhi' : d.locality)} and add directly to your cart.</span></p>
         <div class="plan-tabs" id="plan-tabs" role="tablist">${planTabs()}</div>
@@ -729,7 +737,7 @@
     const rate = x => x.perPlate ? `${inr(fromPrice(x))} <small>/ plate</small>` : inr(fromPrice(x));
     const allowedCats = planAllowedIds(pl.type);
     const tabIds = allowedCats.includes(LV.cat) ? allowedCats.slice(0, 6) : [LV.cat];
-    const tabs = `<div class="lv-tabs">${tabIds.map(id => `<button class="${id === LV.cat ? 'on' : ''}" data-act="lv-cat" data-cat="${id}">${ic(catOf(id).icon)}${esc(catOf(id).short)}</button>`).join('')}</div>`;
+    const tabs = `<div class="lv-tabs">${tabIds.map(id => { const tc = catOf(id); return `<button class="${id === LV.cat ? 'on' : ''}" data-act="lv-cat" data-cat="${id}"><span class="lv-tab-ph" ${bg(tc.tile || tc.img, 160)}></span>${ic(tc.icon)}${esc(tc.short)}</button>`; }).join('')}</div>`;
     const curTotal = offerPrice(v, pk, diet, pl.guests || S.cart.event.guests);
     const curInCart = inCart(v.id);
     const cCount = cartCount();
@@ -742,7 +750,7 @@
       </div>
       <div class="modal-b lv-b">
         ${tabs}
-        <div class="lv-subs">${c.subs.map(s => `<span class="chip">${esc(s)}</span>`).join('')}</div>
+        <div class="lv-subs sub-tiles">${c.subs.map(s => subTile(s, c)).join('')}</div>
         <div class="lv-grid">
           <div class="lv-list" role="list">${list.map(x => {
             const xInCart = inCart(x.id);
@@ -771,7 +779,6 @@
             <div class="lv-artists">${v.artists.map((x, i) => `<button class="lv-ar ${i === LV.artist ? 'on' : ''}" data-act="lv-artist" data-i="${i}"><span class="av" ${bg(x.photo, 160)}></span><b>${esc(x.name)}</b><small>${esc(x.role)}</small></button>`).join('')}</div>
             <div class="lv-art"><div class="lv-ah"><b>${esc(a.name)}</b><span>${esc(a.role)} · ${a.years} yrs · <span class="stars">${ic('star')}${a.rating}</span></span></div>
               <div class="lv-works">${a.works.map(w => `<figure><span ${bg(w.img, 500)} role="img" aria-label="${esc(w.caption)}"></span><figcaption>${esc(w.caption)}</figcaption></figure>`).join('')}</div></div>
-            ${v.sets ? `<h5 class="lv-h">${ic('camera')}Verified photo sets</h5>${setsHtml(v)}` : ''}
             <h5 class="lv-h">${ic('calendarCheck')}Past work <small>Illustrative examples for this concept demo</small></h5>${historyHtml(v)}
             <div class="lv-act">
               <button type="button" class="btn btn-ghost" data-act="close-layer">${ic('chevronLeft')} Back</button>
@@ -1042,12 +1049,12 @@
     <section class="sheet sheet-themed"><div class="wrap">
       <div class="sec-h"><h2 class="pill-h">What are you planning?</h2><a class="view-all" href="#/categories">All ${D.CATEGORIES.length} categories ${ic('arrowRight')}</a></div>
       <div class="pop-grid">
-        ${PLAN_MAIN.map(id => { const c = catOf(id), cnt = D.PARTNERS.filter(v => v.cat === id).length; return `<a class="cat-glass-card" href="#/category/${c.id}">
-          <span class="cat-badge">${ic(c.icon)}</span>
+        ${PLAN_MAIN.map(id => { const c = catOf(id), cnt = D.PARTNERS.filter(v => v.cat === id).length; return `<a class="cat-glass-card cat-photo-card" href="#/category/${c.id}">
+          <span class="cgc-photo" ${bg(c.tile || c.img, 700)}><span class="cat-badge">${ic(c.icon)}</span></span>
           <span class="cgc-txt"><b>${esc(c.name)}</b><small>${esc(c.sub || '')}</small><span class="cgc-meta">${cnt} partners ${ic('chevronRight')}</span></span>
         </a>`; }).join('')}
-        <a class="cat-glass-card cat-glass-others" href="#/categories">
-          <span class="cat-badge">${ic('dots')}</span>
+        <a class="cat-glass-card cat-photo-card cat-glass-others" href="#/categories">
+          <span class="cgc-photo" ${bg(catOf('spiritual').tile || D.PHOTOS.events.Wedding, 700)}><span class="cat-badge">${ic('dots')}</span></span>
           <span class="cgc-txt"><b>More Categories</b><small>Pandit Ji, Kitty Party, Transport &amp; ${D.CATEGORIES.length - PLAN_MAIN.length} more</small><span class="cgc-meta">View all ${D.CATEGORIES.length} ${ic('chevronRight')}</span></span>
         </a>
       </div>
@@ -1157,7 +1164,7 @@
 
   function pageCategories() {
     return `<div class="wrap"><div class="page-h"><h1>${ic('menu')} All categories</h1><p>${D.CATEGORIES.length} categories · VivahKart Verified partners in Delhi NCR</p></div>
-      <div class="pop-grid" style="margin:16px 0 40px">${D.CATEGORIES.map(c => { const cnt = D.PARTNERS.filter(v => v.cat === c.id).length; return `<a class="cat-glass-card" href="#/category/${c.id}"><span class="cat-badge">${ic(c.icon)}</span><span class="cgc-txt"><b>${esc(c.name)}</b><small>${esc(c.sub || c.subs.slice(0, 2).join(', '))}</small><span class="cgc-meta">${cnt} partners ${ic('chevronRight')}</span></span></a>`; }).join('')}</div></div>`;
+      <div class="pop-grid" style="margin:16px 0 40px">${D.CATEGORIES.map(c => { const cnt = D.PARTNERS.filter(v => v.cat === c.id).length; return `<a class="cat-glass-card cat-photo-card" href="#/category/${c.id}"><span class="cgc-photo" ${bg(c.tile || c.img, 700)}><span class="cat-badge">${ic(c.icon)}</span></span><span class="cgc-txt"><b>${esc(c.name)}</b><small>${esc(c.sub || c.subs.slice(0, 2).join(', '))}</small><span class="cgc-meta">${cnt} partners ${ic('chevronRight')}</span></span></a>`; }).join('')}</div></div>`;
   }
 
   function pagePartners(q) {
@@ -2836,11 +2843,11 @@
       <div class="crumbs"><a href="#/">${ic('chevronLeft')} Back to Home</a>${ic('chevronRight')}<span>${esc(c.name)}</span></div>
       <h1>${esc(c.name)}</h1>
       <div>Planning: <b>${esc(S.cart.event.type)}</b> · ${list.length} VivahKart Verified partners in Delhi NCR</div>
-      <div class="chips">${c.subs.map(s => `<span class="chip">${esc(s)}</span>`).join('')}</div>
+      <div class="sub-tiles" style="margin-top:14px">${c.subs.map(s => subTile(s, c)).join('')}</div>
     </div></section>
     <div class="wrap">
       <div class="filters">
-        <div class="cat-strip">${D.CATEGORIES.map(x => `<a class="chip ${x.id === id ? 'on' : ''}" href="#/category/${x.id}">${ic(x.icon)}${esc(x.short)}</a>`).join('')}</div>
+        <div class="cat-strip">${D.CATEGORIES.map(x => `<a class="chip ${x.id === id ? 'on' : ''}" href="#/category/${x.id}"><span class="chip-ph" ${bg(x.tile || x.img, 120)}></span>${ic(x.icon)}${esc(x.short)}</a>`).join('')}</div>
       </div>
       <div class="filters">
         <select class="select" data-change="nav" aria-label="Locality"><option value="${link('loc', '')}">All of Delhi NCR</option>${D.LOCALITIES.map(l => `<option value="${link('loc', l)}" ${loc === l ? 'selected' : ''}>${l}</option>`).join('')}</select>
@@ -3048,7 +3055,6 @@
           </div>
           ${v.menu ? `<div class="box" id="partner-menu-preview"><h2>${ic('utensils')} Food &amp; Catering menu for ${esc(curPkg.name)} package</h2>${menuHtml(v, sel, diet)}</div>` : ''}
           ${v.cat === 'venues' ? `<div class="box"><h2>${ic('home')} Rooms &amp; stay</h2>${roomsHtml(v)}</div>` : ''}
-          ${v.sets ? `<div class="box"><h2>${ic('camera')} Verified photo sets</h2>${setsHtml(v)}</div>` : ''}
           <div class="box"><h2>Past work <small style="color:var(--muted);font-weight:400;font-size:13px">illustrative</small></h2>${historyHtml(v)}</div>
           <div class="box"><h2>Cancellation policy</h2>
             <div class="tbl-wrap"><table class="tbl"><thead><tr><th>When you cancel</th><th class="r">Refund of amount paid</th></tr></thead><tbody>
@@ -3479,7 +3485,6 @@
     const status = {
       'requests-sent': `Requests sent to ${n} partner${n === 1 ? '' : 's'}`,
       'partners-confirm': `${ok} of ${n} confirmed`,
-      'see-my-event': `${ok} of ${n} confirmed. Your event preview is ready`,
       conversation: 'Direct Payment is available',
       payment: ev.payments.length ? 'Payment recorded · view receipts in My Bookings' : 'Ready for Direct Payment'
     }[cur] || 'Ready for Direct Payment';
@@ -3491,8 +3496,6 @@
     const stages = [
       card('requests-sent', 'Requests sent', `<p class="gate-p">Selected services for your event (${n} partner${n === 1 ? '' : 's'}).</p>${list}`),
       card('partners-confirm', 'Partners confirm', `<p class="gate-p">${ok} of ${n} confirmed.</p>`),
-      card('see-my-event', 'See My Event', seeMyEvent(ev)),
-      journeyStage(ev) === 'see-my-event' || journeyOf(ev).visitRequested ? perkCard(ev) : '',
       card('conversation', 'Conversation', hostCard(ev) + (gateOn(ev) ? gateBox(ev) : `<p class="gate-p">Your host conversation is complete.</p>`)),
       card('payment', 'Payment', `<p class="gate-p">Review your selected packages and pay directly now.</p><a class="btn btn-gold" href="#/checkout/${ev.id}">${ic('wallet')}Proceed to Direct Payment</a>`)
     ].join('');
@@ -3901,13 +3904,12 @@
     else if (p0 === 'business' || p0 === 'business-dashboard' || p0 === 'partner-dashboard') html = pageBusinessPortal(p0 === 'business' ? (p1 || 'dashboard') : 'dashboard', r.q);
     else if (p0 === 'concierge') html = pageConcierge(p1);
     else html = notFound();
-    const isCatView = ['category', 'categories', 'partners', 'mandir'].includes(p0);
+    const isCustomerSubpage = !!p0 && !['business', 'business-dashboard', 'partner-dashboard', 'concierge'].includes(p0);
     if (typeof document !== 'undefined' && document.body && document.body.classList) {
-      document.body.classList.toggle('immersive-theme', isCatView);
+      document.body.classList.toggle('immersive-theme', isCustomerSubpage);
     }
     header();
     $('#app').innerHTML = html;
-    if (p0 === 'my-event') { const st = document.querySelector('#app .sme-stage'), sev = st && S.events.find(e => e.id === st.dataset.ev); if (sev) { signal(sev, 'viewed-sme'); if (SME.act === 3) signal(sev, 'viewed-act3'); } }
     if (r.path !== lastPath) { window.scrollTo(0, 0); lastPath = r.path; }
     dockRender();
   }
@@ -3961,9 +3963,9 @@
       // One catalog refresh per tick, after every confirm message, carrying the final count.
       if (fresh) waOnce(ev, 'catalog:' + sv.filter(x => svcStatus(x) !== 'awaiting').length, waCatalog(ev, 'Your catalog'));
       const stg = JOURNEY.findIndex(x => x[0] === journeyStage(ev));
-      if (stg >= 2 && waOnce(ev, 'preview', WA_MSG.preview())) { ch = true; waOnce(ev, 'host', WA_MSG.host(j.host)); }
+      if (stg >= 2 && waOnce(ev, 'host', WA_MSG.host(j.host))) ch = true;
       g.calls.forEach(c => { if (c.result === 'No answer' && waOnce(ev, 'miss:' + c.n, WA_MSG.miss())) ch = true; });
-      if (stg >= 4 && waOnce(ev, 'payment', WA_MSG.payment())) ch = true;
+      if (stg >= 3 && waOnce(ev, 'payment', WA_MSG.payment())) ch = true;
     });
     if (ch) save();
     return ch;

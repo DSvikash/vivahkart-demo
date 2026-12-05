@@ -21,6 +21,7 @@
     supportAvatar: 'photo-1544785349-c4a5301826fd',
     events: {
       Wedding: 'photo-1587271636175-90d58cdad458',
+      'Haldi & Mehendi': 'photo-1698460895537-a418b64bcc54',
       Birthday: 'photo-1530103862676-de8c9debad1d',
       Corporate: 'photo-1540575467063-178a50c2df87',
       Anniversary: 'photo-1527529482837-4698179dc6ce',
@@ -34,9 +35,9 @@
   const CATEGORIES = [
     { id: 'venues', tile: 'photo-1587271407850-8d438ca9fdf2', name: 'Venues & Properties', short: 'Venues', sub: 'Banquet Halls, Farmhouses & Lawns', icon: 'landmark', img: 'photo-1768851142332-75f3d1b47452',
       subs: ['Marriage & banquet halls', 'Farmhouses & lawns', 'Hotels & resorts', 'Party halls & rooftops', 'Sports grounds', 'Corporate event spaces'] },
-    { id: 'decor', tile: 'photo-1587271636175-90d58cdad458', name: 'Decoration & Setup', short: 'Decor', sub: 'Mandap, Floral & Lighting Styling', icon: 'flower', img: 'photo-1757589227072-0dd17af42433',
+    { id: 'decor', tile: 'photo-1757589227072-0dd17af42433', name: 'Decoration & Setup', short: 'Decor', sub: 'Mandap, Floral & Lighting Styling', icon: 'flower', img: 'photo-1757589227072-0dd17af42433',
       subs: ['Wedding decorators', 'Mandap & stage', 'Balloon & floral', 'Lighting & theme setup'] },
-    { id: 'photo', tile: 'photo-1722952934708-749c22eb2e58', name: 'Photography & Videography', short: 'Photo & Video', sub: 'Candid Shoots, Cinema & Drones', icon: 'camera', img: 'photo-1611550287705-7ff8b459c8eb',
+    { id: 'photo', tile: 'photo-1611550287705-7ff8b459c8eb', name: 'Photography & Videography', short: 'Photo & Video', sub: 'Candid Shoots, Cinema & Drones', icon: 'camera', img: 'photo-1611550287705-7ff8b459c8eb',
       subs: ['Photographers & cinematographers', 'Pre-wedding shoots', 'Drone photography', 'Live streaming', 'Album & video editing'] },
     { id: 'catering', tile: 'photo-1742281257687-092746ad6021', name: 'Food & Catering', short: 'Catering', sub: 'Veg / Non-Veg Buffets & Live Counters', icon: 'utensils', img: 'photo-1742281257687-092746ad6021',
       subs: ['Catering companies', 'Veg / non-veg menus', 'Live food counters', 'Sweets, bakeries & cakes', 'Beverage counters'] },
@@ -54,7 +55,7 @@
       subs: ['Themed party packages', 'Tambola & games', 'Food & cake', 'Lounge + decor combos'] },
     { id: 'planner', tile: 'photo-1744804298431-57953e4eaba0', name: 'Event Management', short: 'Planner', sub: 'Full Coordinators & Run-of-Show', icon: 'calendarCheck', img: 'photo-1511795409834-ef04bbd61622',
       subs: ['Wedding & corporate planners', 'Birthday & engagement planners', 'Logistics & coordinators'] },
-    { id: 'invites', tile: 'photo-1516617442634-75371039cb3a', name: 'Invitations & Gifting', short: 'Invites', sub: 'Print & Video Cards, Return Gifts', icon: 'gift', img: 'photo-1763414902882-4e9d4f8e6275',
+    { id: 'invites', tile: 'photo-1763414902882-4e9d4f8e6275', name: 'Invitations & Gifting', short: 'Invites', sub: 'Print & Video Cards, Return Gifts', icon: 'gift', img: 'photo-1763414902882-4e9d4f8e6275',
       subs: ['Digital & printed invitations', 'Return gifts', 'Custom hampers'] },
     { id: 'transport', tile: 'photo-1777227953254-9f543992f739', name: 'Transportation', short: 'Transport', sub: 'Vintage Cars, Baraat & Coaches', icon: 'car', img: 'photo-1570907870057-e1e338bc0665',
       subs: ['Luxury & vintage cars', 'Wedding buses', 'Guest transport', 'Airport pickup & drop'] },
@@ -67,13 +68,17 @@
   ];
 
   const LOCALITIES = ['Delhi', 'Gurugram', 'Noida', 'Ghaziabad', 'Faridabad'];
-  const EVENT_TYPES = ['Wedding', 'Birthday', 'Corporate', 'Anniversary', 'Engagement', 'Baby Shower', 'Kitty Party'];
+  const EVENT_TYPES = ['Wedding', 'Haldi & Mehendi', 'Birthday', 'Corporate', 'Anniversary', 'Engagement', 'Baby Shower', 'Kitty Party'];
 
   // Strict Event-Type-to-Category mapping (prevents wedding-only categories leaking into Corporate, etc.)
   const EVENT_CATEGORIES = {
     Wedding: {
       main: ['venues', 'decor', 'photo', 'catering', 'beauty', 'mehendi', 'haldi'],
       others: ['entertainment', 'spiritual', 'planner', 'invites', 'transport', 'furniture', 'essentials', 'sports']
+    },
+    'Haldi & Mehendi': {
+      main: ['haldi', 'mehendi', 'venues', 'decor', 'photo', 'catering', 'beauty'],
+      others: ['entertainment', 'invites', 'essentials', 'transport', 'furniture', 'spiritual']
     },
     Engagement: {
       main: ['venues', 'decor', 'photo', 'catering', 'beauty', 'entertainment', 'planner'],
@@ -589,8 +594,82 @@
     { id: 'rb-peop-16', url: 'photo-1629756048377-09540f52caa1', category: 'people', status: 'archived', title: 'Evening Cocktail Cheers', caption: 'Toast moment with bride and groom friends.', uploadedAt: '20 Sep 2026', size: '3.5 MB' }
   ];
 
+  const SUB_PHOTOS = {
+    'Marriage & banquet halls': 'photo-1768851142332-75f3d1b47452',
+    'Farmhouses & lawns': 'photo-1675247488725-22d1b78e75db',
+    'Hotels & resorts': 'photo-1783314867628-220ab03cac99',
+    'Party halls & rooftops': 'photo-1779301674216-506de8607c87',
+    'Sports grounds': 'photo-1675693303492-9a5bc898bf94',
+    'Corporate event spaces': 'photo-1542665952-14513db15293',
+    'Wedding decorators': 'photo-1757589227072-0dd17af42433',
+    'Mandap & stage': 'photo-1587271636175-90d58cdad458',
+    'Balloon & floral': 'photo-1530103862676-de8c9debad1d',
+    'Lighting & theme setup': 'photo-1469371670807-013ccf25f16a',
+    'Photographers & cinematographers': 'photo-1611550287705-7ff8b459c8eb',
+    'Pre-wedding shoots': 'photo-1591969851586-adbbd4accf81',
+    'Drone photography': 'photo-1519689950823-0a2251441815',
+    'Live streaming': 'photo-1540575467063-178a50c2df87',
+    'Album & video editing': 'photo-1630526720753-aa4e71acf67d',
+    'Catering companies': 'photo-1742281257687-092746ad6021',
+    'Veg / non-veg menus': 'photo-1742281258189-3b933879867a',
+    'Live food counters': 'photo-1742281257707-0c7f7e5ca9c6',
+    'Sweets, bakeries & cakes': 'photo-1558301211-0d8c8ddee6ec',
+    'Beverage counters': 'photo-1742281257707-0c7f7e5ca9c6',
+    'DJ & sound': 'photo-1470225620780-dba8ba36b745',
+    'Live singers & bands': 'photo-1533174072545-7a4b6ad7a6c3',
+    'Dance performers': 'photo-1758810409996-583f3bad7d51',
+    'Anchors & hosts': 'photo-1540575467063-178a50c2df87',
+    'Celebrity artists': 'photo-1571266028243-d220c6a7edbf',
+    'Fireworks (where permitted)': 'photo-1527529482837-4698179dc6ce',
+    'Makeup artists': 'photo-1610173827043-9db50e0d8ef9',
+    'Bridal & groom styling': 'photo-1617627143750-d86bc21e42bb',
+    'Hair & salon packages': 'photo-1600685890506-593fdf55949b',
+    'Pre-bridal grooming': 'photo-1722952934708-749c22eb2e58',
+    'Bridal henna artists': 'photo-1621801306185-8c0ccf9c8eb8',
+    'Guest mehendi artists': 'photo-1676134014048-bcc764ea015d',
+    'Natural organic cones': 'photo-1770346279037-89853a3e8c60',
+    'Sangeet & family packs': 'photo-1770823218239-996df9afcff0',
+    'Haldi ceremony decor': 'photo-1698460895537-a418b64bcc54',
+    'Floral jewelry & garlands': 'photo-1681717166573-f71589207785',
+    'Genda phool backdrops': 'photo-1698460918119-7359a8a945a0',
+    'Haldi seating & props': 'photo-1681717075175-19feb7a6f664',
+    'Pandit Ji for wedding rituals': 'photo-1774024051976-7b5a15542a05',
+    'Kundli matching': 'photo-1774024050561-4ee0148c8526',
+    'Astrology consultation': 'photo-1768055105012-4c53791b2877',
+    'Muhurat & date fixing': 'photo-1587271636175-90d58cdad458',
+    'Griha Shanti & Havan': 'photo-1774025108494-3e596e9b9683',
+    'Pooja samagri': 'photo-1774024051727-499f15bff4c9',
+    'Mandir weddings': 'photo-1774024051976-7b5a15542a05',
+    'Themed party packages': 'photo-1513151233558-d860c5398176',
+    'Tambola & games': 'photo-1530103862676-de8c9debad1d',
+    'Food & cake': 'photo-1558301211-0d8c8ddee6ec',
+    'Lounge + decor combos': 'photo-1527529482837-4698179dc6ce',
+    'Wedding & corporate planners': 'photo-1511795409834-ef04bbd61622',
+    'Birthday & engagement planners': 'photo-1653821355736-0c2598d0a63e',
+    'Logistics & coordinators': 'photo-1744804298431-57953e4eaba0',
+    'Digital & printed invitations': 'photo-1763414902882-4e9d4f8e6275',
+    'Return gifts': 'photo-1516617442634-75371039cb3a',
+    'Custom hampers': 'photo-1738898179451-b5fc497f9f8e',
+    'Luxury & vintage cars': 'photo-1570907870057-e1e338bc0665',
+    'Wedding buses': 'photo-1507309270028-9121e9937409',
+    'Guest transport': 'photo-1777227953254-9f543992f739',
+    'Airport pickup & drop': 'photo-1570907870057-e1e338bc0665',
+    'Chairs, tables & sofas': 'photo-1759124650320-d629a3d73d9f',
+    'Crockery & cutlery': 'photo-1511795409834-ef04bbd61622',
+    'Tents & canopies': 'photo-1782567531550-22e74704f7e3',
+    'Generators & equipment': 'photo-1727931301188-55b23fa9672e',
+    'Bridal & groom wear': 'photo-1617627143750-d86bc21e42bb',
+    'Jewellery rental': 'photo-1600685890506-593fdf55949b',
+    'Accessories': 'photo-1722952934708-749c22eb2e58',
+    'Pooja arrangements': 'photo-1774025108494-3e596e9b9683',
+    'Cricket & turf grounds': 'photo-1512719994953-eabf50895df7',
+    'Sports tournaments': 'photo-1675693303492-9a5bc898bf94',
+    'Private party venues': 'photo-1774600551165-547a9cc22264',
+    'Team-building activities': 'photo-1540575467063-178a50c2df87'
+  };
+
   window.VK_DATA = {
-    img, BRAND, PHOTOS, CATEGORIES, LOCALITIES, EVENT_TYPES, EVENT_CATEGORIES, PARTNERS, POLICY,
+    img, BRAND, PHOTOS, CATEGORIES, SUB_PHOTOS, LOCALITIES, EVENT_TYPES, EVENT_CATEGORIES, PARTNERS, POLICY,
     MANDIRS, MANDIR_COST, MANDIR_CHECKED, VENUE_ANCHORS, DECOR_PROFILES,
     BUSINESS_LOGIN_BG, SEED_ROYAL_PHOTOS
   };

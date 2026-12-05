@@ -256,6 +256,14 @@ S_GLOBAL.cart.items = [];
 global.window.VK_APP.openPlan(1);
 const pl1 = global.window.VK_APP.getPL();
 assert.strictEqual(pl1.step, 1, 'Planner must be on Step 1');
+assert.strictEqual(global.window.VK_DATA.EVENT_TYPES.length, 8, 'Step 1 must have 8 event types');
+assert.ok(modalContent.includes('data-type="Haldi & Mehendi"'), 'Step 1 must display Haldi & Mehendi event card');
+
+// Test selecting Haldi & Mehendi in Step 1 -> Step 2 shows Haldi & Mehendi categories
+ACT['plan-type']({ dataset: { type: 'Haldi & Mehendi' } });
+global.window.VK_APP.openPlan(2);
+assert.ok(modalContent.includes('data-cat="haldi"'), 'Haldi & Mehendi event must include Haldi');
+assert.ok(modalContent.includes('data-cat="mehendi"'), 'Haldi & Mehendi event must include Mehendi');
 
 // Switch to Corporate and verify strict Event-Type filtering
 ACT['plan-type']({ dataset: { type: 'Corporate' } });
@@ -274,11 +282,12 @@ global.window.VK_APP.openPlan(2);
 assert.ok(modalContent.includes('data-cat="mehendi"'), 'Wedding must include Mehendi');
 assert.ok(modalContent.includes('data-cat="haldi"'), 'Wedding must include Haldi');
 
-// Click Haldi category -> Screen 3 (openLayer) opens immediately with Add to Cart & Back
+// Click Haldi category -> Screen 3 (openLayer) opens immediately with Add to Cart & Back, without 3-step Verified photo sets
 ACT['plan-cat']({ dataset: { cat: 'haldi' } });
 assert.ok(layerContent.includes('Haldi Rang Studio'), 'Clicking category must immediately open Screen 3 layer');
 assert.ok(layerContent.includes('data-act="lv-add-cart"'), 'Screen 3 must have direct Add to Cart');
 assert.ok(layerContent.includes('data-act="close-layer"'), 'Screen 3 must have Back button');
+assert.ok(!layerContent.includes('Verified photo sets'), 'Customer Screen 3 must NOT render Verified photo sets (1. Raw / 2. Decor / 3. Guests)');
 
 // Select Platinum in Screen 3 and click Add to Cart
 ACT['lv-tier']({ dataset: { t: 'platinum' } });
@@ -332,10 +341,16 @@ S_GLOBAL.events.push({
   ],
   payments: [], refunds: [], cancellations: [], reschedules: [], tickets: []
 });
+location.hash = '#/partner/royal-banquet';
+global.window.VK_APP.render();
+assert.ok(!appContent.includes('Verified photo sets'), 'Customer partner page must NOT render 3-step Verified photo sets');
+
 location.hash = `#/my-event/${evId}`;
 global.window.VK_APP.render();
 assert.ok(!appContent.includes('Blueprint'), 'My Event must NOT contain Blueprint stage or section');
 assert.ok(!appContent.includes('>Booked<'), 'My Event must NOT contain Booked stage or section');
+assert.ok(!appContent.includes('See My Event'), 'My Event must NOT contain See My Event section');
+assert.ok(!appContent.includes('1. Raw (Original Space)'), 'My Event must NOT contain 3-step Raw/Decoration/Guests UI');
 assert.ok(appContent.includes('Proceed to Direct Payment'), 'My Event must provide Direct Payment action');
 
 // Verify Direct Payment Checkout works immediately without meeting/blueprint gate
