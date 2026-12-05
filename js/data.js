@@ -68,6 +68,18 @@
       subs: ['Cricket & turf grounds', 'Sports tournaments', 'Private party venues', 'Team-building activities'] }
   ];
 
+  const EVENT_TYPE_CATEGORIES = {
+    Wedding:       ['venues','decor','photo','catering','entertainment','beauty','mehendi','haldi','spiritual','kitty','planner','invites','transport','furniture','essentials','sports'],
+    Birthday:      ['venues','decor','photo','catering','entertainment','beauty','planner','invites','transport','furniture','sports'],
+    Corporate:     ['venues','decor','photo','catering','entertainment','planner','invites','transport','furniture','sports'],
+    Anniversary:   ['venues','decor','photo','catering','entertainment','beauty','spiritual','planner','invites','transport','furniture'],
+    Engagement:    ['venues','decor','photo','catering','entertainment','beauty','mehendi','spiritual','planner','invites','transport','furniture','essentials'],
+    'Baby Shower': ['venues','decor','photo','catering','entertainment','beauty','planner','invites','transport','furniture'],
+    'Kitty Party': ['venues','decor','photo','catering','entertainment','beauty','kitty','planner','furniture'],
+    Mehendi:       ['venues','decor','photo','catering','entertainment','beauty','mehendi','planner','invites','transport','furniture','essentials'],
+    Haldi:         ['venues','decor','photo','catering','entertainment','beauty','haldi','spiritual','planner','invites','transport','furniture','essentials']
+  };
+
   const LOCALITIES = ['Delhi', 'Gurugram', 'Noida', 'Ghaziabad', 'Faridabad'];
   const EVENT_TYPES = ['Wedding', 'Birthday', 'Corporate', 'Anniversary', 'Engagement', 'Baby Shower', 'Kitty Party', 'Mehendi', 'Haldi'];
 
@@ -560,7 +572,7 @@
   ];
 
   window.VK_DATA = {
-    img, BRAND, PHOTOS, CATEGORIES, LOCALITIES, EVENT_TYPES, PARTNERS, POLICY,
+    img, BRAND, PHOTOS, CATEGORIES, LOCALITIES, EVENT_TYPES, EVENT_TYPE_CATEGORIES, PARTNERS, POLICY,
     MANDIRS, MANDIR_COST, MANDIR_CHECKED, VENUE_ANCHORS, DECOR_PROFILES,
     BUSINESS_LOGIN_BG, SEED_ROYAL_PHOTOS
   };
