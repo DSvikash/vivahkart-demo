@@ -121,8 +121,8 @@ const S_GLOBAL = global.window.VK_APP.S;
 const ACT = global.window.VK_APP.ACT;
 const openLayer = global.window.VK_APP.openLayer;
 
-console.log('2. Auditing all 15 categories for partner package structures...');
-assert.strictEqual(D_GLOBAL.CATEGORIES.length, 15, 'Must have 15 categories');
+console.log('2. Auditing all 16 categories for partner package structures...');
+assert.strictEqual(D_GLOBAL.CATEGORIES.length, 16, 'Must have 16 categories');
 D_GLOBAL.CATEGORIES.forEach(c => {
   const partners = D_GLOBAL.PARTNERS.filter(p => p.cat === c.id);
   assert.ok(partners.length > 0, `Category ${c.id} must have partners`);
@@ -134,7 +134,7 @@ D_GLOBAL.CATEGORIES.forEach(c => {
     });
   });
 });
-console.log('   ✔ All 15 categories and their partners have valid package definitions.');
+console.log('   ✔ All 16 categories and their partners have valid package definitions.');
 
 // 3. Test pagePartner markup generation
 console.log('3. Testing pagePartner markup across diverse categories...');
@@ -144,6 +144,7 @@ const testPartners = [
   'wedding-stories', // photo (fixed packages)
   'annapurna',       // catering (menu, perPlate)
   'glam-neha',       // beauty (fixed packages)
+  'mehendi-mela',    // mehendi (fixed packages)
   'haldi-rang',      // haldi (fixed packages)
   'kitty-lounge',    // kitty
   'pandit-sharma'    // spiritual

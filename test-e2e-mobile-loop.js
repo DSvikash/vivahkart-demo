@@ -107,14 +107,14 @@ testRoutes.forEach(hashUrl => {
 console.log(`✔ All ${testRoutes.length} hash routes parsed and normalized cleanly without 404/leading-slash errors.`);
 loopPassed++;
 
-// Test Suite 2: All 15 Categories Content & Partner Completeness
-console.log('\n--- TEST SUITE 2: 15 CATEGORIES & PARTNERS DATA COMPLETENESS ---');
-assert.strictEqual(D.CATEGORIES.length, 15, 'Must have exactly 15 categories');
+// Test Suite 2: All 16 Categories Content & Partner Completeness
+console.log('\n--- TEST SUITE 2: 16 CATEGORIES & PARTNERS DATA COMPLETENESS ---');
+assert.strictEqual(D.CATEGORIES.length, 16, 'Must have exactly 16 categories');
 D.CATEGORIES.forEach(c => {
   const partners = D.PARTNERS.filter(p => p.cat === c.id);
   assert(partners.length >= 3, `Category ${c.name} (${c.id}) must have at least 3 partners`);
 });
-console.log('✔ All 15 categories have full partner rosters, photos, and packages.');
+console.log('✔ All 16 categories have full partner rosters, photos, and packages.');
 loopPassed++;
 
 // Test Suite 3: Interactive Action Handlers (ACT dictionary)

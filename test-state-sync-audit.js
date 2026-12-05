@@ -124,8 +124,8 @@ const S_GLOBAL = global.window.VK_APP.S;
 const ACT = global.window.VK_APP.ACT;
 const FORM = global.window.VK_APP.FORM;
 
-// 3. Test Package State-Sync & Selection Across ALL 15 Categories
-console.log('2. Auditing package state-sync and selection across all 15 categories...');
+// 3. Test Package State-Sync & Selection Across ALL 16 Categories
+console.log('2. Auditing package state-sync and selection across all 16 categories...');
 
 const samplePartnersByCategory = {
   'venues': 'royal-banquet',
@@ -134,8 +134,9 @@ const samplePartnersByCategory = {
   'catering': 'swaad-caterers',
   'entertainment': 'beat-factory',
   'beauty': 'glam-neha',
-  'spiritual': 'pandit-sharma',
+  'mehendi': 'mehendi-mela',
   'haldi': 'haldi-rang',
+  'spiritual': 'pandit-sharma',
   'kitty': 'kitty-lounge',
   'planner': 'shaadi-sutra',
   'invites': 'kagaz-invites',

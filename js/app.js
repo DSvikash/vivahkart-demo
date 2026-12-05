@@ -30,7 +30,9 @@
     camera: '<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/>',
     utensils: '<path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/>',
     music: '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
+    sparkle: '<path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/>',
     sparkles: '<path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/>',
+    mehendi: '<path d="M12 2.5c2.2 3.3 5 5.6 5 9.2a5 5 0 0 1-10 0c0-3.6 2.8-5.9 5-9.2Z"/><path d="M12 16.5v5"/><path d="M8.5 19.5c1-1.4 2.2-2 3.5-2s2.5.6 3.5 2"/><circle cx="12" cy="11.5" r="1.4"/>',
     calendarCheck: '<rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/><path d="m9 16 2 2 4-4"/>',
     calendar: '<rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/>',
     eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
@@ -527,7 +529,7 @@
     ['Choose Your Services &amp; Partners', 'Compare &amp; pick tiers'],
     ['Send Booking Requests', 'Review &amp; confirm']
   ];
-  const PLAN_MAIN = ['venues', 'decor', 'photo', 'catering', 'beauty', 'haldi']; // large cards; every other category sits under "Others"
+  const PLAN_MAIN = ['venues', 'decor', 'photo', 'catering', 'beauty', 'mehendi', 'haldi']; // 7 main categories + Others = 8 symmetrical tiles; none duplicated in Others
   let PL = null, LV = null;
   const planDraft = () => {
     if (PL) {
@@ -611,14 +613,15 @@
     const on = PL.cats.includes(c.id), list = D.PARTNERS.filter(v => v.cat === c.id);
     const cheap = list.reduce((a, v) => fromPrice(v) < fromPrice(a) ? v : a, list[0]);
     const top = [...list].sort((a, b) => b.rating - a.rating).slice(0, 5);
-    return `<div class="plan-tile ${on ? 'on' : ''}"><button class="plan-cat ${on ? 'on' : ''}" data-act="plan-cat" data-cat="${c.id}" aria-pressed="${on}" ${bg(c.tile || c.img, 1200)}>
-      <span class="pc-ic">${ic(c.icon)}</span><span class="pc-nm">${esc(c.name)}<small>${list.length} partners · from ${inr(fromPrice(cheap))}${cheap.perPlate ? ' / plate' : ''}</small></span>${planMark(on)}</button>
+    return `<div class="plan-tile ${on ? 'on' : ''}"><button class="plan-cat plan-cat-glass ${on ? 'on' : ''}" data-act="plan-cat" data-cat="${c.id}" aria-pressed="${on}">
+      <div class="pc-top"><span class="cat-badge">${ic(c.icon)}</span>${planMark(on)}</div>
+      <span class="pc-nm"><b>${esc(c.name)}</b><span class="pc-sub">${esc(c.sub || c.subs.slice(0, 2).join(', '))}</span><small>${list.length} partners · from ${inr(fromPrice(cheap))}${cheap.perPlate ? ' / plate' : ''}</small></span></button>
       <div class="pt-info"><div class="pt-h"><span>Top ${top.length} partners · tap <b>+</b> to choose · tap <b>›</b> to see details</span></div>
         <ul class="pt-list">${top.map(v => { const sel = PL.picks[c.id] === v.id; return `<li class="pt-item"><button type="button" class="pt-p ${sel ? 'sel' : ''}" data-act="plan-choose" data-cat="${c.id}" data-vid="${v.id}" aria-pressed="${sel}" aria-label="Choose ${esc(v.name)}"><span class="pt-ph" ${bg(v.photos[0], 400)}><i class="pt-mark">${ic(sel ? 'check' : 'plus')}</i></span><span class="pt-t"><span class="pt-n">${esc(v.name)}</span><span class="stars">${ic('star')}${v.rating}</span><span class="pt-r">${v.perPlate ? 'from ' : ''}${inr(fromPrice(v))}${v.perPlate ? ' <small>/ plate</small>' : ''}</span></span></button><button type="button" class="pt-go" data-act="plan-view" data-cat="${c.id}" data-vid="${v.id}" aria-label="See details of ${esc(v.name)}">${ic('chevronRight')}</button></li>`; }).join('')}</ul>
         <button type="button" class="pt-more" data-act="plan-view" data-cat="${c.id}">More ${esc(c.short)} partners ${ic('chevronRight')}</button></div></div>`;
   }
-  const planOthersTileText = () => `Others<small>${planOthersList().length} more services${planOthersSel() ? ` · ${planOthersSel()} selected` : ''}</small>`;
-  const planOthersTile = () => `<div class="plan-tile plan-tile-static"><button class="plan-cat plan-others-card" data-act="plan-tab" data-v="others" ${bg('photo-1744804298431-57953e4eaba0', 600)}><span class="pc-ic">${ic('dots')}</span><span class="pc-nm">${planOthersTileText()}</span><i class="ck go">${ic('chevronRight')}</i></button></div>`;
+  const planOthersTileText = () => `<b>Others</b><span class="pc-sub">Spiritual, Kitty Party, Transport &amp; More</span><small>${planOthersList().length} more services${planOthersSel() ? ` · ${planOthersSel()} selected` : ''}</small>`;
+  const planOthersTile = () => `<div class="plan-tile plan-tile-static"><button class="plan-cat plan-cat-glass plan-others-card" data-act="plan-tab" data-v="others"><div class="pc-top"><span class="cat-badge">${ic('dots')}</span><i class="ck go">${ic('chevronRight')}</i></div><span class="pc-nm">${planOthersTileText()}</span></button></div>`;
   const planTabs = () => `<button role="tab" aria-selected="${PL.view === 'main'}" class="${PL.view === 'main' ? 'on' : ''}" data-act="plan-tab" data-v="main">Main services</button><button role="tab" aria-selected="${PL.view === 'others'}" class="${PL.view === 'others' ? 'on' : ''}" data-act="plan-tab" data-v="others">Others <i>${planOthersList().length}</i>${planOthersSel() ? `<b>${planOthersSel()}</b>` : ''}</button>`;
   const planCount = () => `${ic('sparkles')}<b>${PL.cats.length}</b> service${PL.cats.length === 1 ? '' : 's'} selected`;
   // Partners (rate + rating only) for every selected service, shown under the cards.
@@ -818,7 +821,7 @@
     [/room|stay|hotel|accommodat/, 'Venue pages list their rooms, room types, rate per night and check-in and check-out times. Add your room needs in the questions box before you send your request.'],
     [/pandit|kundli|astro|muhurat|mandir|temple|arya/, 'Find Pandit Ji, Kundli matching, astrology and muhurat under Pandit Ji & Spiritual. The Mandir page lists real Arya Samaj Mandirs with their sources. They are public information and cannot be booked here yet.'],
     [/kitty/, 'Kitty Party Packages are priced per package for a stated number of guests (for example up to 15, 25 or 40) and include the lounge, snacks, games and decor.'],
-    [/haldi|mehendi|mehndi|henna/, 'Haldi & Mehendi has haldi decor and setups plus mehendi artists. Open any partner to see their past work.'],
+    [/haldi|mehendi|mehndi|henna/, 'Mehendi offers dedicated Bridal & Guest Henna Artists, and Haldi covers Haldi Decor, Floral Jewelry & Ceremony Setup. Open either category to compare VivahKart Verified partners and Silver, Gold or Platinum packages.'],
     [/verified/, 'VivahKart Verified marks partners we check before they appear on VivahKart (demo wording for this concept).'],
     [/human|agent|support|complain|dispute|help|talk/, 'Of course. You can raise a ticket under My Bookings, Support, or use Help, Contact us, and our team will get back to you.']
   ];
@@ -1043,8 +1046,17 @@
     </section>
 
     <section class="sheet"><div class="wrap">
-      <div class="sec-h"><h2 class="pill-h">Popular Categories</h2><a class="view-all" href="#/categories">View All ${ic('arrowRight')}</a></div>
-      <div class="pop-strip">${D.CATEGORIES.slice(0, 10).map(c => `<a class="pop" href="#/category/${c.id}"><span class="ph" ${bg(c.img, 400)}></span><span class="nm">${esc(c.name.replace('Food & Catering', 'Food & Catering'))}</span></a>`).join('')}</div>
+      <div class="sec-h"><h2 class="pill-h">What are you planning?</h2><a class="view-all" href="#/categories">All ${D.CATEGORIES.length} categories ${ic('arrowRight')}</a></div>
+      <div class="pop-grid">
+        ${PLAN_MAIN.map(id => { const c = catOf(id), cnt = D.PARTNERS.filter(v => v.cat === id).length; return `<a class="cat-glass-card" href="#/category/${c.id}">
+          <span class="cat-badge">${ic(c.icon)}</span>
+          <span class="cgc-txt"><b>${esc(c.name)}</b><small>${esc(c.sub || '')}</small><span class="cgc-meta">${cnt} partners ${ic('chevronRight')}</span></span>
+        </a>`; }).join('')}
+        <a class="cat-glass-card cat-glass-others" href="#/categories">
+          <span class="cat-badge">${ic('dots')}</span>
+          <span class="cgc-txt"><b>More Categories</b><small>Pandit Ji, Kitty Party, Transport &amp; ${planOthersList().length} more</small><span class="cgc-meta">View all ${D.CATEGORIES.length} ${ic('chevronRight')}</span></span>
+        </a>
+      </div>
 
       <div class="trio">
         <div class="tcard featp">
@@ -1151,7 +1163,7 @@
 
   function pageCategories() {
     return `<div class="wrap"><div class="page-h"><h1>${ic('menu')} All categories</h1><p>${D.CATEGORIES.length} categories · VivahKart Verified partners in Delhi NCR</p></div>
-      <div class="cat-grid cat-grid-lg">${D.CATEGORIES.map(c => `<a class="cat-tile" href="#/category/${c.id}"><div class="ph" ${bg(c.img, 500)}></div><span>${esc(c.name)}<small>${D.PARTNERS.filter(v => v.cat === c.id).length} partners · ${esc(c.subs.slice(0, 2).join(', '))}</small></span></a>`).join('')}</div></div>`;
+      <div class="pop-grid" style="margin:16px 0 40px">${D.CATEGORIES.map(c => { const cnt = D.PARTNERS.filter(v => v.cat === c.id).length; return `<a class="cat-glass-card" href="#/category/${c.id}"><span class="cat-badge">${ic(c.icon)}</span><span class="cgc-txt"><b>${esc(c.name)}</b><small>${esc(c.sub || c.subs.slice(0, 2).join(', '))}</small><span class="cgc-meta">${cnt} partners ${ic('chevronRight')}</span></span></a>`; }).join('')}</div></div>`;
   }
 
   function pagePartners(q) {
@@ -3940,6 +3952,21 @@
     else if (p0 === 'business' || p0 === 'business-dashboard' || p0 === 'partner-dashboard') html = pageBusinessPortal(p0 === 'business' ? (p1 || 'dashboard') : 'dashboard', r.q);
     else if (p0 === 'concierge') html = pageConcierge(p1);
     else html = notFound();
+    const isCheckout = p0 === 'checkout';
+    const isBiz = p0 === 'business' || p0 === 'business-dashboard' || p0 === 'partner-dashboard' || p0 === 'concierge';
+    const isImmersive = !isCheckout && !isBiz;
+    if (typeof document !== 'undefined' && document.body && document.body.classList) {
+      document.body.classList.toggle('immersive-theme', isImmersive);
+      document.body.classList.toggle('checkout-theme', isCheckout);
+      if (isImmersive && document.body.style && document.body.style.setProperty) {
+        const catObj = p0 === 'category' ? catOf(p1) : (p0 === 'partner' && partner(p1) ? catOf(partner(p1).cat) : null);
+        const evObj = (p0 === 'my-event' || p0 === 'blueprint') ? S.events.find(e => e.id === p1) : null;
+        const bgKey = catObj ? catObj.img : (evObj && smeVenue(evObj) ? smeVenue(evObj).photos[0] : (p0 === 'mandir' ? 'photo-1774024051976-7b5a15542a05' : D.PHOTOS.hero));
+        document.body.style.setProperty('--immersive-bg', `url('${D.img(bgKey, 1800)}')`);
+      } else if (document.body.style && document.body.style.removeProperty) {
+        document.body.style.removeProperty('--immersive-bg');
+      }
+    }
     header();
     $('#app').innerHTML = html;
     if (p0 === 'my-event') { const st = document.querySelector('#app .sme-stage'), sev = st && S.events.find(e => e.id === st.dataset.ev); if (sev) { signal(sev, 'viewed-sme'); if (SME.act === 3) signal(sev, 'viewed-act3'); } }

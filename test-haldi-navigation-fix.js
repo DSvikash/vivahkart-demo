@@ -77,19 +77,20 @@ assert.doesNotThrow(() => {
   ACT['plan-view']({ dataset: { cat: 'haldi' } });
 }, 'openLayer("haldi") must not throw on pt-more');
 
-assert.ok(layerContent.includes('Haldi &amp; Mehendi') || layerContent.includes('Haldi & Mehendi'), 'Layer modal must render Haldi & Mehendi');
-assert.ok(layerContent.includes('Mehendi Mela by Zoya') || layerContent.includes('Haldi Rang Studio'), 'Layer modal must render partners');
-assert.ok(layerContent.includes('#/category/haldi'), 'Layer modal must provide link to full category page');
+assert.ok(layerContent.includes('Haldi'), 'Layer modal must render Haldi');
+assert.ok(layerContent.includes('Haldi Rang Studio'), 'Layer modal must render Haldi partners');
+assert.ok(layerContent.includes('#/category/haldi'), 'Layer modal must provide link to Haldi category page');
 console.log('   ✔ pt-more opens Haldi layer modal with full partners and catalog link.');
 
 assert.doesNotThrow(() => {
-  console.log('   Testing .pt-go click handler (data-cat="haldi" data-vid="mehendi-mela")...');
-  ACT['plan-view']({ dataset: { cat: 'haldi', vid: 'mehendi-mela' } });
-}, 'openLayer("haldi", "mehendi-mela") must not throw on pt-go');
+  console.log('   Testing .pt-go click handler (data-cat="mehendi" data-vid="mehendi-mela")...');
+  ACT['plan-view']({ dataset: { cat: 'mehendi', vid: 'mehendi-mela' } });
+}, 'openLayer("mehendi", "mehendi-mela") must not throw on pt-go');
 
+assert.ok(layerContent.includes('#/category/mehendi'), 'Layer modal must provide link to Mehendi category page');
 assert.ok(layerContent.includes('Mehendi Mela by Zoya'), 'Layer modal must display chosen partner details');
 assert.ok(layerContent.includes('Silver'), 'Packages must be displayed');
-console.log('   ✔ pt-go opens specific partner details smoothly.');
+console.log('   ✔ pt-go opens specific Mehendi partner details smoothly.');
 
 // 3. Verify CSS rules for tap targets
 console.log('3. Checking CSS tap targets and cursor rules...');
