@@ -3957,11 +3957,6 @@
     const isCatView = ['category', 'categories', 'partners', 'mandir'].includes(p0);
     if (typeof document !== 'undefined' && document.body && document.body.classList) {
       document.body.classList.toggle('immersive-theme', isCatView);
-      if (isCatView && document.body.style && document.body.style.setProperty) {
-        document.body.style.setProperty('--immersive-bg', `url('${D.img(D.PHOTOS.hero, 1800)}')`);
-      } else if (document.body.style && document.body.style.removeProperty) {
-        document.body.style.removeProperty('--immersive-bg');
-      }
     }
     header();
     $('#app').innerHTML = html;
