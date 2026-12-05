@@ -3762,6 +3762,7 @@ body.immersive-theme .callout.gold {
   color: #f7f4ff;
 }
 body.immersive-theme .heart { background: rgba(23, 11, 59, 0.84); color: #ffffff; }
+body.immersive-theme .vcard .ph .tag { background: rgba(23, 11, 59, 0.88); border: 1px solid rgba(156, 248, 192, 0.42); color: #9cf8c0; }
 body.immersive-theme .tag-green { background: rgba(31, 157, 85, 0.28); color: #9cf8c0; }
 body.immersive-theme .tag-amber { background: rgba(245, 158, 11, 0.26); color: #ffe08a; }
 body.immersive-theme .tag-gold { background: rgba(245, 166, 35, 0.26); color: #ffd97d; }
