@@ -598,7 +598,7 @@
     const on = PL.cats.includes(c.id), list = D.PARTNERS.filter(v => v.cat === c.id);
     const cheap = list.reduce((a, v) => fromPrice(v) < fromPrice(a) ? v : a, list[0]);
     const top = [...list].sort((a, b) => b.rating - a.rating).slice(0, 5);
-    return `<div class="plan-tile ${on ? 'on' : ''}"><button class="plan-cat plan-cat-glass ${on ? 'on' : ''}" data-act="plan-cat" data-cat="${c.id}" aria-pressed="${on}">
+    return `<div class="plan-tile ${on ? 'on' : ''}"><button class="plan-cat plan-cat-glass ${on ? 'on' : ''}" data-act="plan-cat" data-cat="${c.id}" aria-pressed="${on}" ${bg(c.tile, 500)}>
       <div class="pc-top"><span class="cat-badge">${ic(c.icon)}</span>${planMark(on)}</div>
       <span class="pc-nm"><b>${esc(c.name)}</b><span class="pc-sub">${esc(c.sub || c.subs.slice(0, 2).join(', '))}</span><small>${list.length} partners · from ${inr(fromPrice(cheap))}${cheap.perPlate ? ' / plate' : ''}</small></span></button>
       <div class="pt-info"><div class="pt-h"><span>Top ${top.length} partners · tap <b>+</b> to choose · tap <b>›</b> to see details</span></div>
@@ -606,7 +606,7 @@
         <button type="button" class="pt-more" data-act="plan-view" data-cat="${c.id}">More ${esc(c.short)} partners ${ic('chevronRight')}</button></div></div>`;
   }
   const planOthersTileText = () => `<b>Others</b><span class="pc-sub">Spiritual, Kitty Party, Transport &amp; More</span><small>${planOthersList().length} more services${planOthersSel() ? ` · ${planOthersSel()} selected` : ''}</small>`;
-  const planOthersTile = () => `<div class="plan-tile plan-tile-static"><button class="plan-cat plan-cat-glass plan-others-card" data-act="plan-tab" data-v="others"><div class="pc-top"><span class="cat-badge">${ic('dots')}</span><i class="ck go">${ic('chevronRight')}</i></div><span class="pc-nm">${planOthersTileText()}</span></button></div>`;
+  const planOthersTile = () => `<div class="plan-tile plan-tile-static"><button class="plan-cat plan-cat-glass plan-others-card" data-act="plan-tab" data-v="others" ${bg('photo-1513151233558-d860c5398176', 500)}><div class="pc-top"><span class="cat-badge">${ic('dots')}</span><i class="ck go">${ic('chevronRight')}</i></div><span class="pc-nm">${planOthersTileText()}</span></button></div>`;
   const planTabs = () => `<button role="tab" aria-selected="${PL.view === 'main'}" class="${PL.view === 'main' ? 'on' : ''}" data-act="plan-tab" data-v="main">Main services</button><button role="tab" aria-selected="${PL.view === 'others'}" class="${PL.view === 'others' ? 'on' : ''}" data-act="plan-tab" data-v="others">Others <i>${planOthersList().length}</i>${planOthersSel() ? `<b>${planOthersSel()}</b>` : ''}</button>`;
   const planCount = () => `${ic('sparkles')}<b>${PL.cats.length}</b> service${PL.cats.length === 1 ? '' : 's'} selected${PL.cats.length ? ' <button class="link-btn" data-act="plan-clear">Clear all</button>' : ''}`;
   // Partners (rate + rating only) for every selected service, shown under the cards.
