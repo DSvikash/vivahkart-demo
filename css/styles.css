@@ -779,8 +779,8 @@ button.chip:hover { border-color: var(--lav-300); }
 .plan-tabs i { font-style: normal; font-size: 11px; background: rgba(0, 0, 0, .08); border-radius: 999px; padding: 0 7px; }
 .plan-tabs b { font-size: 11px; background: var(--green); color: #fff; border-radius: 999px; padding: 0 7px; }
 .plan-cats-main { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
-.plan-cats-main .plan-tile:not(.on) > .plan-cat.plan-cat-glass,
-.plan-cats-oth .plan-tile:not(.on) > .plan-cat.plan-cat-glass {
+.plan-cats-main .plan-tile > .plan-cat.plan-cat-glass,
+.plan-cats-oth .plan-tile > .plan-cat.plan-cat-glass {
   aspect-ratio: auto;
   min-height: 164px;
   height: auto;
@@ -1259,18 +1259,15 @@ textarea[data-change="cg-notes"] { width: 100%; font: inherit; padding: 12px; bo
 
 @media (max-width: 900px) { .two-col.gated > aside { order: -1; } }
 
-/* ---------- Planner step 2: service cards expand in place (13 Nov 2026) ---------- */
-.plan-cats { align-items: start; }
-.plan-tile { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; border-radius: 16px; }
-.plan-cats .plan-tile > .plan-cat { grid-area: 1 / 1; grid-column: 1; grid-row: 1; width: 100%; align-self: stretch; }
-.plan-cats .plan-tile > .pt-info { grid-area: 1 / 1; align-self: end; position: relative; z-index: 2; display: none; padding: 0 14px 14px; color: #fff; }
-.plan-cats .plan-tile:not(.on) > .plan-cat { aspect-ratio: auto; }
-.plan-cats-oth .plan-tile:not(.on) > .plan-cat { aspect-ratio: auto; }
-.plan-tile.on { grid-column: 1 / -1; }
-.plan-cats .plan-tile.on > .plan-cat { aspect-ratio: auto; height: 100%; min-height: 360px; transform: none; display: flex; flex-direction: column; justify-content: flex-start; align-items: stretch; padding: 16px; background: rgba(23, 11, 59, 0.88); border: 1.5px solid var(--gold); }
-.plan-cats .plan-tile.on > .plan-cat::before { display: none; }
-.plan-tile.on > .plan-cat .pc-nm { align-self: flex-start; padding: 0; font-size: 16px; }
-.plan-tile.on > .pt-info { display: block; animation: ptIn .3s ease-out; }
+/* ---------- Planner step 2: compact symmetrical category tiles + Uncheck ---------- */
+.plan-cats { align-items: stretch; }
+.plan-tile { position: relative; display: flex; flex-direction: column; gap: 6px; min-width: 0; border-radius: 16px; }
+.plan-cats .plan-tile > .plan-cat { flex: 1 1 auto; width: 100%; }
+.plan-cats .plan-tile.on > .plan-cat {
+  border: 1.5px solid #22c55e;
+  background: rgba(34, 16, 90, 0.88);
+  box-shadow: 0 8px 24px rgba(34, 197, 94, 0.28);
+}
 @keyframes ptIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 .pt-h { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 8px; text-shadow: 0 1px 8px rgba(0, 0, 0, .6); }
 .pt-h b { font-size: 15px; }
@@ -3978,6 +3975,278 @@ body.immersive-theme .note svg.i { color: #f7c548; }
 .modal.hero-modal .tag-gold { background: rgba(245, 166, 35, 0.26); color: #ffd97d; }
 .modal.hero-modal .tag-green { background: rgba(31, 157, 85, 0.28); color: #9cf8c0; }
 .modal.hero-modal .tier-pill.tier-platinum { background: linear-gradient(135deg, #6d28d9, #2D1B69); color: #f7c548; border: 1px solid rgba(247, 197, 72, 0.48); }
+
+/* ==========================================================================
+   PHASE 1.17: HOMEPAGE CHANDELIER THEME + STEP 2 UNCHECK + DIRECT LAYER ADD + 5-STAGE STEPPER
+   ========================================================================== */
+
+/* Screen 1: Homepage category sheet with chandelier backdrop + light translucent scrim + frosted glass cards */
+.sheet.sheet-themed {
+  background-color: #fbf8ff;
+  background-image:
+    linear-gradient(160deg, rgba(255, 251, 246, 0.84) 0%, rgba(246, 240, 255, 0.78) 55%, rgba(255, 248, 238, 0.86) 100%),
+    url('../img/hero-mandap.jpg');
+  background-size: cover;
+  background-position: center top;
+}
+.sheet.sheet-themed .cat-glass-card {
+  background: rgba(255, 255, 255, 0.76);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1.5px solid rgba(245, 166, 35, 0.34);
+  box-shadow: 0 8px 24px rgba(34, 16, 90, 0.10);
+}
+.sheet.sheet-themed .cat-glass-card:hover {
+  background: rgba(255, 255, 255, 0.92);
+  border-color: #f5a623;
+}
+.sheet.sheet-themed .cat-glass-others {
+  background: linear-gradient(145deg, rgba(247, 244, 255, 0.80), rgba(239, 233, 255, 0.84));
+}
+.sheet.sheet-themed .tcard {
+  background: rgba(255, 255, 255, 0.84);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-color: rgba(245, 166, 35, 0.28);
+}
+
+/* Screen 2: Step 2 Top Back row, Uncheck toggle & Cart summary strip */
+.plan-step2-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.plan-uncheck {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(248, 113, 113, 0.50);
+  background: rgba(127, 29, 29, 0.52);
+  color: #fee2e2;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background .16s ease, border-color .16s ease;
+}
+.plan-uncheck:hover {
+  background: rgba(185, 28, 28, 0.72);
+  border-color: #fca5a5;
+  color: #ffffff;
+}
+.plan-uncheck svg.i {
+  width: 14px;
+  height: 14px;
+}
+
+.plan-cart-bar {
+  background: rgba(29, 17, 72, 0.68);
+  border: 1px solid rgba(247, 197, 72, 0.34);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-radius: 14px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.pcb-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 13px;
+  color: #f7f4ff;
+}
+.pcb-head b {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #f7c548;
+}
+.pcb-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.pcb-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: rgba(45, 27, 105, 0.80);
+  border: 1px solid rgba(247, 197, 72, 0.28);
+  font-size: 12.5px;
+  color: #ffffff;
+}
+.pcb-rem {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 0;
+  background: rgba(248, 113, 113, 0.24);
+  color: #fecaca;
+  border-radius: 999px;
+  padding: 3px 8px;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.pcb-rem:hover {
+  background: rgba(239, 68, 68, 0.55);
+  color: #ffffff;
+}
+.pcb-rem svg.i {
+  width: 12px;
+  height: 12px;
+}
+
+/* Screen 3: Layer partner cards with direct Add to Cart + Back + frosted tier cards */
+.lv-back-btn {
+  margin-right: 10px;
+  flex: none;
+}
+.lv-card-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 6px;
+  border-radius: 14px;
+  border: 1.5px solid rgba(247, 197, 72, 0.24);
+  background: rgba(29, 17, 72, 0.62);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+.lv-card-wrap.on {
+  border-color: #f5a623;
+  background: rgba(45, 27, 105, 0.86);
+}
+.lv-card-wrap .lv-card {
+  border: 0;
+  background: transparent;
+  padding: 6px;
+  box-shadow: none;
+}
+.modal.hero-modal .lv-mini-cart {
+  width: 100%;
+  justify-content: center;
+  min-height: 44px;
+  font-size: 12.5px;
+}
+.modal.hero-modal .lv-pk.tiers button {
+  background: rgba(29, 17, 72, 0.72);
+  border: 1.5px solid rgba(247, 197, 72, 0.34);
+  color: #ffffff;
+  cursor: pointer;
+  transition: all .18s;
+}
+.modal.hero-modal .lv-pk.tiers button.on {
+  background: rgba(59, 26, 146, 0.90);
+  border-color: #f7c548;
+  box-shadow: 0 6px 18px rgba(245, 166, 35, 0.25);
+}
+.modal.hero-modal .lv-pk.tiers button b { color: #f7c548; }
+.modal.hero-modal .lv-pk.tiers button span { color: #ffffff !important; }
+.modal.hero-modal .lv-pk.tiers button small { color: #e4dcff !important; }
+.modal.hero-modal .menu-sec h6 { color: #ffffff !important; }
+.modal.hero-modal .menu-sec h6 small { color: #f7c548 !important; }
+.modal.hero-modal .menu-sec li { color: #efeaff !important; }
+
+/* Fix Step 1 Event Card clipping on desktop ("Engagement") */
+.modal.hero-modal .event-types {
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 10px;
+}
+.modal.hero-modal .event-type {
+  font-size: 13.5px;
+  padding: 10px 8px;
+}
+@media (max-width: 960px) {
+  .modal.hero-modal .event-types {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@media (max-width: 768px) {
+  .modal.hero-modal .event-types {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .hdr { gap: 4px; }
+  .brand .logo { font-size: 20px; }
+  .brand .logo .logo-mark { width: 30px; height: 30px; }
+  .hicons { gap: 2px; }
+  .hicons .hic, .hicons .burger { min-width: 38px; width: 38px; min-height: 44px; }
+}
+@media (min-width: 769px) {
+  .two-col aside.sticky { padding-bottom: 120px; }
+}
+.modal.hero-modal .lv-tier-btn {
+  cursor: pointer;
+  text-align: left;
+  background: rgba(29, 17, 72, 0.68);
+  border: 1.5px solid rgba(247, 197, 72, 0.30);
+  border-radius: 14px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  color: #ffffff;
+  transition: all .18s;
+}
+.modal.hero-modal .lv-tier-btn.on {
+  background: rgba(59, 26, 146, 0.88);
+  border-color: #f7c548;
+  box-shadow: 0 6px 18px rgba(245, 166, 35, 0.25);
+}
+
+/* Screen 5: 5-stage My Event timeline alignment */
+.my-event .me-timeline li {
+  flex: 1 1 0;
+  min-width: 68px;
+}
+
+@media (max-width: 768px) {
+  .plan-cats-main,
+  .plan-cats-oth {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+  }
+  .plan-cats-main .plan-tile > .plan-cat.plan-cat-glass,
+  .plan-cats-oth .plan-tile > .plan-cat.plan-cat-glass,
+  .plan-cats-main .plan-tile-static .plan-cat.plan-others-card {
+    min-height: 148px;
+    padding: 12px;
+  }
+  .plan-uncheck {
+    min-height: 40px;
+    font-size: 12px;
+  }
+  .lv-mini-cart {
+    min-height: 40px;
+  }
+  .lv-act {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .lv-act .btn {
+    width: 100%;
+    justify-content: center;
+  }
+  .my-event .me-timeline {
+    padding-inline: 2px;
+  }
+  .my-event .me-timeline li {
+    min-width: 60px;
+    font-size: 11px;
+  }
+}
 
 
 

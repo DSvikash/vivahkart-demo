@@ -69,6 +69,38 @@
   const LOCALITIES = ['Delhi', 'Gurugram', 'Noida', 'Ghaziabad', 'Faridabad'];
   const EVENT_TYPES = ['Wedding', 'Birthday', 'Corporate', 'Anniversary', 'Engagement', 'Baby Shower', 'Kitty Party'];
 
+  // Strict Event-Type-to-Category mapping (prevents wedding-only categories leaking into Corporate, etc.)
+  const EVENT_CATEGORIES = {
+    Wedding: {
+      main: ['venues', 'decor', 'photo', 'catering', 'beauty', 'mehendi', 'haldi'],
+      others: ['entertainment', 'spiritual', 'planner', 'invites', 'transport', 'furniture', 'essentials', 'sports']
+    },
+    Engagement: {
+      main: ['venues', 'decor', 'photo', 'catering', 'beauty', 'entertainment', 'planner'],
+      others: ['mehendi', 'invites', 'transport', 'furniture', 'essentials', 'spiritual']
+    },
+    Anniversary: {
+      main: ['venues', 'decor', 'photo', 'catering', 'entertainment', 'planner', 'invites'],
+      others: ['beauty', 'transport', 'furniture']
+    },
+    Corporate: {
+      main: ['venues', 'catering', 'entertainment', 'decor', 'photo', 'planner', 'transport'],
+      others: ['furniture', 'invites', 'sports']
+    },
+    Birthday: {
+      main: ['venues', 'decor', 'photo', 'catering', 'entertainment', 'planner', 'invites'],
+      others: ['furniture', 'transport', 'sports']
+    },
+    'Baby Shower': {
+      main: ['venues', 'decor', 'photo', 'catering', 'beauty', 'mehendi', 'invites'],
+      others: ['entertainment', 'planner', 'furniture', 'spiritual']
+    },
+    'Kitty Party': {
+      main: ['kitty', 'venues', 'catering', 'decor', 'photo', 'entertainment', 'beauty'],
+      others: ['mehendi', 'invites', 'transport']
+    }
+  };
+
   // [id, category, name, area, locality, rating, reviews, basePrice, unit, photos[], busyDemo?]
   const RAW = [
     ['royal-banquet', 'venues', 'Royal Banquet Hall', 'Chhatarpur', 'Delhi', 4.7, 212, 150000, 'per event', ['photo-1768851142332-75f3d1b47452', 'photo-1526568929-7cdd510e77fd', 'photo-1542665952-14513db15293']],
@@ -558,7 +590,7 @@
   ];
 
   window.VK_DATA = {
-    img, BRAND, PHOTOS, CATEGORIES, LOCALITIES, EVENT_TYPES, PARTNERS, POLICY,
+    img, BRAND, PHOTOS, CATEGORIES, LOCALITIES, EVENT_TYPES, EVENT_CATEGORIES, PARTNERS, POLICY,
     MANDIRS, MANDIR_COST, MANDIR_CHECKED, VENUE_ANCHORS, DECOR_PROFILES,
     BUSINESS_LOGIN_BG, SEED_ROYAL_PHOTOS
   };
