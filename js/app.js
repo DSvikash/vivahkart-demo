@@ -60,7 +60,9 @@
     wallet: '<path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>',
     users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
     rotate3d: '<path d="M16.466 7.5C15.643 4.237 13.952 2 12 2 9.239 2 7 6.477 7 12s2.239 10 5 10c.342 0 .677-.069 1-.2"/><path d="m15.194 13.707 3.814 1.86-1.86 3.814"/><path d="M19 15.57c-1.804.885-4.274 1.43-7 1.43-5.523 0-10-2.239-10-5s4.477-5 10-5c4.838 0 8.873 1.718 9.8 4"/>',
+    arrowLeft: '<path d="M19 12H5"/><path d="m12 19-7-7 7-7"/>',
     arrowRight: '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
+    chevronLeft: '<path d="m15 18-6-6 6-6"/>',
     chevronRight: '<path d="m9 18 6-6-6-6"/>',
     trash: '<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>',
     clock: '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
@@ -493,11 +495,13 @@
     Corporate: [[20, 50], [50, 100], [100, 250], [250, 500]],
     Birthday: [[10, 25], [25, 50], [50, 100], [100, 150]],
     'Baby Shower': [[10, 25], [25, 50], [50, 100]],
-    'Kitty Party': [[10, 15], [15, 25], [25, 40], [40, 60]]
+    'Kitty Party': [[10, 15], [15, 25], [25, 40], [40, 60]],
+    Mehendi: [[20, 50], [50, 100], [100, 200], [200, 300]],
+    Haldi: [[20, 50], [50, 100], [100, 200], [200, 300]]
   };
-  const GUEST_DEFAULT = { Wedding: 300, Engagement: 200, Anniversary: 100, Corporate: 100, Birthday: 50, 'Baby Shower': 25, 'Kitty Party': 25 };
+  const GUEST_DEFAULT = { Wedding: 300, Engagement: 200, Anniversary: 100, Corporate: 100, Birthday: 50, 'Baby Shower': 25, 'Kitty Party': 25, Mehendi: 100, Haldi: 100 };
   // Suggested budget = guests x a realistic per-guest spend for the event type, rounded to the nearest Rs 5,000.
-  const BUDGET_PER_GUEST = { Wedding: 1700, Engagement: 1200, Anniversary: 900, Corporate: 1000, Birthday: 700, 'Baby Shower': 700, 'Kitty Party': 800 };
+  const BUDGET_PER_GUEST = { Wedding: 1700, Engagement: 1200, Anniversary: 900, Corporate: 1000, Birthday: 700, 'Baby Shower': 700, 'Kitty Party': 800, Mehendi: 800, Haldi: 700 };
   const BUDGET_LOCALITY = { Delhi: 1, Gurugram: 1.1, Noida: 0.95, Ghaziabad: 0.85, Faridabad: 0.85 }; // illustrative cost-level multiplier
   const suggestBudget = (t, g, loc) => Math.max(5000, Math.round(g * (BUDGET_PER_GUEST[t] || 1000) * (BUDGET_LOCALITY[loc] || 1) / 5000) * 5000);
   const guestRanges = t => GUEST_RANGES[t] || GUEST_RANGES.Wedding;
@@ -1004,7 +1008,8 @@
         ${v.perPlate || v.vegOnly ? `<div class="meta">${dietTags(v)}</div>` : ''}
         <div class="vfoot">
           <label class="cmp-check"><input type="checkbox" data-change="compare" value="${v.id}" ${S.compare.includes(v.id) ? 'checked' : ''}> Compare</label>
-          ${inCart(v.id) ? `<a class="btn btn-ghost btn-sm" href="#/cart">${ic('check')}In cart</a>` : `<a class="btn btn-primary btn-sm" href="#/partner/${v.id}">View</a>`}
+          ${inCart(v.id) ? `<a class="btn btn-ghost btn-sm" href="#/cart">${ic('check')}In cart</a>` : `<button class="btn btn-primary btn-sm" data-act="select-pkg-add" data-vid="${v.id}" data-pkg="${getPartnerSelection(v)}">${ic('cart')}Add to Cart</button>`}
+          <a class="btn btn-ghost btn-sm" href="#/partner/${v.id}">View</a>
         </div>
       </div></article>`;
   }
@@ -2833,7 +2838,7 @@
     const link = (k, val) => { const p = new URLSearchParams(q); val ? p.set(k, val) : p.delete(k); return `#/category/${id}?${p}`; };
     return `
     <section class="cat-banner" ${bg(c.img, 1600)}><div class="wrap">
-      <div class="crumbs"><a href="#/">Home</a>${ic('chevronRight')}<span>${esc(c.name)}</span></div>
+      <div class="crumbs"><button class="link-btn crumb-back" data-act="go-back" aria-label="Go back">${ic('arrowLeft')}Back</button>${ic('chevronRight')}<a href="#/">Home</a>${ic('chevronRight')}<span>${esc(c.name)}</span></div>
       <h1>${esc(c.name)}</h1>
       <div>Planning: <b>${esc(S.cart.event.type)}</b> · ${list.length} VivahKart Verified partners in Delhi NCR</div>
       <div class="chips">${c.subs.map(s => `<span class="chip">${esc(s)}</span>`).join('')}</div>
@@ -4114,6 +4119,7 @@
   }
 
   const ACT = {
+    'go-back'() { history.back(); },
     toast(el) { toast(el.dataset.msg || 'Done', 'check'); },
     'close-toast'(el) { closeModal(); toast(el.dataset.msg || 'Done', 'check'); },
     'biz-pick-file'() { const i = $('#biz-file-inp'); if (i) i.click(); },

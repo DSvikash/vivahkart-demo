@@ -26,7 +26,9 @@
       Anniversary: 'photo-1527529482837-4698179dc6ce',
       Engagement: 'photo-1774024050561-4ee0148c8526',
       'Baby Shower': 'photo-1558301211-0d8c8ddee6ec',
-      'Kitty Party': 'photo-1513151233558-d860c5398176'
+      'Kitty Party': 'photo-1513151233558-d860c5398176',
+      Mehendi: 'photo-1621801306185-8c0ccf9c8eb8',
+      Haldi: 'photo-1698460895537-a418b64bcc54'
     }
   };
 
@@ -67,7 +69,7 @@
   ];
 
   const LOCALITIES = ['Delhi', 'Gurugram', 'Noida', 'Ghaziabad', 'Faridabad'];
-  const EVENT_TYPES = ['Wedding', 'Birthday', 'Corporate', 'Anniversary', 'Engagement', 'Baby Shower', 'Kitty Party'];
+  const EVENT_TYPES = ['Wedding', 'Birthday', 'Corporate', 'Anniversary', 'Engagement', 'Baby Shower', 'Kitty Party', 'Mehendi', 'Haldi'];
 
   // [id, category, name, area, locality, rating, reviews, basePrice, unit, photos[], busyDemo?]
   const RAW = [
