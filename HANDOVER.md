@@ -34,10 +34,11 @@
 
 ## 2. Workspace Inventory
 
-- **Workspace Root (`ShaadiKart_Project/`):** Contains canonical plans (`02_Plans/`), research (`03_Research/`), visual references (`01_References/`), AI workspace rules (`AGENTS.md`, `CLAUDE.md`, `PROJECT_INDEX.md`), `HANDOVER.md`, and the production web repository `04_Website/vivahkart-demo/`.
-- **Note on `04_Website/frappe-builder/`:** An untouched clone of `https://github.com/frappe/builder.git` stored alongside `vivahkart-demo`. It is **not** imported or referenced by `vivahkart-demo` and is excluded from the web deployment.
+- **Workspace Root (`VivahKart_proj/`):** Contains canonical plans (`02_Plans/`), research (`03_Research/`), visual references (`01_References/`), AI workspace rules (`AGENTS.md`, `CLAUDE.md`, `PROJECT_INDEX.md`), `HANDOVER.md`, and the production web repository `04_Website/vivahkart-demo/`.
+- **Note on `04_Website/frappe-builder/`:** An untouched clone of `https://github.com/frappe/builder.git` stored alongside `vivahkart-demo`. It is **not** imported or referenced by `vivahkart-demo` and is excluded from the web deployment. Can be safely deleted.
+- **Note on `04_Website/sample-site-source/`:** An earlier website prototype that predates the current SPA. Not referenced by `vivahkart-demo` and not included in the zip or repo. Can be safely deleted.
 - **Core App Files (`04_Website/vivahkart-demo/`):**
-  - `index.html` — Entry shell, fonts, cache-busted asset tags (`?v=68`), `#site-header`, `#app`, `#site-footer`, `#tabbar`, `#modal-root`, `#toast-root`, `#demo-dock`.
+  - `index.html` — Entry shell, fonts, cache-busted asset tags (`?v=69`), `#site-header`, `#app`, `#site-footer`, `#tabbar`, `#modal-root`, `#toast-root`, `#demo-dock`.
   - `css/styles.css` — Full design system (royal purple `#2D1B69` / `#170b3b`, warm gold `#F5A623` / `#F7C548`, Business Portal SaaS styling, frosted hero-modal glassmorphism, responsive breakpoints).
   - `js/data.js` — All 16 categories, 57 partners across Delhi NCR (`PARTNERS`), per-plate menus, `VENUE_ANCHORS` 3-stage photo sets, `DECOR_PROFILES`, `LIB` photo tag map, `BRAND` config, `MANDIRS` public data, `SEED_ROYAL_PHOTOS` (50 Business Portal photos).
   - `js/app.js` — State/seed engine, hash router (`route()`), all 17 customer routes, 10 Business Portal views, 3-Step Event Planner modal (`openPlan`), Partner Quick-View (`openLayer`), Lightbox, Demo Dock (`WhatsApp` + `Concierge` + `CLOCK`), rule-based Chat Assistant, and action/form/change delegation (`ACT`, `FORMS`, `CHANGE`).
@@ -110,28 +111,9 @@
     "mehendi-mela": { "packageId": "platinum", "tierName": "Platinum", "diet": "veg" }
   },
   "compare": ["royal-banquet", "grand-lawns"],
-  "events": [
-    {
-      "id": "VK-EV-24871",
-      "name": "Priya & Arjun Wedding",
-      "type": "Wedding",
-      "date": "2027-02-14",
-      "guests": 300,
-      "locality": "Delhi",
-      "createdAt": 1790000000000,
-      "feePaid": true,
-      "services": [{ "id": "SV-101", "partnerId": "royal-banquet", "pkg": "silver", "price": 330000, "rate": 1100, "guests": 300, "diet": "veg", "requestedAt": 0, "respondAt": 0, "response": "confirmed", "confirmId": "CNF-5521", "paid": 97350, "query": "", "reply": "", "qConfirmed": true }],
-      "payments": [],
-      "refunds": [],
-      "cancellations": [],
-      "reschedules": [],
-      "tickets": [],
-      "gate": { "meeting": null, "held": null, "deadline": null, "calls": [], "inbound": null, "unlocked": null, "notes": "", "waRequested": null, "waSent": null },
-      "journey": { "host": { "name": "Priya Kapoor", "role": "Customer Success", "years": 4, "languages": "Hindi, English" }, "visitRequested": null, "blueprintApproved": null, "waThread": [], "signals": [] }
-    }
-  ],
+  "events": [],
   "business": {
-    "auth": { "id": "royal-banquet", "name": "Royal Banquet & Lawns", "email": "owner@royalbanquet.com", "phone": "9810011221" },
+    "auth": null,
     "photos": { "royal-banquet": [] }
   },
   "crm": { "staff": null, "leads": [], "staffUsers": [], "journey": {}, "coordination": [] }
@@ -143,8 +125,8 @@
 ### E. Demo Credentials
 - **Customer Login:** Any 10-digit mobile number -> Demo OTP: **`1234`**
 - **Business Portal Login:** `Business Login` (footer) or Login Modal `Business` tab -> Any 10-digit mobile number -> Demo OTP: **`1234`**
-- **Concierge Unlock:** `Demo Mode` pill in header (or WhatsApp FAB dock) -> `Concierge` tab. The `#/concierge` route still has a Staff login (any listed staff member, passcode **`1234`**, prefilled).
-- **Business Portal session:** the demo seed starts logged in as Royal Banquet. After `Log out business`, the portal routes show a Business login gate.
+- **Concierge Unlock:** `Demo Mode` pill in header (or WhatsApp FAB dock) -> `Concierge` tab. The `#/concierge` route has a Staff login (any listed staff member, passcode **`1234`**).
+- **Business Portal session:** Fresh browsers see the Business login gate. Choose any vendor from the dropdown and enter any 10-digit number + OTP `1234` to access the portal. The portal content (name, settings, photos, invoices) adapts to the selected vendor.
 - **Demo Helpline:** `5432112345` | **Demo Support Email:** `help@vivahkart.com`
 
 ---
@@ -199,5 +181,5 @@ for f in test-*.js; do echo "=== $f ==="; node "$f" || exit 1; done
 2. **Hero Background Scaling on Tall Scrolled Modals (`css/styles.css`):** `.modal.hero-modal` sets `background-image` (`url('../img/hero-mandap.jpg')`) directly on the scrollable `.modal` element. In tall expanded dialogs (e.g., Step 2 with expanded partner cards), the background image stretches across the full scrollable box height rather than staying fixed to the modal viewport on mobile Safari. Refactoring `.modal` into an outer visual wrapper + inner scroll container solves this cleanly. (Audit 5 Dec 2026: not reproducible in headless Chromium on an iPhone 13 viewport; still unverified on real iOS Safari.)
 3. **Dual Booking Paths (`#/partner/:id` & `#/cart` vs. 3-Step Planner):** Partner Detail pages no longer say "Add package to cart"; the `Select <tier> · ₹…` button adds the package to `S.cart` silently (only a toast confirms). Planner Step 3 then shows and sends those cart items together with the planner picks, and every planner send creates a **new** `VK-EV-xxxxx` event (there is no "add to existing event"). Decide pre-launch whether to keep both paths.
 4. **Business Portal Mock Bookings vs Customer Bookings (`js/app.js`):** Business Portal views (`BIZ.bookings`, `VKB#...`, dated Nov 2025 to Jan 2026) display seeded mock rows and only live-sync **Photo Curation (`S.business.photos`)** with customer pages; newly submitted customer `VK-EV-xxxxx` requests do not yet populate the Bookings table.
-5. **Seeded Demo Event Visible to Every Customer:** A new customer sees the seeded `Priya & Arjun Wedding` (`VK-EV-24871`) in My Bookings alongside their own events.
+5. **~~Seeded Demo Event Visible to Every Customer~~ (Fixed):** Fresh browsers now start with an empty event list. The migration (`S.mig < 2`) strips the old seeded event from existing localStorage.
 6. **Production Compliance / Brand Blockers (`PROJECT_INDEX.md`):** Domain/trademark clearance for VivahKart, selection of the exact Delhi NCR pilot micro-market, replacing illustrative Unsplash photos in `img/` with partner-verified/licensed media (the UI currently labels these stock photos "VivahKart Verified", "Inspected on-site by VivahKart specialists" and "authentic property verified on-site", which must not ship as-is), and onboarding real Arya Samaj Mandir listings (currently marked non-bookable `Public info`).
