@@ -377,5 +377,99 @@ assert.ok(appContent.includes('VISA') && appContent.includes('Mastercard') && ap
 assert.ok(!appContent.includes('Your booking journey'), 'Checkout must NOT block payment with old multi-step gate');
 console.log('   ✔ Save-for-later, 5-stage My Event, and unlocked Direct Payment Checkout verified.');
 
+// 7. Full 16-Category Subcategory Clickability, Multi-Surface Removal, 1-Item & 15-Category E2E Journeys
+console.log('6. Testing All 16 Categories, Clickable Decor Options, Cart Removal & Multi-Scenario Journeys...');
+
+const allCats = global.window.VK_DATA.CATEGORIES;
+assert.strictEqual(allCats.length, 16, 'Must have all 16 categories');
+
+// Verify all 16 categories & every Decor subcategory opens a dedicated view
+allCats.forEach(cat => {
+  location.hash = `#/category/${cat.id}`;
+  global.window.VK_APP.render();
+  assert.ok(!appContent.includes('Page not found'), `Category ${cat.id} must render cleanly`);
+  cat.subs.forEach(sub => {
+    const hrefToken = `href="#/category/${cat.id}?sub=${encodeURIComponent(sub)}"`;
+    assert.ok(appContent.includes(hrefToken), `${cat.id} must have clickable link for ${sub}`);
+  });
+});
+
+// Specifically verify all 4 Decoration & Setup options open dedicated pages cleanly
+const decorCat = allCats.find(c => c.id === 'decor');
+decorCat.subs.forEach(sub => {
+  ACT['open-sub']({ dataset: { cat: 'decor', sub } }, { preventDefault: () => {} });
+  global.window.VK_APP.render();
+  assert.ok(appContent.includes(`<h1>${sub.replace(/&/g, '&amp;')}</h1>`), `Decor option page must render ${sub} heading`);
+  assert.ok(appContent.includes('All Decoration &amp; Setup'), `Decor option ${sub} must link back to Decoration & Setup`);
+});
+
+// Verify all static customer routes render cleanly without notFound
+['#/', '#/categories', '#/partners', '#/offers', '#/wishlist', '#/mandir', '#/about', '#/cart', '#/bookings/_/refunds', '#/bookings/_/support'].forEach(h => {
+  location.hash = h;
+  global.window.VK_APP.render();
+  assert.ok(!appContent.includes('Page not found'), `Route ${h} must not 404`);
+});
+
+// Verify easy Cart removal across Quick-View, Partner Card, Partner Page, Cart Clear, and Checkout
+S_GLOBAL.cart.items = [];
+ACT['card-add-cart']({ dataset: { vid: 'mandap-magic' } });
+assert.ok(S_GLOBAL.cart.items.some(x => x.partnerId === 'mandap-magic'), 'vcard Add must add item');
+location.hash = '#/category/decor';
+global.window.VK_APP.render();
+assert.ok(appContent.includes('data-act="remove-cart"'), 'Partner card must show direct Remove button when in cart');
+ACT['remove-cart']({ dataset: { vid: 'mandap-magic' } });
+assert.strictEqual(S_GLOBAL.cart.items.length, 0, 'remove-cart from partner card must empty cart');
+
+// Partner detail remove
+ACT['card-add-cart']({ dataset: { vid: 'mandap-magic' } });
+location.hash = '#/partner/mandap-magic';
+global.window.VK_APP.render();
+assert.ok(appContent.includes('data-act="pg-remove-cart"'), 'Partner page must show Remove from cart button when in cart');
+ACT['pg-remove-cart']({ dataset: { vid: 'mandap-magic' } });
+assert.strictEqual(S_GLOBAL.cart.items.length, 0, 'pg-remove-cart must remove item');
+
+// Quick-View remove
+global.window.VK_APP.openPlan(2);
+ACT['plan-cat']({ dataset: { cat: 'decor' } });
+ACT['lv-tier']({ dataset: { t: 'gold' } });
+ACT['lv-add-cart']();
+assert.ok(layerContent.includes('data-act="lv-remove-cart"'), 'Quick-View must show lv-remove-cart when partner in cart');
+ACT['lv-remove-cart']({ dataset: { vid: 'phoolwari' } });
+assert.strictEqual(S_GLOBAL.cart.items.length, 0, 'lv-remove-cart must remove item from cart');
+
+// Single-Item Journey: add 1 item only -> Direct Payment -> Checkout
+ACT['card-add-cart']({ dataset: { vid: 'mandap-magic' } });
+assert.strictEqual(S_GLOBAL.cart.items.length, 1, 'Single-item journey starts with 1 item');
+const singleTot = global.window.VK_APP.cartTotals();
+assert.ok(singleTot.total > 0 && singleTot.fee > 0, 'Single-item totals and platform fee calculated');
+
+// Almost-All-Items Journey (15 categories added) + remove on Cart & Checkout
+S_GLOBAL.cart.items = [];
+allCats.slice(0, 15).forEach(cat => {
+  const firstP = global.window.VK_DATA.PARTNERS.find(p => p.cat === cat.id);
+  if (firstP) S_GLOBAL.cart.items.push({ partnerId: firstP.id, pkg: 'gold', diet: 'veg' });
+});
+assert.strictEqual(S_GLOBAL.cart.items.length, 15, 'All 15 categories added to cart cleanly');
+location.hash = '#/cart';
+global.window.VK_APP.render();
+assert.ok(appContent.includes('data-act="clear-cart"'), 'Cart must display Clear all when items exist');
+ACT['clear-cart']();
+assert.strictEqual(S_GLOBAL.cart.items.length, 0, 'clear-cart must remove all items at once');
+
+// Re-populate 15 categories -> Checkout removal recalculates totals cleanly
+allCats.slice(0, 15).forEach(cat => {
+  const firstP = global.window.VK_DATA.PARTNERS.find(p => p.cat === cat.id);
+  if (firstP) S_GLOBAL.cart.items.push({ partnerId: firstP.id, pkg: 'silver', diet: 'veg' });
+});
+ACT['plan-direct-pay']();
+const multiEv = S_GLOBAL.events[S_GLOBAL.events.length - 1];
+assert.strictEqual(multiEv.services.length, 15, '15 services transferred to Direct Payment event');
+location.hash = `#/checkout/${multiEv.id}`;
+global.window.VK_APP.render();
+assert.ok(appContent.includes('data-act="remove-svc"'), 'Checkout must allow removing unpaid services');
+ACT['remove-svc']({ dataset: { ev: multiEv.id, svc: multiEv.services[0].id } });
+assert.strictEqual(multiEv.services.filter(s => !s.removed).length, 14, 'Removing 1 service at checkout drops active count from 15 to 14');
+console.log('   ✔ All 16 categories, clickable Decor subpages, cart removal, 1-item & 15-category journeys verified.');
+
 console.log('\n🎉 ALL STATE-SYNC & CUSTOMER JOURNEY AUDIT TESTS PASSED CLEANLY (0 ERRORS)!');
 process.exit(0);

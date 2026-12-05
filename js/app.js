@@ -459,7 +459,7 @@
   const svcMeta = s => s.rate ? ` · ${dietLabel(s.diet)} · ${inr(s.rate)} × ${s.guests} guests` : '';
   const offerTag = v => v.offer ? `<span class="tag tag-gold">${ic('sparkles')}${v.offer}% off</span>` : '';
   const isWished = vid => S.cart.saved.some(s => s.partnerId === vid);
-  const cartLines = () => S.cart.items.map(i => { const v = partner(i.partnerId); const p = pkgOf(v, i.pkg); const diet = i.diet || 'veg'; return { ...i, v, p, diet, unit: unitPrice(v, p, diet), price: offerPrice(v, p, diet) }; });
+  const cartLines = () => S.cart.items.map(i => { const v = partner(i.partnerId); if (!v) return null; const p = pkgOf(v, i.pkg); const diet = i.diet || 'veg'; return { ...i, v, p, diet, unit: unitPrice(v, p, diet), price: offerPrice(v, p, diet) }; }).filter(Boolean);
   function cartTotals() {
     const sub = cartLines().reduce((a, l) => a + l.price, 0);
     const gst = Math.round(sub * GST);
@@ -658,7 +658,7 @@
   const planOthersList = () => planOthersIds().map(catOf).filter(Boolean);
   const planOthersSel = () => { const oids = planOthersIds(); return PL.cats.filter(id => oids.includes(id)).length; };
   const subPhoto = (subName, catObj) => (D.SUB_PHOTOS && D.SUB_PHOTOS[subName]) || (catObj && (catObj.tile || catObj.img)) || D.PHOTOS.hero;
-  const subTile = (subName, catObj) => `<div class="sub-tile" ${bg(subPhoto(subName, catObj), 600)} role="img" aria-label="${esc(subName)}"><span class="sub-nm">${esc(subName)}</span></div>`;
+  const subTile = (subName, catObj, activeSub) => `<a class="sub-tile${activeSub === subName ? ' on' : ''}" href="#/category/${catObj.id}?sub=${encodeURIComponent(subName)}" data-act="open-sub" data-cat="${catObj.id}" data-sub="${esc(subName)}" ${bg(subPhoto(subName, catObj), 600)}><span class="sub-nm">${esc(subName)}</span><span class="sub-go" aria-hidden="true">${ic('arrowRight')}</span></a>`;
   function planTile(c) {
     const list = D.PARTNERS.filter(v => v.cat === c.id);
     const cheap = list.reduce((a, v) => fromPrice(v) < fromPrice(a) ? v : a, list[0]);
@@ -782,7 +782,7 @@
     const pk = v.packages.find(p => p.id === tier) || v.packages[0];
     const rate = x => x.perPlate ? `${inr(fromPrice(x))} <small>/ plate</small>` : inr(fromPrice(x));
     const allowedCats = planAllowedIds(pl.type);
-    const tabIds = allowedCats.includes(LV.cat) ? allowedCats.slice(0, 6) : [LV.cat];
+    const tabIds = allowedCats.includes(LV.cat) ? allowedCats : [LV.cat, ...allowedCats];
     const tabs = `<div class="lv-tabs">${tabIds.map(id => { const tc = catOf(id); return `<button class="${id === LV.cat ? 'on' : ''}" data-act="lv-cat" data-cat="${id}"><span class="lv-tab-ph" ${bg(tc.tile || tc.img, 160)}></span>${ic(tc.icon)}${esc(tc.short)}</button>`; }).join('')}</div>`;
     const curTotal = offerPrice(v, pk, diet, pl.guests || S.cart.event.guests);
     const curInCart = inCart(v.id);
@@ -809,9 +809,12 @@
                 <span class="lv-t"><b>${esc(x.name)}</b><small>${esc(x.area)}, ${esc(x.locality)}</small><span class="lv-m"><span class="stars">${ic('star')}${x.rating}</span><span class="lv-rate">${rate(x)}</span>${x.offer ? `<span class="tag tag-gold">${x.offer}% off</span>` : ''}</span></span>
                 ${xInCart ? `<i class="ck on">${ic('check')}</i>` : ''}
               </button>
-              <button type="button" class="btn btn-sm ${xInCart ? 'btn-ghost' : 'btn-gold'} lv-mini-cart" data-act="lv-add-partner" data-vid="${x.id}">
-                ${ic(xInCart ? 'check' : 'cart')} ${xInCart ? `In Cart (${esc(xPk.name)})` : `Add ${esc(xPk.name)} · ${inr(xTot)}`}
-              </button>
+              <div class="lv-card-act">
+                <button type="button" class="btn btn-sm ${xInCart ? 'btn-ghost' : 'btn-gold'} lv-mini-cart" data-act="lv-add-partner" data-vid="${x.id}">
+                  ${ic(xInCart ? 'check' : 'cart')} ${xInCart ? `In Cart (${esc(xPk.name)})` : `Add ${esc(xPk.name)} · ${inr(xTot)}`}
+                </button>
+                ${xInCart ? `<button type="button" class="btn btn-sm btn-ghost text-danger lv-mini-rem" data-act="lv-remove-cart" data-vid="${x.id}" aria-label="Remove ${esc(x.name)} from cart">${ic('x')} Remove</button>` : ''}
+              </div>
             </div>`;
           }).join('')}</div>
           <div class="lv-detail" id="lv-detail">
@@ -829,6 +832,7 @@
             <div class="lv-act">
               <button type="button" class="btn btn-ghost" data-act="close-layer">${ic('chevronLeft')} Back</button>
               <button type="button" class="btn btn-gold" data-act="lv-add-cart">${ic(curInCart && curInCart.pkg === pk.id ? 'check' : 'cart')} ${curInCart ? `Update ${esc(pk.name)} in Cart · ${inr(curTotal)}` : `Add to Cart (${esc(pk.name)}) · ${inr(curTotal)}`}</button>
+              ${curInCart ? `<button type="button" class="btn btn-ghost text-danger" data-act="lv-remove-cart" data-vid="${v.id}">${ic('x')} Remove</button>` : ''}
               ${cCount ? `<button type="button" class="btn btn-primary" data-act="plan-go-cart">Go to Cart (${cCount}) ${ic('arrowRight')}</button>` : ''}
             </div>
           </div></div></div></div></div>`;
@@ -951,8 +955,10 @@
     const sb = $('#biz-sidebar'), bd = $('#biz-sidebar-backdrop');
     if (sb) sb.classList.remove('open');
     if (bd) bd.classList.remove('open');
+    closeLayer();
     const [hash, q] = toHash(h);
-    if (location.hash === hash) { curQ = q; render(); } else { nextQ = q; location.hash = hash; }
+    curQ = q;
+    if (location.hash === hash) { render(); } else { nextQ = q; location.hash = hash; }
   };
 
   /* ---------- header / footer / tabbar ---------- */
@@ -1064,7 +1070,7 @@
         <div class="vfoot">
           <label class="cmp-check"><input type="checkbox" data-change="compare" value="${v.id}" ${S.compare.includes(v.id) ? 'checked' : ''}> Compare</label>
           <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
-            ${inCart(v.id) ? `<a class="btn btn-ghost btn-sm" href="#/cart">${ic('check')}In Cart</a>` : `<button type="button" class="btn btn-gold btn-sm" data-act="card-add-cart" data-vid="${v.id}">${ic('cart')}Add · ${inr(tot)}</button>`}
+            ${inCart(v.id) ? `<a class="btn btn-ghost btn-sm" href="#/cart">${ic('check')}In Cart</a><button type="button" class="btn btn-ghost btn-sm text-danger" data-act="remove-cart" data-vid="${v.id}" aria-label="Remove ${esc(v.name)} from cart">${ic('x')} Remove</button>` : `<button type="button" class="btn btn-gold btn-sm" data-act="card-add-cart" data-vid="${v.id}">${ic('cart')}Add · ${inr(tot)}</button>`}
             <a class="btn btn-primary btn-sm" href="#/partner/${v.id}">View</a>
           </div>
         </div>
@@ -2879,17 +2885,20 @@
   function pageCategory(id, q) {
     const c = catOf(id);
     if (!c) return notFound();
+    const rawSub = q.get('sub') || '';
+    const sub = c.subs.includes(rawSub) ? rawSub : '';
     const loc = q.get('loc') || '';
     const sort = q.get('sort') || 'rating';
     let list = D.PARTNERS.filter(v => v.cat === id && (!loc || v.locality === loc));
     list.sort(sort === 'low' ? (a, b) => a.base - b.base : sort === 'high' ? (a, b) => b.base - a.base : (a, b) => b.rating - a.rating);
     const link = (k, val) => { const p = new URLSearchParams(q); val ? p.set(k, val) : p.delete(k); return `#/category/${id}?${p}`; };
+    const bannerImg = sub ? subPhoto(sub, c) : c.img;
     return `
-    <section class="cat-banner" ${bg(c.img, 1600)}><div class="wrap">
-      <div class="crumbs"><a href="#/">${ic('chevronLeft')} Back to Home</a>${ic('chevronRight')}<span>${esc(c.name)}</span></div>
-      <h1>${esc(c.name)}</h1>
-      <div>Planning: <b>${esc(S.cart.event.type)}</b> · ${list.length} VivahKart Verified partners in Delhi NCR</div>
-      <div class="sub-tiles" style="margin-top:14px">${c.subs.map(s => subTile(s, c)).join('')}</div>
+    <section class="cat-banner" ${bg(bannerImg, 1600)}><div class="wrap">
+      <div class="crumbs"><a href="#/">${ic('chevronLeft')} Home</a>${ic('chevronRight')}${sub ? `<a href="#/category/${c.id}">${esc(c.name)}</a>${ic('chevronRight')}<span>${esc(sub)}</span>` : `<span>${esc(c.name)}</span>`}</div>
+      <h1>${esc(sub || c.name)}</h1>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">${sub ? `<a class="btn btn-ghost btn-sm" href="#/category/${c.id}">${ic('chevronLeft')} All ${esc(c.name)}</a><span>Specialty under <b>${esc(c.name)}</b> · ${list.length} VivahKart Verified partners</span>` : `<span>Planning: <b>${esc(S.cart.event.type)}</b> · ${list.length} VivahKart Verified partners in Delhi NCR</span>`}</div>
+      <div class="sub-tiles" style="margin-top:14px">${c.subs.map(s => subTile(s, c, sub)).join('')}</div>
     </div></section>
     <div class="wrap">
       <div class="filters">
@@ -3122,6 +3131,7 @@
             <div class="field" style="margin-top:14px">Event date<input type="date" name="date" value="${esc(S.cart.event.date)}" min="${isoPlus(1)}" required></div>
             <div style="display:flex;flex-direction:column;gap:8px;margin-top:14px">
               <button class="btn btn-primary btn-block" type="submit" id="add-to-cart-btn">${ic('cart')}${item ? `Update ${curPkg.name} package in cart · ${inr(curTotal)}` : `Add ${curPkg.name} package to cart · ${inr(curTotal)}`}</button>
+              ${item ? `<button class="btn btn-ghost btn-block text-danger" type="button" data-act="pg-remove-cart" data-vid="${v.id}">${ic('x')} Remove from cart</button>` : ''}
               <div style="display:flex;gap:8px">
                 <button class="btn btn-ghost btn-sm" style="flex:1" type="button" data-act="toggle-compare" data-vid="${v.id}">${ic('scale')}${S.compare.includes(v.id) ? 'Remove compare' : 'Compare'}</button>
                 <button class="btn btn-ghost btn-sm" style="flex:1" type="button" data-act="save-later" data-vid="${v.id}">${ic('bookmark')}Save for later</button>
@@ -3172,7 +3182,10 @@
             </div>
           </form>
           <div class="box">
-            <h2>Services in your cart</h2>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px">
+              <h2 style="margin:0">Services in your cart</h2>
+              ${lines.length ? `<button type="button" class="link-btn danger" data-act="clear-cart">${ic('trash')} Clear all (${lines.length})</button>` : ''}
+            </div>
             ${lines.length ? groups.map(([c, ls]) => ls.map(l => `<div class="cart-item">
                 <a class="ph" href="#/partner/${l.v.id}" ${bg(l.v.photos[0], 300)} aria-label="${esc(l.v.name)}"></a>
                 <div><span class="tag tag-plum">${ic(c.icon)}${esc(c.short)}</span> <span class="tier-pill tier-${esc(l.p.id)}">${esc(l.p.name)}</span><h4>${esc(l.v.name)}</h4><div class="sub">${esc(l.p.name)} package · ${l.v.perPlate ? `${inr(l.unit)} per plate × ${S.cart.event.guests} guests` : esc(l.v.unit)} · ★ ${l.v.rating}</div>
@@ -3582,7 +3595,7 @@
               <div class="ph" ${bg(v.photos[0], 200)}></div>
               <div><h4>${esc(v.name)} <span class="tier-pill tier-${esc(pk.id)}">${esc(pk.name)}</span></h4><div class="sub">${esc(catOf(v.cat).short)} · ${pk.name} package${svcMeta(s)} · ${inr(svcTotal(s))} incl. GST${ss === 'unavailable' ? ' · fully booked on your date' : ` · ${s.confirmId}`}</div>
               ${s.query && ss !== 'unavailable' ? `<div class="qa"><small>Special request: ${esc(s.query)}</small></div>` : ''}
-              ${ss === 'unavailable' ? `<div style="display:flex;gap:12px;margin-top:4px"><a class="link-btn" href="#/category/${v.cat}">Find an alternative</a><button class="link-btn danger" data-act="remove-svc" data-ev="${ev.id}" data-svc="${s.id}">Remove from booking</button></div>` : ''}</div>
+              ${ss === 'unavailable' ? `<div style="display:flex;gap:12px;margin-top:4px"><a class="link-btn" href="#/category/${v.cat}">Find an alternative</a><button class="link-btn danger" data-act="remove-svc" data-ev="${ev.id}" data-svc="${s.id}">Remove from booking</button></div>` : (!s.paid && ['awaiting', 'confirmed'].includes(ss) ? `<div style="display:flex;gap:12px;margin-top:4px"><button class="link-btn danger" data-act="remove-svc" data-ev="${ev.id}" data-svc="${s.id}">${ic('x')} Remove</button></div>` : '')}</div>
               <div>${ss === 'awaiting' ? `<span class="tag tag-plum">${ic('check')}Ready to pay</span>` : statusTag(ss)}</div></div>`; }).join('')}
           </div>
         </div>
@@ -4259,7 +4272,25 @@
       render(); toast('Moved to cart', 'cart');
     },
     'remove-saved'(el) { S.cart.saved = S.cart.saved.filter(s => s.partnerId !== el.dataset.vid); save(); render(); },
-    'remove-cart'(el) { S.cart.items = S.cart.items.filter(i => i.partnerId !== el.dataset.vid); save(); render(); toast('Removed from cart', 'trash'); },
+    'remove-cart'(el) {
+      const vid = el.dataset.vid;
+      const v = partner(vid);
+      S.cart.items = S.cart.items.filter(i => i.partnerId !== vid);
+      if (v && PL && !S.cart.items.some(i => { const vp = partner(i.partnerId); return vp && vp.cat === v.cat; })) {
+        PL.cats = (PL.cats || []).filter(x => x !== v.cat);
+        if (PL.picks) delete PL.picks[v.cat];
+        if (PL.pkgs) delete PL.pkgs[v.cat];
+      }
+      save(); render(); toast('Removed from cart', 'trash');
+    },
+    'clear-cart'() {
+      S.cart.items = [];
+      if (PL) { PL.cats = []; PL.picks = {}; PL.pkgs = {}; }
+      save(); render(); toast('Cart cleared', 'trash');
+    },
+    'pg-remove-cart'(el) {
+      ACT['remove-cart'](el);
+    },
     'demo-cart'() {
       S.cart.items = [['royal-banquet', 'silver'], ['phoolwari', 'silver'], ['candid-frames', 'silver'], ['mithaas', 'silver'], ['beat-factory', 'silver'], ['glam-neha', 'silver']].map(([partnerId, pkg]) => ({ partnerId, pkg, diet: 'veg' }));
       S.cart.event.type = 'Wedding'; save(); render(); toast('Sample wedding cart added');
@@ -4840,6 +4871,28 @@
       const tier = (ex && ex.pkg) || (S.selectedPkgs && S.selectedPkgs[vid] && S.selectedPkgs[vid].packageId) || (PL && PL.pkgs && PL.pkgs[LV.cat]) || getPartnerSelection(v);
       LV.tier = tier;
       ACT['lv-add-cart']();
+    },
+    'lv-remove-cart'(el, e) {
+      if (e) e.stopPropagation();
+      const vid = el.dataset.vid, v = partner(vid);
+      S.cart.items = S.cart.items.filter(i => i.partnerId !== vid);
+      if (v && PL && !S.cart.items.some(i => { const vp = partner(i.partnerId); return vp && vp.cat === v.cat; })) {
+        PL.cats = (PL.cats || []).filter(x => x !== v.cat);
+        if (PL.picks) delete PL.picks[v.cat];
+        if (PL.pkgs) delete PL.pkgs[v.cat];
+      }
+      save();
+      header();
+      renderLayerKeep();
+      if ($('#modal-root .modal') && PL) openPlan(2);
+      toast(`${v ? v.name : 'Item'} removed from cart`, 'trash');
+    },
+    'open-sub'(el, e) {
+      if (e) e.preventDefault();
+      const cat = el.dataset.cat, sub = el.dataset.sub || '';
+      closeLayer();
+      closeModal();
+      go(`#/category/${cat}?sub=${encodeURIComponent(sub)}`);
     },
     'lv-choose'() {
       ACT['lv-add-cart']();

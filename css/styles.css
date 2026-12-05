@@ -4131,17 +4131,65 @@ body.immersive-theme .callout.gold {
   min-height: 84px;
   display: flex;
   align-items: flex-end;
+  justify-content: space-between;
+  gap: 8px;
   padding: 10px 12px;
   border-radius: 12px;
   background-color: #1c1629;
   background-size: cover !important;
   background-position: center !important;
-  border: 1px solid rgba(245, 166, 35, 0.44);
+  border: 1.5px solid rgba(245, 166, 35, 0.44);
   color: #ffffff;
   font-size: 12.5px;
   font-weight: 700;
   line-height: 1.25;
+  text-decoration: none;
+  cursor: pointer;
   box-shadow: 0 6px 16px rgba(0, 0, 0, 0.16);
+  transition: transform .16s ease, border-color .16s ease, box-shadow .16s ease;
+}
+.sub-tile:hover {
+  transform: translateY(-2px);
+  border-color: #f7c548;
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.24);
+}
+.sub-tile.on {
+  border: 2.5px solid #22c55e;
+  box-shadow: 0 10px 24px rgba(34, 197, 94, 0.28);
+}
+.sub-go {
+  position: relative;
+  z-index: 1;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.22);
+  color: #f7c548;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.sub-go svg.i {
+  width: 13px;
+  height: 13px;
+}
+.lv-card-act {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.lv-card-act .lv-mini-cart {
+  flex: 1 1 auto;
+}
+.lv-mini-rem {
+  flex: none;
+  min-height: 44px;
+  border-color: #fca5a5 !important;
+  color: #b91c1c !important;
+}
+.text-danger {
+  color: #b91c1c !important;
 }
 .sub-tile::before {
   content: '';
