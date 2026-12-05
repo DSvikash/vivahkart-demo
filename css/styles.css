@@ -3548,9 +3548,10 @@ textarea[data-change="cg-notes"] { width: 100%; font: inherit; padding: 12px; bo
 }
 
 /* ==========================================================================
-   PHASE 1.15: GLOBAL IMMERSIVE ROYAL PURPLE GLASS THEME + COMPACT ICON GRID
-   Zero plain white surfaces across all pre-payment routes; Payment (#checkout)
-   preserves clean high-contrast UI.
+   PHASE 1.16: CLEAN INVITING HOMEPAGE + HERO-THEMED POPUPS & CATEGORIES
+   Homepage & Partner/Cart/Checkout stay on clean light surface; All 16
+   Category/Subcategory routes + ALL Customer Modals carry the colorful
+   Homepage Hero backdrop (`hero-mandap.jpg`) with luminous purple glassmorphism.
    ========================================================================== */
 
 /* Compact 44x44 icon badge with 32px desktop / 28px mobile icon */
@@ -3561,10 +3562,10 @@ textarea[data-change="cg-notes"] { width: 100%; font: inherit; padding: 12px; bo
   display: grid;
   place-items: center;
   flex: none;
-  background: linear-gradient(135deg, rgba(245, 166, 35, 0.22), rgba(124, 58, 237, 0.34));
-  border: 1px solid rgba(247, 197, 72, 0.42);
-  color: #f7c548;
-  box-shadow: 0 4px 12px rgba(18, 9, 46, 0.25);
+  background: linear-gradient(135deg, rgba(245, 166, 35, 0.16), rgba(74, 34, 176, 0.12));
+  border: 1px solid rgba(245, 166, 35, 0.42);
+  color: #4a22b0;
+  box-shadow: 0 4px 12px rgba(34, 16, 90, 0.08);
 }
 .cat-badge svg.i {
   width: 32px;
@@ -3578,7 +3579,16 @@ textarea[data-change="cg-notes"] { width: 100%; font: inherit; padding: 12px; bo
   }
 }
 
-/* Symmetrical 4-col Desktop / 2-col Mobile Category Cards */
+/* Gold badge variant inside dark glass cards & hero-themed modals/categories */
+.hero-modal .cat-badge,
+body.immersive-theme .cat-badge {
+  background: linear-gradient(135deg, rgba(245, 166, 35, 0.24), rgba(124, 58, 237, 0.34));
+  border-color: rgba(247, 197, 72, 0.48);
+  color: #f7c548;
+  box-shadow: 0 4px 14px rgba(18, 9, 46, 0.25);
+}
+
+/* Symmetrical 4-col Desktop / 2-col Mobile Category Grid */
 .pop-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -3591,21 +3601,18 @@ textarea[data-change="cg-notes"] { width: 100%; font: inherit; padding: 12px; bo
   gap: 12px;
   padding: 18px;
   border-radius: 18px;
-  background: rgba(45, 27, 105, 0.68);
-  border: 1px solid rgba(247, 197, 72, 0.28);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  color: #ffffff;
+  background: linear-gradient(155deg, #ffffff 0%, #f7f4ff 100%);
+  border: 1.5px solid #e7e0fb;
+  color: var(--ink);
   text-decoration: none;
-  box-shadow: 0 10px 28px rgba(15, 7, 40, 0.28);
+  box-shadow: 0 6px 20px rgba(34, 16, 90, 0.07);
   transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease, background .18s ease;
   min-height: 44px;
 }
 .cat-glass-card:hover {
   transform: translateY(-3px);
-  background: rgba(45, 27, 105, 0.84);
   border-color: #f5a623;
-  box-shadow: 0 14px 34px rgba(15, 7, 40, 0.42), 0 0 0 1px rgba(245, 166, 35, 0.32);
+  box-shadow: 0 12px 28px rgba(45, 27, 105, 0.14);
 }
 .cgc-txt {
   display: flex;
@@ -3617,12 +3624,12 @@ textarea[data-change="cg-notes"] { width: 100%; font: inherit; padding: 12px; bo
 .cgc-txt b {
   font-size: 15.5px;
   font-weight: 700;
-  color: #ffffff;
+  color: var(--plum-900);
   line-height: 1.25;
 }
 .cgc-txt small {
   font-size: 12.5px;
-  color: #e6dcff;
+  color: var(--muted);
   line-height: 1.35;
 }
 .cgc-meta {
@@ -3632,14 +3639,14 @@ textarea[data-change="cg-notes"] { width: 100%; font: inherit; padding: 12px; bo
   margin-top: 6px;
   font-size: 12px;
   font-weight: 600;
-  color: #f7c548;
+  color: #b56600;
 }
 .cgc-meta svg.i {
   width: 14px;
   height: 14px;
 }
 .cat-glass-others {
-  background: linear-gradient(145deg, rgba(61, 34, 138, 0.72), rgba(29, 17, 72, 0.82));
+  background: linear-gradient(145deg, #f7f4ff, #efe9ff);
   border-style: dashed;
 }
 
@@ -3653,7 +3660,7 @@ textarea[data-change="cg-notes"] { width: 100%; font: inherit; padding: 12px; bo
   .cgc-txt small { font-size: 11.5px; }
 }
 
-/* Global Immersive Theme Canvas & Full-Viewport Photographic Backdrop */
+/* ---------- Festive Hero Backdrop on Categories & Subcategories ---------- */
 html:has(body.immersive-theme) {
   background: #170b3b;
 }
@@ -3669,7 +3676,7 @@ body.immersive-theme::after {
   z-index: 0;
   pointer-events: none;
   background-image:
-    linear-gradient(155deg, rgba(45, 27, 105, 0.82) 0%, rgba(23, 11, 59, 0.88) 55%, rgba(45, 27, 105, 0.82) 100%),
+    linear-gradient(145deg, rgba(45, 27, 105, 0.78) 0%, rgba(107, 45, 178, 0.56) 46%, rgba(34, 16, 90, 0.80) 100%),
     var(--immersive-bg);
   background-size: cover;
   background-position: center;
@@ -3679,342 +3686,290 @@ body.immersive-theme #site-footer {
   position: relative;
   z-index: 1;
 }
-
-/* Homepage sheet transitions into frosted deep-purple glass */
-body.immersive-theme .sheet {
-  background: linear-gradient(180deg, rgba(29, 17, 72, 0.72) 0%, rgba(45, 27, 105, 0.56) 100%);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border-top: 1px solid rgba(247, 197, 72, 0.28);
-}
-
-/* Category & Mandir Banners merge seamlessly into page scrim */
 body.immersive-theme .cat-banner {
-  background: rgba(23, 11, 59, 0.42) !important;
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  border-bottom: 1px solid rgba(247, 197, 72, 0.25);
+  background: rgba(29, 17, 72, 0.45) !important;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(247, 197, 72, 0.28);
 }
 body.immersive-theme .cat-banner::before {
-  background: linear-gradient(90deg, rgba(45, 27, 105, 0.82), rgba(23, 11, 59, 0.55));
+  background: linear-gradient(90deg, rgba(45, 27, 105, 0.82), rgba(74, 34, 176, 0.48));
 }
-
-/* Glassmorphic Pre-Payment Cards, Boxes & Panels (ZERO #ffffff fills) */
-body.immersive-theme .box,
-body.immersive-theme .tcard,
+body.immersive-theme .cat-glass-card,
 body.immersive-theme .vcard,
-body.immersive-theme .fp,
-body.immersive-theme .ev-card,
-body.immersive-theme .ev-stats div,
-body.immersive-theme .svc,
-body.immersive-theme .refund,
-body.immersive-theme .ticket,
-body.immersive-theme .cmp-table,
 body.immersive-theme .mandir,
-body.immersive-theme .cat-tile,
-body.immersive-theme .pop,
-body.immersive-theme .menu-sec,
-body.immersive-theme .rm-types > div,
-body.immersive-theme .hist article,
-body.immersive-theme .pp-block,
-body.immersive-theme .plan-budget,
-body.immersive-theme .plan-opt,
-body.immersive-theme .lv-detail,
-body.immersive-theme .lv-card,
-body.immersive-theme .lv-pk > div,
-body.immersive-theme .lv-ar,
-body.immersive-theme .ps-card,
-body.immersive-theme .sme-sc-card,
-body.immersive-theme .sme-alloc-summary,
-body.immersive-theme .alloc-box,
-body.immersive-theme .fp-counter,
-body.immersive-theme .pkg-tier-card,
-body.immersive-theme .about-partner,
-body.immersive-theme .gate-card,
-body.immersive-theme .gate-log > div,
-body.immersive-theme .why4 > *,
+body.immersive-theme .box,
 body.immersive-theme .empty,
-body.immersive-theme .modal,
 body.immersive-theme .dd-menu {
-  background: rgba(29, 17, 72, 0.72);
-  border-color: rgba(247, 197, 72, 0.26);
+  background: rgba(29, 17, 72, 0.64);
+  border-color: rgba(247, 197, 72, 0.32);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   color: #ffffff;
+  box-shadow: 0 12px 30px rgba(15, 7, 40, 0.28);
 }
-body.immersive-theme .modal {
-  background: rgba(23, 11, 59, 0.90);
-  border: 1px solid rgba(247, 197, 72, 0.34);
-}
-body.immersive-theme .ev-stats {
-  background: rgba(247, 197, 72, 0.16);
-  border-bottom-color: rgba(247, 197, 72, 0.24);
-}
-body.immersive-theme .pkg-tier-card.on,
-body.immersive-theme .plan-opt.on,
-body.immersive-theme .pkg:has(input:checked),
-body.immersive-theme .sme-sc-card.active,
-body.immersive-theme .lv-card.on,
-body.immersive-theme .lv-ar.on,
-body.immersive-theme .rm-types div.on {
-  background: linear-gradient(155deg, rgba(74, 34, 176, 0.82), rgba(29, 17, 72, 0.88));
+body.immersive-theme .cat-glass-card:hover,
+body.immersive-theme .vcard:hover {
+  background: rgba(45, 27, 105, 0.80);
   border-color: #f5a623;
 }
-body.immersive-theme .callout,
-body.immersive-theme .soft-note,
-body.immersive-theme .qgate,
-body.immersive-theme .qa.reply,
-body.immersive-theme .pp-total,
-body.immersive-theme .host-card,
-body.immersive-theme .perk-card,
-body.immersive-theme .care-line,
-body.immersive-theme .care-card,
-body.immersive-theme .why4 .why-care,
-body.immersive-theme .bp-q,
-body.immersive-theme .sme-tip,
-body.immersive-theme .sme-disclaimer,
-body.immersive-theme .plan-hint,
-body.immersive-theme .ps-banner,
-body.immersive-theme .gate-h {
-  background: rgba(45, 27, 105, 0.76);
-  border-color: rgba(247, 197, 72, 0.35);
-  color: #f7f4ff;
+body.immersive-theme .cat-glass-others {
+  background: linear-gradient(145deg, rgba(74, 34, 176, 0.70), rgba(29, 17, 72, 0.78));
+  border-style: dashed;
 }
-body.immersive-theme .whyc,
-body.immersive-theme .about-why,
-body.immersive-theme .about-what,
-body.immersive-theme .about-how,
-body.immersive-theme .about-where {
-  background: rgba(23, 11, 59, 0.42);
-}
-body.immersive-theme .about-card {
-  background: rgba(45, 27, 105, 0.72) !important;
-  border: 1px solid rgba(247, 197, 72, 0.28);
-  backdrop-filter: blur(14px);
-}
-body.immersive-theme .about-card h3,
-body.immersive-theme .about-card p { color: #ffffff; }
-body.immersive-theme .svc.cancelled { background: rgba(23, 11, 59, 0.5); }
-
-/* Mobile bottom #tabbar & chat surface dark purple glass */
-@media (max-width: 768px) {
-  body.immersive-theme #tabbar {
-    background: rgba(23, 11, 59, 0.92);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-    border-top: 1px solid rgba(247, 197, 72, 0.28);
-  }
-  body.immersive-theme #tabbar a,
-  body.immersive-theme #tabbar button.tabbar-btn { color: #dcd3fa; }
-  body.immersive-theme #tabbar a.on,
-  body.immersive-theme #tabbar button.tabbar-btn.on { color: #f7c548; }
-}
-body.immersive-theme .chat,
-body.immersive-theme .chat-b,
-body.immersive-theme .cm.bot {
-  background: rgba(23, 11, 59, 0.92);
-  color: #ffffff;
-  border-color: rgba(247, 197, 72, 0.28);
-}
-
-/* Form controls, tabs, chips & ghost buttons on frosted purple */
-body.immersive-theme .field input,
-body.immersive-theme .field select,
-body.immersive-theme .field textarea,
-body.immersive-theme .select,
-body.immersive-theme .diet-pick select,
-body.immersive-theme textarea[data-change="cg-notes"],
-body.immersive-theme .chat-f input {
-  background: rgba(18, 9, 46, 0.82);
-  border-color: rgba(247, 197, 72, 0.34);
-  color: #ffffff;
-}
-body.immersive-theme .chip,
-body.immersive-theme .btn-ghost,
-body.immersive-theme .plan-tabs,
-body.immersive-theme .ps-tabs,
-body.immersive-theme .sme-tabs button,
-body.immersive-theme .sme-toggle-pill,
-body.immersive-theme .lv-tabs button,
-body.immersive-theme .lv-pk.tiers button,
-body.immersive-theme .diet-switch button,
-body.immersive-theme .diet-switch label,
-body.immersive-theme .po-tier-chip,
-body.immersive-theme .ptc-cta,
-body.immersive-theme .po-more {
-  background: rgba(45, 27, 105, 0.72);
-  border-color: rgba(247, 197, 72, 0.34);
-  color: #ffffff;
-}
-body.immersive-theme .chip.on,
-body.immersive-theme .sme-tabs button.on,
-body.immersive-theme .sme-toggle-pill.on {
-  background: var(--gold-grad);
-  border-color: transparent;
-  color: #170b3b;
-}
-body.immersive-theme .btn-ghost:hover,
-body.immersive-theme .chip:hover,
-body.immersive-theme .dd-menu a:hover,
-body.immersive-theme .dd-menu button:hover {
-  background: rgba(74, 34, 176, 0.78);
-  color: #f7c548;
-}
-body.immersive-theme .x-btn {
-  background: rgba(255, 255, 255, 0.14);
-  color: #ffffff;
-}
-body.immersive-theme .dd-menu a,
-body.immersive-theme .dd-menu button,
-body.immersive-theme .mmenu a,
-body.immersive-theme .mmenu button {
-  color: #ffffff;
-  border-bottom-color: rgba(247, 197, 72, 0.18);
-}
-
-/* High-contrast Typography & Borders on Dark Purple Glass */
-body.immersive-theme h1,
-body.immersive-theme h2,
-body.immersive-theme h3,
-body.immersive-theme h4,
-body.immersive-theme h5,
+body.immersive-theme .cgc-txt b,
 body.immersive-theme .page-h h1,
-body.immersive-theme .v-head h1,
-body.immersive-theme .box h2,
-body.immersive-theme .box h3,
-body.immersive-theme .tc-h h3,
-body.immersive-theme .plan-h,
-body.immersive-theme .plan-cat-block h5,
-body.immersive-theme .modal-h h3,
-body.immersive-theme .fp-p,
+body.immersive-theme .vcard h3,
 body.immersive-theme .vcard .price,
-body.immersive-theme .sum-row.total,
-body.immersive-theme .cart-item .amt,
-body.immersive-theme .ptc-num,
-body.immersive-theme .ptc-h b,
-body.immersive-theme .ptc-calc b,
-body.immersive-theme .pp-total b,
-body.immersive-theme .host-card b,
 body.immersive-theme .mandir-h h3,
 body.immersive-theme .mandir-cost b,
 body.immersive-theme .mandir-cta b,
-body.immersive-theme .ev-stats b,
-body.immersive-theme .refund-amt,
-body.immersive-theme .about-h,
-body.immersive-theme .about-steps b,
-body.immersive-theme .about-partner h3,
-body.immersive-theme .confirm-hero h1,
-body.immersive-theme .plan-steps b,
-body.immersive-theme .plan-count,
-body.immersive-theme .lv-dh h4,
-body.immersive-theme .lv-pk span,
-body.immersive-theme .lv-rate,
-body.immersive-theme .lv-ah b,
-body.immersive-theme .lv-h,
-body.immersive-theme .bp-section h3,
-body.immersive-theme .ps-card-title,
-body.immersive-theme .ps-banner-content b,
-body.immersive-theme .sme-sc-info b,
-body.immersive-theme .sme-alloc-summary h4,
-body.immersive-theme .alloc-box b,
-body.immersive-theme .gate-card b,
-body.immersive-theme .gate-steps b,
-body.immersive-theme .gate-h b,
-body.immersive-theme .journey-caps b,
-body.immersive-theme .section-h h2 {
+body.immersive-theme .empty {
   color: #ffffff;
 }
-body.immersive-theme .view-all,
-body.immersive-theme .link-btn,
-body.immersive-theme .plan-steps li.cur b,
-body.immersive-theme .ptc-calc,
-body.immersive-theme .alloc-box small,
-body.immersive-theme .pp-menu svg.i {
-  color: #f7c548;
-}
+body.immersive-theme .cgc-txt small,
 body.immersive-theme .page-h p,
-body.immersive-theme .v-head .meta,
 body.immersive-theme .vcard .meta,
-body.immersive-theme .cart-item .sub,
-body.immersive-theme .status-row .sub,
-body.immersive-theme .svc .sub,
-body.immersive-theme .field,
-body.immersive-theme .note,
-body.immersive-theme .review p,
-body.immersive-theme .ptc-inc li,
-body.immersive-theme .ptc-price small,
-body.immersive-theme .ptc-tag,
-body.immersive-theme .pkg ul,
-body.immersive-theme .pp-sub,
-body.immersive-theme .about-why p,
-body.immersive-theme .about-where p,
-body.immersive-theme .gate-p,
-body.immersive-theme .gate-card span,
-body.immersive-theme .gate-steps small,
-body.immersive-theme .host-card small,
-body.immersive-theme .host-card p,
 body.immersive-theme .mandir-cost p,
 body.immersive-theme .mandir-cta p,
 body.immersive-theme .mandir-addr,
 body.immersive-theme .mandir ul,
 body.immersive-theme .mandir-src,
 body.immersive-theme .mandir-cost small,
-body.immersive-theme .care-card span,
-body.immersive-theme .care-list,
-body.immersive-theme .ps-banner-content p,
-body.immersive-theme .ps-card-desc,
-body.immersive-theme .sme-sc-info small,
-body.immersive-theme .alloc-box span,
-body.immersive-theme .sme-disclaimer,
-body.immersive-theme .sme-sweep-cap,
-body.immersive-theme .me-timeline li,
-body.immersive-theme .ev-stats small,
-body.immersive-theme .plan-steps button,
-body.immersive-theme .muted,
-body.immersive-theme .cmp-table th,
-body.immersive-theme .tbl th,
-body.immersive-theme .kv dt,
-body.immersive-theme [style*="color:#3c3358"],
-body.immersive-theme [style*="color: #3c3358"],
-body.immersive-theme [style*="color:var(--muted)"] {
-  color: #e2d8ff !important;
+body.immersive-theme .cmp-check {
+  color: #e6dcff;
 }
-body.immersive-theme .po-body b,
-body.immersive-theme [style*="color:var(--plum-950)"] {
+body.immersive-theme .cgc-meta {
+  color: #f7c548;
+}
+body.immersive-theme .select,
+body.immersive-theme .chip,
+body.immersive-theme .btn-ghost {
+  background: rgba(45, 27, 105, 0.68);
+  border-color: rgba(247, 197, 72, 0.34);
+  color: #ffffff;
+  backdrop-filter: blur(10px);
+}
+body.immersive-theme .chip.on {
+  background: var(--gold-grad);
+  border-color: transparent;
+  color: #170b3b;
+}
+body.immersive-theme .callout,
+body.immersive-theme .callout.gold {
+  background: rgba(45, 27, 105, 0.72);
+  border-color: rgba(247, 197, 72, 0.38);
+  color: #f7f4ff;
+}
+body.immersive-theme .heart { background: rgba(23, 11, 59, 0.84); color: #ffffff; }
+body.immersive-theme .tag-green { background: rgba(31, 157, 85, 0.28); color: #9cf8c0; }
+body.immersive-theme .tag-amber { background: rgba(245, 158, 11, 0.26); color: #ffe08a; }
+body.immersive-theme .tag-gold { background: rgba(245, 166, 35, 0.26); color: #ffd97d; }
+body.immersive-theme .dd-menu a,
+body.immersive-theme .dd-menu button { color: #ffffff; }
+body.immersive-theme .dd-menu a:hover,
+body.immersive-theme .dd-menu button:hover { background: rgba(74, 34, 176, 0.78); color: #f7c548; }
+
+@media (max-width: 768px) {
+  body.immersive-theme #tabbar {
+    background: rgba(23, 11, 59, 0.90);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-top: 1px solid rgba(247, 197, 72, 0.30);
+  }
+  body.immersive-theme #tabbar a,
+  body.immersive-theme #tabbar button.tabbar-btn { color: #dcd3fa; }
+  body.immersive-theme #tabbar a.on,
+  body.immersive-theme #tabbar button.tabbar-btn.on { color: #f7c548; }
+}
+
+/* ---------- Hero Background Theme on ALL Customer Journey Popups & Modals ---------- */
+.modal-bg {
+  background: rgba(23, 11, 59, 0.60);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+.modal.hero-modal {
+  background-color: #2D1B69;
+  background-image:
+    linear-gradient(145deg, rgba(45, 27, 105, 0.84) 0%, rgba(107, 45, 178, 0.66) 48%, rgba(23, 11, 59, 0.88) 100%),
+    url('../img/hero-mandap.jpg') !important;
+  background-size: cover;
+  background-position: center;
+  border: 1px solid rgba(247, 197, 72, 0.40);
+  box-shadow: 0 24px 64px rgba(15, 7, 40, 0.55);
+  color: #ffffff;
+}
+.modal.hero-modal .modal-h {
+  position: sticky;
+  top: 0;
+  z-index: 6;
+  padding: 16px 20px 12px;
+  background: rgba(29, 17, 72, 0.78);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid rgba(247, 197, 72, 0.25);
+}
+.modal.hero-modal .modal-h h3 { color: #ffffff; }
+.modal.hero-modal .lv-cat-link { color: #f7c548 !important; }
+.modal.hero-modal .x-btn { background: rgba(255, 255, 255, 0.16); color: #ffffff; }
+.modal.hero-modal .modal-b { padding-top: 14px; }
+
+/* Frosted glass surfaces inside all Customer Modals */
+.modal.hero-modal .box,
+.modal.hero-modal .plan-budget,
+.modal.hero-modal .plan-opt,
+.modal.hero-modal .lv-detail,
+.modal.hero-modal .lv-card,
+.modal.hero-modal .lv-pk > div,
+.modal.hero-modal .lv-ar,
+.modal.hero-modal .menu-sec,
+.modal.hero-modal .rm-types > div,
+.modal.hero-modal .hist article,
+.modal.hero-modal .pp-block,
+.modal.hero-modal .ps-card,
+.modal.hero-modal .sme-alloc-summary,
+.modal.hero-modal .alloc-box,
+.modal.hero-modal .mmenu a,
+.modal.hero-modal .mmenu button {
+  background: rgba(29, 17, 72, 0.66);
+  border-color: rgba(247, 197, 72, 0.30);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  color: #ffffff;
+}
+.modal.hero-modal .mmenu a,
+.modal.hero-modal .mmenu button {
+  background: transparent;
+  backdrop-filter: none;
+  border-bottom-color: rgba(247, 197, 72, 0.20);
+}
+.modal.hero-modal .lv-tier-btn {
+  background: rgba(29, 17, 72, 0.66) !important;
+  border-color: rgba(247, 197, 72, 0.30) !important;
   color: #ffffff !important;
 }
-body.immersive-theme .tbl th { background: rgba(74, 34, 176, 0.45); }
-body.immersive-theme .tbl td,
-body.immersive-theme .tbl th,
-body.immersive-theme .tbl-wrap,
-body.immersive-theme .review,
-body.immersive-theme .cart-item,
-body.immersive-theme .status-row,
-body.immersive-theme .bp-section,
-body.immersive-theme .plan-steps,
-body.immersive-theme .plan-f,
-body.immersive-theme .tabs {
-  border-color: rgba(247, 197, 72, 0.22) !important;
+.modal.hero-modal .lv-tier-btn.on,
+.modal.hero-modal .plan-opt.on,
+.modal.hero-modal .lv-card.on,
+.modal.hero-modal .lv-ar.on,
+.modal.hero-modal .rm-types div.on {
+  background: linear-gradient(155deg, rgba(107, 45, 178, 0.80), rgba(29, 17, 72, 0.86)) !important;
+  border-color: #f5a623 !important;
 }
-body.immersive-theme .tabs a { color: #dcd3fa; }
-body.immersive-theme .tabs a.on { color: #f7c548; border-bottom-color: #f7c548; }
-body.immersive-theme .tag-plum { background: rgba(124, 58, 237, 0.36); color: #efe9ff; }
-body.immersive-theme .tag-gold { background: rgba(245, 166, 35, 0.24); color: #ffd778; }
-body.immersive-theme .tag-green { background: rgba(31, 157, 85, 0.26); color: #8ff7b8; }
-body.immersive-theme .tag-amber { background: rgba(245, 158, 11, 0.24); color: #ffdf8a; }
-body.immersive-theme .tag-red { background: rgba(220, 38, 38, 0.30); color: #ffb8b8; }
-body.immersive-theme .tag-grey { background: rgba(255, 255, 255, 0.14); color: #e6dcff; }
-body.immersive-theme .heart { background: rgba(23, 11, 59, 0.84); color: #fff; }
-body.immersive-theme .me-dot,
-body.immersive-theme .tl .d,
-body.immersive-theme .steps .st .d { background: rgba(45, 27, 105, 0.9); border-color: rgba(247, 197, 72, 0.45); color: #fff; }
-body.immersive-theme .avail { background: rgba(31, 157, 85, 0.22); color: #a7f3d0; border: 1px solid rgba(31, 157, 85, 0.4); }
-body.immersive-theme .avail.warn { background: rgba(245, 158, 11, 0.20); color: #fde68a; border: 1px solid rgba(245, 158, 11, 0.4); }
-body.immersive-theme .meter { background: rgba(255, 255, 255, 0.14); }
-body.immersive-theme .meter i { background: var(--gold-grad); }
-body.immersive-theme .tier-pill { background: rgba(124, 58, 237, 0.35); color: #f3e8ff; }
-body.immersive-theme .tier-pill.tier-gold { background: rgba(245, 166, 35, 0.26); color: #fde68a; }
-body.immersive-theme .tier-pill.tier-platinum { background: linear-gradient(135deg, #6d28d9, #2D1B69); color: #f7c548; border: 1px solid rgba(247, 197, 72, 0.45); }
+.modal.hero-modal .callout,
+.modal.hero-modal .soft-note,
+.modal.hero-modal .care-line,
+.modal.hero-modal .plan-hint,
+.modal.hero-modal .ps-banner,
+.modal.hero-modal .sme-disclaimer {
+  background: rgba(45, 27, 105, 0.76);
+  border-color: rgba(247, 197, 72, 0.38);
+  color: #f7f4ff;
+}
+.modal.hero-modal .plan-tabs,
+.modal.hero-modal .ps-tabs,
+.modal.hero-modal .seg,
+.modal.hero-modal .lv-tabs button,
+.modal.hero-modal .diet-switch button,
+.modal.hero-modal .diet-switch label,
+.modal.hero-modal .po-tier-chip,
+.modal.hero-modal .po-more,
+.modal.hero-modal .chip,
+.modal.hero-modal .btn-ghost {
+  background: rgba(45, 27, 105, 0.68);
+  border-color: rgba(247, 197, 72, 0.34);
+  color: #ffffff;
+}
+.modal.hero-modal .seg button { color: #e2d8ff; }
+.modal.hero-modal .seg button.on { background: var(--gold-grad); color: #170b3b; }
+.modal.hero-modal .po-tier-chip.on { background: var(--gold-grad); border-color: #f5a623; color: #170b3b; }
+.modal.hero-modal .chip.on { background: var(--gold-grad); border-color: transparent; color: #170b3b; }
+.modal.hero-modal .field input,
+.modal.hero-modal .field select,
+.modal.hero-modal .field textarea,
+.modal.hero-modal input,
+.modal.hero-modal select,
+.modal.hero-modal textarea {
+  background: rgba(18, 9, 46, 0.78);
+  border-color: rgba(247, 197, 72, 0.36);
+  color: #ffffff;
+}
+.modal.hero-modal h1,
+.modal.hero-modal h2,
+.modal.hero-modal h3,
+.modal.hero-modal h4,
+.modal.hero-modal h5,
+.modal.hero-modal .plan-h,
+.modal.hero-modal .plan-cat-block h5,
+.modal.hero-modal .plan-steps b,
+.modal.hero-modal .plan-count,
+.modal.hero-modal .lv-dh h4,
+.modal.hero-modal .lv-pk span,
+.modal.hero-modal .lv-rate,
+.modal.hero-modal .lv-ah b,
+.modal.hero-modal .lv-h,
+.modal.hero-modal .soft-note b,
+.modal.hero-modal .lb-bar,
+.modal.hero-modal .sme-fs-caption,
+.modal.hero-modal .ps-card-title,
+.modal.hero-modal .ps-banner-content b,
+.modal.hero-modal .po-body b,
+.modal.hero-modal .lv-tier-btn b,
+.modal.hero-modal [style*="color:var(--plum-950)"] {
+  color: #ffffff !important;
+}
+.modal.hero-modal .plan-steps li.cur b,
+.modal.hero-modal .link-btn,
+.modal.hero-modal .lv-tier-btn span,
+.modal.hero-modal .pp-menu svg.i {
+  color: #f7c548 !important;
+}
+.modal.hero-modal .plan-steps .n {
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+}
+.modal.hero-modal .plan-steps li.cur .n {
+  background: var(--gold-grad);
+  color: #170b3b;
+  box-shadow: 0 0 0 4px rgba(247, 197, 72, 0.25);
+}
+.modal.hero-modal .field,
+.modal.hero-modal .note,
+.modal.hero-modal .plan-steps button,
+.modal.hero-modal .plan-steps small,
+.modal.hero-modal .soft-note p,
+.modal.hero-modal .soft-note small,
+.modal.hero-modal .po-body small,
+.modal.hero-modal .po-x,
+.modal.hero-modal .lv-t small,
+.modal.hero-modal .lv-dm,
+.modal.hero-modal .lv-ah span,
+.modal.hero-modal .lv-ar small,
+.modal.hero-modal .lv-inc,
+.modal.hero-modal .hist p,
+.modal.hero-modal .hist small,
+.modal.hero-modal .ps-banner-content p,
+.modal.hero-modal .ps-card-desc,
+.modal.hero-modal [style*="color:var(--muted)"],
+.modal.hero-modal [style*="color:#4a4068"] {
+  color: #e4dcff !important;
+}
+.modal.hero-modal .tbl-wrap { background: rgba(23, 11, 59, 0.62); border-color: rgba(247, 197, 72, 0.28); }
+.modal.hero-modal .tbl th { background: rgba(74, 34, 176, 0.50); color: #f7c548; border-color: rgba(247, 197, 72, 0.22); }
+.modal.hero-modal .tbl td { border-color: rgba(247, 197, 72, 0.18); color: #ffffff; }
+.modal.hero-modal .plan-steps,
+.modal.hero-modal .plan-f,
+.modal.hero-modal .lv-act {
+  border-color: rgba(247, 197, 72, 0.24);
+}
+.modal.hero-modal .meter { background: rgba(255, 255, 255, 0.16); }
+.modal.hero-modal .meter i { background: var(--gold-grad); }
+.modal.hero-modal .tag-plum { background: rgba(124, 58, 237, 0.40); color: #f3e8ff; }
+.modal.hero-modal .tag-gold { background: rgba(245, 166, 35, 0.26); color: #ffd97d; }
+.modal.hero-modal .tag-green { background: rgba(31, 157, 85, 0.28); color: #9cf8c0; }
+.modal.hero-modal .tier-pill.tier-platinum { background: linear-gradient(135deg, #6d28d9, #2D1B69); color: #f7c548; border: 1px solid rgba(247, 197, 72, 0.48); }
+
 
 
 

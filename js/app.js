@@ -764,11 +764,12 @@
   const closeLayer = () => { const r = $('#layer-root'); if (r) r.innerHTML = ''; LV = null; };
   function renderLayer(animate) {
     const pl = planDraft();
+    const isBiz = typeof route === 'function' && ['business', 'business-dashboard', 'partner-dashboard', 'concierge'].includes(route().parts[0]);
     const c = catOf(LV.cat), list = D.PARTNERS.filter(v => v.cat === LV.cat).sort((a, b) => b.rating - a.rating);
     const v = partner(LV.vid), a = v.artists[LV.artist] || v.artists[0], diet = pl.diet || 'veg', tier = LV.tier || 'silver', pk = v.packages.find(p => p.id === tier) || v.packages[0];
     const rate = x => x.perPlate ? `${inr(fromPrice(x))} <small>/ plate</small>` : inr(fromPrice(x));
     const tabs = (pl.cats && pl.cats.length > 1) ? `<div class="lv-tabs">${pl.cats.map(id => `<button class="${id === LV.cat ? 'on' : ''}" data-act="lv-cat" data-cat="${id}">${ic(catOf(id).icon)}${esc(catOf(id).short)}</button>`).join('')}</div>` : '';
-    layerRoot().innerHTML = `<div class="modal-bg layer-bg${animate ? '' : ' still'}" data-act="layer-bg"><div class="modal layer" role="dialog" aria-modal="true" aria-label="${esc(c.name)} partners">
+    layerRoot().innerHTML = `<div class="modal-bg layer-bg${animate ? '' : ' still'}" data-act="layer-bg"><div class="modal layer${isBiz ? '' : ' hero-modal'}" ${isBiz ? '' : bg(D.PHOTOS.hero, 1600)} role="dialog" aria-modal="true" aria-label="${esc(c.name)} partners">
       <div class="modal-h"><h3>${ic(c.icon)} ${esc(c.name)}</h3><a href="#/category/${c.id}" class="link-btn lv-cat-link" style="margin-left:auto;margin-right:12px;font-size:13px;color:var(--primary);font-weight:600">View full catalog ${ic('arrowRight')}</a><button class="x-btn" data-act="close-layer" aria-label="Close">${ic('x')}</button></div>
       <div class="modal-b lv-b">
         ${tabs}
@@ -858,7 +859,8 @@
     setTimeout(() => t.remove(), 3200);
   }
   function openModal(title, body, opts = {}) {
-    $('#modal-root').innerHTML = `<div class="modal-bg${opts.still ? ' still' : ''}" data-act="modal-bg"><div class="modal${opts.wide ? ' modal-wide' : ''}" role="dialog" aria-modal="true" aria-label="${esc(title)}">
+    const isBiz = typeof route === 'function' && ['business', 'business-dashboard', 'partner-dashboard', 'concierge'].includes(route().parts[0]);
+    $('#modal-root').innerHTML = `<div class="modal-bg${opts.still ? ' still' : ''}" data-act="modal-bg"><div class="modal${opts.wide ? ' modal-wide' : ''}${isBiz ? '' : ' hero-modal'}" ${isBiz ? '' : bg(D.PHOTOS.hero, 1600)} role="dialog" aria-modal="true" aria-label="${esc(title)}">
       <div class="modal-h"><h3>${esc(title)}</h3>${opts.noClose ? '' : `<button class="x-btn" data-act="close-modal" aria-label="Close">${ic('x')}</button>`}</div>
       <div class="modal-b">${body}</div></div></div>`;
     const f = $('#modal-root input, #modal-root select, #modal-root button.btn');
@@ -3952,17 +3954,11 @@
     else if (p0 === 'business' || p0 === 'business-dashboard' || p0 === 'partner-dashboard') html = pageBusinessPortal(p0 === 'business' ? (p1 || 'dashboard') : 'dashboard', r.q);
     else if (p0 === 'concierge') html = pageConcierge(p1);
     else html = notFound();
-    const isCheckout = p0 === 'checkout';
-    const isBiz = p0 === 'business' || p0 === 'business-dashboard' || p0 === 'partner-dashboard' || p0 === 'concierge';
-    const isImmersive = !isCheckout && !isBiz;
+    const isCatView = ['category', 'categories', 'partners', 'mandir'].includes(p0);
     if (typeof document !== 'undefined' && document.body && document.body.classList) {
-      document.body.classList.toggle('immersive-theme', isImmersive);
-      document.body.classList.toggle('checkout-theme', isCheckout);
-      if (isImmersive && document.body.style && document.body.style.setProperty) {
-        const catObj = p0 === 'category' ? catOf(p1) : (p0 === 'partner' && partner(p1) ? catOf(partner(p1).cat) : null);
-        const evObj = (p0 === 'my-event' || p0 === 'blueprint') ? S.events.find(e => e.id === p1) : null;
-        const bgKey = catObj ? catObj.img : (evObj && smeVenue(evObj) ? smeVenue(evObj).photos[0] : (p0 === 'mandir' ? 'photo-1774024051976-7b5a15542a05' : D.PHOTOS.hero));
-        document.body.style.setProperty('--immersive-bg', `url('${D.img(bgKey, 1800)}')`);
+      document.body.classList.toggle('immersive-theme', isCatView);
+      if (isCatView && document.body.style && document.body.style.setProperty) {
+        document.body.style.setProperty('--immersive-bg', `url('${D.img(D.PHOTOS.hero, 1800)}')`);
       } else if (document.body.style && document.body.style.removeProperty) {
         document.body.style.removeProperty('--immersive-bg');
       }
