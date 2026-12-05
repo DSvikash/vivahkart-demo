@@ -108,7 +108,7 @@
   function seed() {
     const t0 = now();
     const ev = {
-      id: 'VK-EV-24871', name: 'Priya & Arjun Wedding', type: 'Wedding', date: '2027-02-14', guests: 300, locality: 'Delhi',
+      id: 'VK-EV-24871', name: 'Aarav & Ananya Vivah', type: 'Wedding', date: '2027-02-14', guests: 300, locality: 'Delhi',
       createdAt: t0 - 20 * DAY, services: [], payments: [], refunds: [], cancellations: [], reschedules: [], tickets: []
     };
     const picks = [['royal-banquet', 'silver'], ['phoolwari', 'silver'], ['candid-frames', 'silver'], ['mithaas', 'silver'], ['glam-neha', 'silver'], ['sound-wave', 'silver']];
@@ -135,7 +135,7 @@
       selectedPkgs: {},
       compare: [], events: [ev],
       business: {
-        auth: { id: 'royal-banquet', name: 'Royal Banquet & Lawns', email: 'owner@royalbanquet.com', phone: '98100' + '11221' },
+        auth: { id: 'royal-banquet', name: 'Rajwada Palace Banquets', email: 'owner@rajwadapalace.com', phone: '98100' + '11221' },
         photos: {
           'royal-banquet': JSON.parse(JSON.stringify(D.SEED_ROYAL_PHOTOS || []))
         }
@@ -147,7 +147,7 @@
         journey: {
           'lead-101': {
             leadId: 'lead-101',
-            customerName: 'Priya & Kabir Sharma',
+            customerName: 'Meera & Rohan Sharma',
             currentStage: 4,
             stages: (D.CUSTOMER_SMILE_STAGES || []).map(st => ({
               ...st,
@@ -159,8 +159,8 @@
           }
         },
         coordination: [
-          { id: 'coord-1', venueId: 'royal-banquet', venueName: 'Royal Banquet & Lawns', contactPerson: 'Vikram Sethi (General Manager)', phone: 'Verified on File', email: 'gm@royalbanquet.com', activeTours: 1, notes: 'Direct owner contact. Always confirm 24h prior.' },
-          { id: 'coord-2', venueId: 'grand-lawns', venueName: 'The Grand Lawns', contactPerson: 'Harsh Vardhan (Proprietor)', phone: 'Verified on File', email: 'harsh@grandlawns.com', activeTours: 0, notes: 'Lawn visits permitted Tue-Sun 11am-6pm.' }
+          { id: 'coord-1', venueId: 'royal-banquet', venueName: 'Rajwada Palace Banquets', contactPerson: 'Vikram Sethi (General Manager)', phone: 'Verified on File', email: 'gm@rajwadapalace.com', activeTours: 1, notes: 'Direct owner contact. Always confirm 24h prior.' },
+          { id: 'coord-2', venueId: 'grand-lawns', venueName: 'Utsav Vatika Lawns', contactPerson: 'Harsh Vardhan (Proprietor)', phone: 'Verified on File', email: 'harsh@utsavvatika.com', activeTours: 0, notes: 'Lawn visits permitted Tue-Sun 11am-6pm.' }
         ]
       }
     };
@@ -173,12 +173,13 @@
   if (!S.selectedPkgs) S.selectedPkgs = {};
   if (!S.business) {
     S.business = {
-      auth: { id: 'royal-banquet', name: 'Royal Banquet & Lawns', email: 'owner@royalbanquet.com', phone: '98100' + '11221' },
+      auth: { id: 'royal-banquet', name: 'Rajwada Palace Banquets', email: 'owner@rajwadapalace.com', phone: '98100' + '11221' },
       photos: { 'royal-banquet': JSON.parse(JSON.stringify(D.SEED_ROYAL_PHOTOS || [])) }
     };
   }
-  if (S.business.auth && S.business.auth.email === 'partner@royalbanquet.com') {
-    S.business.auth.email = 'owner@royalbanquet.com';
+  if (S.business.auth) {
+    S.business.auth.name = 'Rajwada Palace Banquets';
+    S.business.auth.email = 'owner@rajwadapalace.com';
   }
   if (!S.business.photos || !S.business.photos['royal-banquet']) {
     if (!S.business.photos) S.business.photos = {};
@@ -197,7 +198,7 @@
     if (!S.crm.journey) S.crm.journey = {};
     S.crm.journey['lead-101'] = {
       leadId: 'lead-101',
-      customerName: 'Priya & Kabir Sharma',
+      customerName: 'Meera & Rohan Sharma',
       currentStage: 4,
       stages: (D.CUSTOMER_SMILE_STAGES || []).map(st => ({
         ...st,
@@ -210,8 +211,8 @@
   }
   if (!S.crm.coordination || !S.crm.coordination.length) {
     S.crm.coordination = [
-      { id: 'coord-1', venueId: 'royal-banquet', venueName: 'Royal Banquet & Lawns', contactPerson: 'Vikram Sethi (General Manager)', phone: 'Verified on File', email: 'gm@royalbanquet.com', activeTours: 1, notes: 'Direct owner contact. Always confirm 24h prior.' },
-      { id: 'coord-2', venueId: 'grand-lawns', venueName: 'The Grand Lawns', contactPerson: 'Harsh Vardhan (Proprietor)', phone: 'Verified on File', email: 'harsh@grandlawns.com', activeTours: 0, notes: 'Lawn visits permitted Tue-Sun 11am-6pm.' }
+      { id: 'coord-1', venueId: 'royal-banquet', venueName: 'Rajwada Palace Banquets', contactPerson: 'Vikram Sethi (General Manager)', phone: 'Verified on File', email: 'gm@rajwadapalace.com', activeTours: 1, notes: 'Direct owner contact. Always confirm 24h prior.' },
+      { id: 'coord-2', venueId: 'grand-lawns', venueName: 'Utsav Vatika Lawns', contactPerson: 'Harsh Vardhan (Proprietor)', phone: 'Verified on File', email: 'harsh@utsavvatika.com', activeTours: 0, notes: 'Lawn visits permitted Tue-Sun 11am-6pm.' }
     ];
   }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* storage unavailable: demo still works in memory */ } };
@@ -546,16 +547,16 @@
   const GUEST_RANGES = {
     Wedding: [[50, 100], [100, 200], [200, 300], [300, 500], [500, 1000]],
     'Haldi & Mehendi': [[25, 50], [50, 100], [100, 200], [200, 300]],
-    Engagement: [[50, 100], [100, 200], [200, 300], [300, 500]],
-    Anniversary: [[20, 50], [50, 100], [100, 200], [200, 300]],
-    Corporate: [[20, 50], [50, 100], [100, 250], [250, 500]],
-    Birthday: [[10, 25], [25, 50], [50, 100], [100, 150]],
-    'Baby Shower': [[10, 25], [25, 50], [50, 100]],
-    'Kitty Party': [[10, 15], [15, 25], [25, 40], [40, 60]]
+    'Tilak & Roka': [[25, 50], [50, 100], [100, 200], [200, 300]],
+    Sangeet: [[50, 100], [100, 200], [200, 300], [300, 500]],
+    Reception: [[50, 100], [100, 200], [200, 300], [300, 500]],
+    'Griha Pravesh': [[15, 30], [30, 60], [60, 100], [100, 150]],
+    Annaprashan: [[15, 30], [30, 60], [60, 100], [100, 150]],
+    Anniversary: [[20, 50], [50, 100], [100, 200], [200, 300]]
   };
-  const GUEST_DEFAULT = { Wedding: 300, 'Haldi & Mehendi': 100, Engagement: 200, Anniversary: 100, Corporate: 100, Birthday: 50, 'Baby Shower': 25, 'Kitty Party': 25 };
-  // Suggested budget = guests x a realistic per-guest spend for the event type, rounded to the nearest Rs 5,000.
-  const BUDGET_PER_GUEST = { Wedding: 1700, 'Haldi & Mehendi': 900, Engagement: 1200, Anniversary: 900, Corporate: 1000, Birthday: 700, 'Baby Shower': 700, 'Kitty Party': 800 };
+  const GUEST_DEFAULT = { Wedding: 300, 'Haldi & Mehendi': 100, 'Tilak & Roka': 100, Sangeet: 200, Reception: 250, 'Griha Pravesh': 50, Annaprashan: 50, Anniversary: 100 };
+  // Suggested budget = guests x a realistic per-guest spend for the ceremony, rounded to the nearest Rs 5,000.
+  const BUDGET_PER_GUEST = { Wedding: 1700, 'Haldi & Mehendi': 900, 'Tilak & Roka': 1100, Sangeet: 1200, Reception: 1400, 'Griha Pravesh': 800, Annaprashan: 800, Anniversary: 900 };
   const BUDGET_LOCALITY = { Delhi: 1, Gurugram: 1.1, Noida: 0.95, Ghaziabad: 0.85, Faridabad: 0.85 }; // illustrative cost-level multiplier
   const suggestBudget = (t, g, loc) => Math.max(5000, Math.round(g * (BUDGET_PER_GUEST[t] || 1000) * (BUDGET_LOCALITY[loc] || 1) / 5000) * 5000);
   const guestRanges = t => GUEST_RANGES[t] || GUEST_RANGES.Wedding;
@@ -858,7 +859,7 @@
     [/plate|veg|menu|food|cater|standard|premium/, 'Venues and caterers are priced per plate, with separate veg and non-veg rates. Packages come as Standard, Premium and Premium Plus. Open a partner to see every food type in each package.'],
     [/room|stay|hotel|accommodat/, 'Venue pages list their rooms, room types, rate per night and check-in and check-out times. Add your room needs in the questions box before you send your request.'],
     [/pandit|kundli|astro|muhurat|mandir|temple|arya/, 'Find Pandit Ji, Kundli matching, astrology and muhurat under Pandit Ji & Spiritual. The Mandir page lists real Arya Samaj Mandirs with their sources. They are public information and cannot be booked here yet.'],
-    [/kitty/, 'Kitty Party Packages are priced per package for a stated number of guests (for example up to 15, 25 or 40) and include the lounge, snacks, games and decor.'],
+    [/kitty|sakhi|sangeet/, 'Sakhi Milan & Sangeet packages are sized for a stated number of guests (up to 15, 25 or 40) and include the bridal lounge, festive snacks, traditional dholak & games, and floral decor.'],
     [/haldi|mehendi|mehndi|henna/, 'Mehendi offers dedicated Bridal & Guest Henna Artists, and Haldi covers Haldi Decor, Floral Jewelry & Ceremony Setup. Open either category to compare VivahKart Verified partners and Silver, Gold or Platinum packages.'],
     [/verified/, 'VivahKart Verified marks partners we check before they appear on VivahKart (demo wording for this concept).'],
     [/human|agent|support|complain|dispute|help|talk/, 'Of course. You can raise a ticket under My Bookings, Support, or use Help, Contact us, and our team will get back to you.']
@@ -1027,7 +1028,7 @@
       <div class="scr-search">${ic('search')} Search venues, decorators…</div>
       <div class="scr-banner" ${bg(D.PHOTOS.hero, 500)}><span>Dream Wedding<br>Made Easy</span><span class="mini-btn">Book Now →</span></div>
       <div class="scr-h">What are you planning?</div>
-      <div class="scr-events">${['Wedding', 'Birthday', 'Corporate'].map(e => `<div><span ${bg(D.PHOTOS.events[e], 200)}></span>${e}</div>`).join('')}</div>
+      <div class="scr-events">${['Wedding', 'Haldi & Mehendi', 'Sangeet'].map(e => `<div><span ${bg(D.PHOTOS.events[e], 200)}></span>${e}</div>`).join('')}</div>
       <div class="scr-h">Popular Categories</div>
       <div class="scr-cats">${D.CATEGORIES.slice(0, 4).map(c => `<div>${ic(c.icon)}${esc(c.short.split(' ')[0])}</div>`).join('')}</div>
     </div>${scrTabs(0)}</div>`;
@@ -1100,7 +1101,7 @@
         </a>`; }).join('')}
         <a class="cat-glass-card cat-photo-card cat-glass-others" href="#/categories" ${bg(catOf('spiritual').tile || D.PHOTOS.events.Wedding, 800)}>
           <span class="cgc-top"><span class="cat-badge">${ic('dots')}</span></span>
-          <span class="cgc-txt"><b>More Categories</b><small>Pandit Ji, Kitty Party, Transport &amp; ${D.CATEGORIES.length - PLAN_MAIN.length} more</small><span class="cgc-meta">View all ${D.CATEGORIES.length} ${ic('chevronRight')}</span></span>
+          <span class="cgc-txt"><b>More Categories</b><small>Pandit Ji, Sakhi Milan, Transport &amp; ${D.CATEGORIES.length - PLAN_MAIN.length} more</small><span class="cgc-meta">View all ${D.CATEGORIES.length} ${ic('chevronRight')}</span></span>
         </a>
       </div>
 
@@ -1286,17 +1287,17 @@
       {
         id: '10247',
         code: 'VKB#10247',
-        customer: 'Kabir & Meera',
+        customer: 'Dev & Kavya Verma',
         phone: '98111•••••',
-        event: 'Engagement',
+        event: 'Tilak & Roka Ceremony',
         date: '10 Dec 2025',
         time: '6:30 PM – 11:30 PM',
         guests: 200,
         value: 120000,
         status: 'Pending',
         thumb: 'photo-1511795409834-ef04bbd61622',
-        space: 'Crystal Ballroom',
-        menu: 'High-Tea & Multi-Cuisine Dinner',
+        space: 'Chandni Mahal Ballroom',
+        menu: 'High-Tea & Traditional Indian Feast',
         blueprint: 'In Review',
         advance: 50000,
         balance: 70000
@@ -1304,36 +1305,36 @@
       {
         id: '10246',
         code: 'VKB#10246',
-        customer: 'Rohit Verma',
+        customer: 'Rohit & Nandini Sharma',
         phone: '98122•••••',
-        event: 'Birthday Party',
+        event: 'Haldi & Mehendi Utsav',
         date: '28 Nov 2025',
-        time: '7:00 PM – 11:00 PM',
+        time: '11:00 AM – 5:00 PM',
         guests: 120,
         value: 75000,
         status: 'Confirmed',
         thumb: 'photo-1469371670807-013ccf25f16a',
-        space: 'Poolside Pavilion',
-        menu: 'Cocktail Snacks & Buffet',
-        blueprint: 'Standard Setup',
+        space: 'Genda Phool Courtyard',
+        menu: 'Chaat & Festive Celebration Buffet',
+        blueprint: 'Haldi Mandap Setup',
         advance: 35000,
         balance: 40000
       },
       {
         id: '10245',
         code: 'VKB#10245',
-        customer: 'TechCorp Solutions',
+        customer: 'Raghavendra & Niharika Kulkarni',
         phone: '98133•••••',
-        event: 'Corporate Event',
+        event: 'Griha Pravesh & Vivah Bhoj',
         date: '20 Nov 2025',
         time: '10:00 AM – 6:00 PM',
         guests: 300,
         value: 180000,
         status: 'Completed',
         thumb: 'photo-1540575467063-178a50c2df87',
-        space: 'Main Convention Hall',
-        menu: 'Executive Corporate Buffet',
-        blueprint: 'AV & Stage Setup Completed',
+        space: 'Main Sabha Mandapam',
+        menu: 'Royal Satvik & Shahi Buffet',
+        blueprint: 'Havan & Mandap Stage Completed',
         advance: 180000,
         balance: 0
       },
@@ -1342,7 +1343,7 @@
         code: 'VKB#10249',
         customer: 'Ananya & Siddharth',
         phone: '98144•••••',
-        event: 'Sangeet & Cocktail',
+        event: 'Sangeet Sandhya',
         date: '18 Jan 2026',
         time: '7:00 PM – 1:00 AM',
         guests: 350,
@@ -1350,7 +1351,7 @@
         status: 'Pending',
         thumb: 'photo-1519741497674-611481863552',
         space: 'Grand Ballroom',
-        menu: 'Cocktail & North Indian Buffet',
+        menu: 'Shahi Starters & North Indian Buffet',
         blueprint: 'Pending Design Call',
         advance: 80000,
         balance: 130000
@@ -1376,16 +1377,16 @@
       {
         id: '10243',
         code: 'VKB#10243',
-        customer: 'Vikram Malhotra',
+        customer: 'Vikramaditya & Meera Deshmukh',
         phone: '98166•••••',
-        event: 'Anniversary Celebration',
+        event: 'Anniversary Puja & Celebration',
         date: '12 Oct 2025',
         time: '7:00 PM – 11:30 PM',
         guests: 100,
         value: 90000,
         status: 'Cancelled',
         thumb: 'photo-1469371670807-013ccf25f16a',
-        space: 'Crystal Ballroom',
+        space: 'Chandni Mahal Ballroom',
         menu: 'Signature Family Dinner',
         blueprint: 'Cancelled by Customer (Refund Processed)',
         advance: 90000,
@@ -2543,7 +2544,7 @@
         author: 'Pooja & Kunal Malhotra',
         date: 'Wedding Event · Nov 2026',
         rating: 5,
-        text: 'Royal Banquet Hall looked even better in real life than on See My Event! The mandap setup was immaculate and the banquet management staff was extremely courteous throughout our wedding night.'
+        text: 'Rajwada Palace Banquets looked even better in real life than in the photos! The mandap setup was immaculate and the hospitality staff was extremely courteous throughout our wedding pheras.'
       },
       {
         id: 'rev-2',
@@ -2821,7 +2822,7 @@
 
       <div style="max-width:680px;display:flex;flex-direction:column;gap:14px;margin-top:14px">
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
-          <label class="field">Business Registered Entity<input value="Royal Banquet &amp; Conventions Pvt. Ltd." readonly></label>
+          <label class="field">Business Registered Entity<input value="Rajwada Palace Banquets Pvt. Ltd." readonly></label>
           <label class="field">Display Venue Name<input value="${esc(v.name)}" readonly></label>
         </div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
@@ -3163,7 +3164,7 @@
             <h2>Event details</h2>
             <div class="form-grid">
               <label class="field">Event type<select name="type">${D.EVENT_TYPES.map(x => `<option ${ev.type === x ? 'selected' : ''}>${x}</option>`).join('')}</select></label>
-              <label class="field">Event name<input name="name" value="${esc(ev.name)}" placeholder="e.g. Riya & Kabir Wedding"></label>
+              <label class="field">Event name<input name="name" value="${esc(ev.name)}" placeholder="e.g. Aarav &amp; Ananya Vivah"></label>
               <label class="field">Date<input type="date" name="date" value="${esc(ev.date)}" min="${isoPlus(1)}"></label>
               ${guestField(ev.type, ev.guests, ev.gc, '', 'name="guests"', true)}
               <label class="field">Locality<select name="locality">${D.LOCALITIES.map(x => `<option ${ev.locality === x ? 'selected' : ''}>${x}</option>`).join('')}</select></label>
@@ -3381,7 +3382,7 @@
       `<g class="fp-counter-group"><rect class="fp-food on" x="4" y="49" width="16" height="5" rx="1.2"/><text class="fp-sublbl" x="12" y="52.5" text-anchor="middle">Main Course Buffet</text></g>`
     ].join('');
 
-    const loungeZone = `<rect class="fp-lounge-zone" x="72" y="15" width="24" height="30" rx="2"/><text class="fp-sublbl" x="84" y="18" text-anchor="middle">Cocktail &amp; Social Lounge</text>`;
+    const loungeZone = `<rect class="fp-lounge-zone" x="72" y="15" width="24" height="30" rx="2"/><text class="fp-sublbl" x="84" y="18" text-anchor="middle">Swagat &amp; Parivar Lounge</text>`;
     const foyerZone = `<rect class="fp-foyer-zone" x="41" y="59" width="18" height="13" rx="1.5"/><text class="fp-sublbl" x="50" y="70" text-anchor="middle">Entryway Foyer</text>`;
 
     return `<svg class="fp-svg" viewBox="0 0 100 75" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Bird's-eye floor plan with simultaneous 4-zone crowd distribution">
@@ -4475,7 +4476,7 @@
         <dl class="kv" style="margin-top:14px">
           <dt>Invoice Ref</dt><dd>VKP#${id}</dd>
           <dt>Settlement Date</dt><dd>20 Nov 2025</dd>
-          <dt>Beneficiary</dt><dd>Royal Banquet &amp; Conventions Pvt. Ltd.</dd>
+          <dt>Beneficiary</dt><dd>Rajwada Palace Banquets Pvt. Ltd.</dd>
           <dt>GSTIN</dt><dd>07AAAAA0000A1Z5</dd>
           <dt>Gross Payout</dt><dd>₹1,20,000</dd>
           <dt>TDS Withheld (1%)</dt><dd>₹1,200</dd>

@@ -88,7 +88,7 @@ assert.doesNotThrow(() => {
 }, 'openLayer("mehendi", "mehendi-mela") must not throw on pt-go');
 
 assert.ok(layerContent.includes('#/category/mehendi'), 'Layer modal must provide link to Mehendi category page');
-assert.ok(layerContent.includes('Mehendi Mela by Zoya'), 'Layer modal must display chosen partner details');
+assert.ok(layerContent.includes('Shagun Mehendi Arts'), 'Layer modal must display chosen partner details');
 assert.ok(layerContent.includes('Silver'), 'Packages must be displayed');
 console.log('   ✔ pt-go opens specific Mehendi partner details smoothly.');
 

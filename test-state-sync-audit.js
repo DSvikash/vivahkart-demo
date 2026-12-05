@@ -265,16 +265,16 @@ global.window.VK_APP.openPlan(2);
 assert.ok(modalContent.includes('data-cat="haldi"'), 'Haldi & Mehendi event must include Haldi');
 assert.ok(modalContent.includes('data-cat="mehendi"'), 'Haldi & Mehendi event must include Mehendi');
 
-// Switch to Corporate and verify strict Event-Type filtering
-ACT['plan-type']({ dataset: { type: 'Corporate' } });
+// Switch to Griha Pravesh and verify strict Hindu ceremony filtering
+ACT['plan-type']({ dataset: { type: 'Griha Pravesh' } });
 global.window.VK_APP.openPlan(2);
-assert.ok(modalContent.includes('Venues &amp; Properties') || modalContent.includes('Venues'), 'Corporate must include Venues');
-assert.ok(!modalContent.includes('data-cat="beauty"'), 'Corporate must NOT show Beauty');
-assert.ok(!modalContent.includes('data-cat="mehendi"'), 'Corporate must NOT show Mehendi');
-assert.ok(!modalContent.includes('data-cat="haldi"'), 'Corporate must NOT show Haldi');
+assert.ok(modalContent.includes('Pandit Ji &amp; Spiritual') || modalContent.includes('spiritual'), 'Griha Pravesh must include Pandit Ji & Spiritual');
+assert.ok(!modalContent.includes('data-cat="beauty"'), 'Griha Pravesh must NOT show Beauty');
+assert.ok(!modalContent.includes('data-cat="mehendi"'), 'Griha Pravesh must NOT show Mehendi');
+assert.ok(!modalContent.includes('data-cat="haldi"'), 'Griha Pravesh must NOT show Haldi');
 ACT['plan-tab']({ dataset: { v: 'others' } });
-assert.ok(!modalContent.includes('data-cat="spiritual"'), 'Corporate Others must NOT show Pandit Ji & Spiritual');
-assert.ok(!modalContent.includes('data-cat="kitty"'), 'Corporate Others must NOT show Kitty Party');
+assert.ok(!modalContent.includes('data-cat="entertainment"'), 'Griha Pravesh Others must NOT show DJ & Entertainment');
+assert.ok(!modalContent.includes('data-cat="kitty"'), 'Griha Pravesh Others must NOT show Sakhi Milan');
 
 // Switch back to Wedding & verify Mehendi + Haldi appear
 ACT['plan-type']({ dataset: { type: 'Wedding' } });
@@ -290,10 +290,11 @@ assert.ok(layerContent.includes('data-act="close-layer"'), 'Screen 3 must have B
 assert.ok(layerContent.includes('Verified') || layerContent.includes('sub-tile'), 'Screen 3 must render verified visual tiles');
 assert.ok(!layerContent.includes('Verified photo sets'), 'Customer Screen 3 must NOT render Verified photo sets (1. Raw / 2. Decor / 3. Guests)');
 
-// Verify Royal Banquet Hall partner page renders full-bleed menu course & room tiles without 3-step sets
+// Verify Rajwada Palace Banquets partner page renders full-bleed menu course & room tiles without 3-step sets
 location.hash = '#/partner/royal-banquet';
 global.window.VK_APP.render();
-assert.ok(appContent.includes('menu-sec-photo'), 'Royal Banquet Hall must render full-bleed menu course tiles');
+assert.ok(appContent.includes('Rajwada Palace Banquets'), 'Partner page must show Rajwada Palace Banquets');
+assert.ok(appContent.includes('menu-sec-photo'), 'Rajwada Palace Banquets must render full-bleed menu course tiles');
 assert.ok(appContent.includes('food-welcome-drinks'), 'Welcome drinks must use bundled welcome drinks photo');
 assert.ok(appContent.includes('food-starters'), 'Starters must use bundled starters photo');
 assert.ok(appContent.includes('food-breads'), 'Breads must use bundled breads photo');
@@ -324,7 +325,7 @@ ACT['lv-add-cart']();
 ACT['close-layer']();
 assert.ok(modalContent.includes('data-act="plan-direct-pay"'), 'Step 2 must route directly to Cart / Direct Payment (Screen 4 removed)');
 assert.ok(!modalContent.includes('Choose one partner &amp; package for each service'), 'Redundant Screen 4 must be removed');
-console.log('   ✔ Corporate filtering, Wedding Mehendi/Haldi, Immediate Layer Add-to-Cart, and Uncheck verified.');
+console.log('   ✔ Ceremony filtering, Wedding Mehendi/Haldi, Immediate Layer Add-to-Cart, and Uncheck verified.');
 
 // 6. Test Save for Later / Move to Cart + My Event (no Blueprint/Booked) + Direct Payment Checkout
 console.log('5. Testing Save for Later, 5-stage My Event (no Blueprint/Booked), & Direct Payment...');
