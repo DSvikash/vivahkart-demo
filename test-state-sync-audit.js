@@ -285,17 +285,14 @@ ACT['plan-tier']({
 
 assert.ok(updatedPL.pkgs && updatedPL.pkgs['photo'] === 'gold', 'PL.pkgs["photo"] must update to gold');
 
-// Step 3: Review and Send Booking Requests (Add to Cart removed)
-global.window.VK_APP.openPlan(3);
-const pl3 = global.window.VK_APP.getPL();
-assert.strictEqual(pl3.step, 3, 'Planner must be on Step 3');
-assert.ok(modalContent.includes('Platinum'), 'Step 3 review table must list Platinum package for Haldi partner');
-assert.ok(modalContent.includes('Gold'), 'Step 3 review table must list Gold package for Photo partner');
-assert.ok(modalContent.includes('data-act="plan-book"'), 'Step 3 must have Send Booking Requests action');
-assert.ok(!modalContent.includes('data-act="plan-cart"'), 'Step 3 must NOT include Add to Cart action');
-assert.ok(!/Add to [Cc]art/.test(modalContent), 'Step 3 must NOT display Add to Cart button copy');
+// Step 2 is now the final step — verify it shows Add to Cart (step 3 consolidation removed)
+global.window.VK_APP.openPlan(2);
+const pl2b = global.window.VK_APP.getPL();
+assert.strictEqual(pl2b.step, 2, 'Planner must be on Step 2 (final step)');
+assert.ok(modalContent.includes('data-act="plan-to-cart"'), 'Step 2 must have Add to Cart action');
+assert.ok(!modalContent.includes('data-act="plan-book"'), 'Step 2 must NOT have Send Booking Requests action (removed)');
 
-// Test planToCart(): transfers selected items with chosen tiers cleanly for direct booking
+// Test planToCart(): transfers selected items with chosen tiers cleanly
 const addedCount = global.window.VK_APP.planToCart();
 assert.strictEqual(addedCount, 3, 'planToCart must prepare 3 items');
 
@@ -306,7 +303,7 @@ const decorCart = S_GLOBAL.cart.items.find(x => x.partnerId === 'phoolwari');
 assert.strictEqual(haldiCart.pkg, 'platinum', 'Haldi partner in cart must be platinum');
 assert.strictEqual(photoCart.pkg, 'gold', 'Photo partner in cart must be gold');
 assert.strictEqual(decorCart.pkg, 'silver', 'Decor partner in cart must be silver');
-console.log('   ✔ 3-Step Planner allows inline tier switching and routes directly to Send Booking Requests with Platinum/Gold packages preserved.');
+console.log('   ✔ 2-Step Planner allows inline tier switching and routes directly to Add to Cart with Platinum/Gold packages preserved.');
 
 // 6. Test Save for Later / Move to Cart + S.selectedPkgs + Checkout Tier Display
 console.log('5. Testing Save for Later -> Move to Cart Platinum preservation & Checkout tier rendering...');

@@ -60,7 +60,9 @@
     wallet: '<path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>',
     users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
     rotate3d: '<path d="M16.466 7.5C15.643 4.237 13.952 2 12 2 9.239 2 7 6.477 7 12s2.239 10 5 10c.342 0 .677-.069 1-.2"/><path d="m15.194 13.707 3.814 1.86-1.86 3.814"/><path d="M19 15.57c-1.804.885-4.274 1.43-7 1.43-5.523 0-10-2.239-10-5s4.477-5 10-5c4.838 0 8.873 1.718 9.8 4"/>',
+    arrowLeft: '<path d="M19 12H5"/><path d="m12 19-7-7 7-7"/>',
     arrowRight: '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
+    chevronLeft: '<path d="m15 18-6-6 6-6"/>',
     chevronRight: '<path d="m9 18 6-6-6-6"/>',
     trash: '<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>',
     clock: '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
@@ -334,17 +336,15 @@
   /* ---------- My Event journey: wraps the gate; ev.gate stays the source of truth for meeting/calls/unlock ---------- */
   const JOURNEY = [
     ['requests-sent', 'Requests sent'], ['partners-confirm', 'Partners confirm'], ['see-my-event', 'See My Event'],
-    ['conversation', 'Conversation'], ['blueprint', 'Blueprint'], ['payment', 'Payment'], ['booked', 'Booked']
+    ['payment', 'Payment'], ['booked', 'Booked']
   ];
   const signal = (ev, type) => { if (!ev || S.staff) return; const j = journeyOf(ev); if (!j.signals) j.signals = []; if (!j.signals.some(x => x.type === type)) { j.signals.push({ type, t: now() }); save(); } };
   const journeyOf = ev => ev.journey || (ev.journey = { host: { name: 'Priya Kapoor', role: 'Customer Success', years: 4, languages: 'Hindi, English' }, visitRequested: null, blueprintApproved: null, waThread: [], signals: [] });
   // The stage is derived from event state each time, never stored.
   function journeyStage(ev) {
-    const j = journeyOf(ev), svcs = liveSvcs(ev), st = svcs.map(svcStatus);
+    const svcs = liveSvcs(ev), st = svcs.map(svcStatus);
     if (ev.payments.length && st.length && st.every(x => x === 'paid' || x === 'unavailable')) return 'booked';
     if (ev.payments.length) return 'payment';
-    if (j.blueprintApproved) return 'blueprint';
-    if (gateOf(ev).held) return 'conversation';
     if (st.length && !st.includes('awaiting')) return 'see-my-event';
     if (st.some(x => x !== 'awaiting')) return 'partners-confirm';
     return 'requests-sent';
@@ -493,11 +493,13 @@
     Corporate: [[20, 50], [50, 100], [100, 250], [250, 500]],
     Birthday: [[10, 25], [25, 50], [50, 100], [100, 150]],
     'Baby Shower': [[10, 25], [25, 50], [50, 100]],
-    'Kitty Party': [[10, 15], [15, 25], [25, 40], [40, 60]]
+    'Kitty Party': [[10, 15], [15, 25], [25, 40], [40, 60]],
+    Mehendi: [[20, 50], [50, 100], [100, 200], [200, 300]],
+    Haldi: [[20, 50], [50, 100], [100, 200], [200, 300]]
   };
-  const GUEST_DEFAULT = { Wedding: 300, Engagement: 200, Anniversary: 100, Corporate: 100, Birthday: 50, 'Baby Shower': 25, 'Kitty Party': 25 };
+  const GUEST_DEFAULT = { Wedding: 300, Engagement: 200, Anniversary: 100, Corporate: 100, Birthday: 50, 'Baby Shower': 25, 'Kitty Party': 25, Mehendi: 100, Haldi: 100 };
   // Suggested budget = guests x a realistic per-guest spend for the event type, rounded to the nearest Rs 5,000.
-  const BUDGET_PER_GUEST = { Wedding: 1700, Engagement: 1200, Anniversary: 900, Corporate: 1000, Birthday: 700, 'Baby Shower': 700, 'Kitty Party': 800 };
+  const BUDGET_PER_GUEST = { Wedding: 1700, Engagement: 1200, Anniversary: 900, Corporate: 1000, Birthday: 700, 'Baby Shower': 700, 'Kitty Party': 800, Mehendi: 800, Haldi: 700 };
   const BUDGET_LOCALITY = { Delhi: 1, Gurugram: 1.1, Noida: 0.95, Ghaziabad: 0.85, Faridabad: 0.85 }; // illustrative cost-level multiplier
   const suggestBudget = (t, g, loc) => Math.max(5000, Math.round(g * (BUDGET_PER_GUEST[t] || 1000) * (BUDGET_LOCALITY[loc] || 1) / 5000) * 5000);
   const guestRanges = t => GUEST_RANGES[t] || GUEST_RANGES.Wedding;
@@ -509,8 +511,7 @@
   };
   const PLAN_STEPS = [
     ['Tell Us Your Event Details', 'Type, date &amp; guests'],
-    ['Choose Your Services &amp; Partners', 'Compare &amp; pick tiers'],
-    ['Send Booking Requests', 'Review &amp; confirm']
+    ['Choose Your Services &amp; Partners', 'Compare &amp; pick tiers']
   ];
   const PLAN_MAIN = ['venues', 'decor', 'photo', 'catering', 'beauty', 'mehendi', 'haldi']; // 7 main categories + Others = 8 symmetrical tiles; none duplicated in Others
   let PL = null, LV = null;
@@ -588,7 +589,8 @@
   }
   function syncPlanBudget() { PL.budget = suggestBudget(PL.type, PL.guests, PL.locality); const b = $('#pl-budget'); if (b) b.value = PL.budget; }
   const planMark = on => `<i class="ck ${on ? 'on' : ''}">${ic(on ? 'check' : 'plus')}</i>`;
-  const planOthersList = () => D.CATEGORIES.filter(c => !PLAN_MAIN.includes(c.id));
+  const planAvailCats = () => PL && PL.type && D.EVENT_TYPE_CATEGORIES[PL.type] ? D.EVENT_TYPE_CATEGORIES[PL.type] : D.CATEGORIES.map(c => c.id);
+  const planOthersList = () => D.CATEGORIES.filter(c => !PLAN_MAIN.includes(c.id) && planAvailCats().includes(c.id));
   const planOthersSel = () => PL.cats.filter(id => !PLAN_MAIN.includes(id)).length;
   // A service card. Selecting it expands the photo in place: its top 5 partners (photo, name, rating, rate) appear on the
   // photo itself, followed by a "More" link that opens that service's full catalog. Nothing is added below the cards.
@@ -606,7 +608,7 @@
   const planOthersTileText = () => `<b>Others</b><span class="pc-sub">Spiritual, Kitty Party, Transport &amp; More</span><small>${planOthersList().length} more services${planOthersSel() ? ` · ${planOthersSel()} selected` : ''}</small>`;
   const planOthersTile = () => `<div class="plan-tile plan-tile-static"><button class="plan-cat plan-cat-glass plan-others-card" data-act="plan-tab" data-v="others"><div class="pc-top"><span class="cat-badge">${ic('dots')}</span><i class="ck go">${ic('chevronRight')}</i></div><span class="pc-nm">${planOthersTileText()}</span></button></div>`;
   const planTabs = () => `<button role="tab" aria-selected="${PL.view === 'main'}" class="${PL.view === 'main' ? 'on' : ''}" data-act="plan-tab" data-v="main">Main services</button><button role="tab" aria-selected="${PL.view === 'others'}" class="${PL.view === 'others' ? 'on' : ''}" data-act="plan-tab" data-v="others">Others <i>${planOthersList().length}</i>${planOthersSel() ? `<b>${planOthersSel()}</b>` : ''}</button>`;
-  const planCount = () => `${ic('sparkles')}<b>${PL.cats.length}</b> service${PL.cats.length === 1 ? '' : 's'} selected`;
+  const planCount = () => `${ic('sparkles')}<b>${PL.cats.length}</b> service${PL.cats.length === 1 ? '' : 's'} selected${PL.cats.length ? ' <button class="link-btn" data-act="plan-clear">Clear all</button>' : ''}`;
   // Partners (rate + rating only) for every selected service, shown under the cards.
   const ppPreview = v => v.menu
     ? `<span class="pp-menu">${ic('utensils')}${v.packages.map(p => `${esc(p.name)} ${menuCount(v, p.id, 'veg')}`).join(' · ')} food types</span>`
@@ -674,13 +676,12 @@
   }
   function openPlan(step) {
     const d = planDraft();
-    const s = Math.max(1, Math.min(3, +step || 1));
+    const s = Math.max(1, Math.min(2, +step || 1));
     if (s >= 2) d.cats.forEach(c => { if (!d.picks[c] || !partner(d.picks[c]) || partner(d.picks[c]).cat !== c) d.picks[c] = planSuggest(c)[0].id; });
     const still = !!$('#modal-root .modal');
     const keepScroll = still && PL.step === s ? $('#modal-root .modal').scrollTop : 0;
     d.step = s;
     const head = `<ol class="plan-steps">${PLAN_STEPS.map(([t, sub], i) => `<li class="${i + 1 === s ? 'cur' : i + 1 < s ? 'done' : ''}"><button data-act="plan" data-step="${i + 1}"><span class="n">${i + 1 < s ? ic('check') : i + 1}</span><span><b>${t}</b><small>${sub}</small></span></button></li>`).join('')}</ol>`;
-    const perPlateCats = d.cats.filter(c => D.PARTNERS.some(v => v.cat === c && v.perPlate));
     let body = '';
     if (s === 1) {
       body = `<h4 class="plan-h">What are you planning?</h4>
@@ -692,34 +693,23 @@
           <label class="field">Budget (₹)<input id="pl-budget" type="number" min="0" step="5000" data-change="pl-budget" value="${d.budget}"></label>
         </div>`;
     } else if (s === 2) {
+      const avail = planAvailCats(), mainFiltered = PLAN_MAIN.filter(id => avail.includes(id)), hasOthers = planOthersList().length > 0;
+      if (d.view === 'others' && !hasOthers) d.view = 'main';
       body = `<h4 class="plan-h">Which services do you need for your ${esc(d.type.toLowerCase())}?</h4>
         <p class="note" style="margin:-6px 0 0">${ic('info')}<span>Tap a service to pick VivahKart Verified partners near ${esc(d.locality === 'Delhi' ? 'New Delhi' : d.locality)} and select your package tier.</span></p>
-        <div class="plan-tabs" id="plan-tabs" role="tablist">${planTabs()}</div>
+        ${hasOthers ? `<div class="plan-tabs" id="plan-tabs" role="tablist">${planTabs()}</div>` : ''}
         ${d.view === 'main'
-          ? `<div class="plan-cats plan-cats-main">${PLAN_MAIN.map(id => planTile(catOf(id))).join('')}${planOthersTile()}</div>`
+          ? `<div class="plan-cats plan-cats-main">${mainFiltered.map(id => planTile(catOf(id))).join('')}${hasOthers ? planOthersTile() : ''}</div>`
           : `<div class="plan-cats plan-cats-oth">${planOthersList().map(planTile).join('')}</div>`}
         ${d.cats.includes('venues') ? `<p class="note">${ic('utensils')}<span>Venue prices are <b>per plate and include food</b>. Add Food &amp; Catering only for an outside caterer or extra live counters.</span></p>` : ''}
         <p class="plan-count" id="plan-count">${planCount()}</p>
         <div id="plan-panel" class="plan-panel">${planPanel()}</div>`;
-    } else {
-      const lines = planLines(), sub = lines.reduce((a, l) => a + l.price, 0), gst = Math.round(sub * GST), fp = feeParts(sub + gst), total = sub + gst + fp.total, adv = Math.round((sub + gst) * ADV);
-      body = `<h4 class="plan-h">Review &amp; send booking requests</h4>
-        <div class="callout"><span>${ic('calendarCheck')}</span><span><b>${esc(d.type)}</b> · ${fmtDate(d.date)} · ${d.guests} guests · ${esc(d.locality === 'Delhi' ? 'New Delhi' : d.locality)}${perPlateCats.length ? ` · ${dietLabel(d.diet)} menu` : ''}</span></div>
-        <div class="tbl-wrap"><table class="tbl plan-rv"><thead><tr><th>Service</th><th>Partner</th><th class="r">Amount</th></tr></thead><tbody>
-          ${lines.map(l => { const pk = planPkg(l.v); return `<tr><td><span class="rv-svc"><span class="rv-ph" ${bg(catOf(l.c).tile || catOf(l.c).img, 200)}></span>${esc(catOf(l.c).short)}</span></td><td><span class="rv-svc"><span class="rv-ph" ${bg(l.v.photos[0], 200)}></span><span><b>${esc(l.v.name)}</b> <span class="tier-pill tier-${esc(pk.id)}">${esc(pk.name)}</span><br><small>${esc(pk.name)} · ★ ${l.v.rating}${l.v.offer ? ` · ${l.v.offer}% off` : ''}</small>${l.v.perPlate ? `<br><small>${dietDot(d.diet)}${inr(l.unit)} per plate × ${d.guests} guests</small>` : ''}</span></span></td><td class="r">${inr(l.price)}</td></tr>`; }).join('')}
-          <tr><td colspan="2">GST on services (18%, illustrative)</td><td class="r">${inr(gst)}</td></tr>
-          <tr><td colspan="2">VivahKart platform fee (0.5%)</td><td class="r">${inr(fp.fee)}</td></tr>
-          <tr><td colspan="2">GST on platform fee (18%)</td><td class="r">${inr(fp.gst)}</td></tr>
-          <tr><td colspan="2"><b>Estimated total</b></td><td class="r"><b>${inr(total)}</b></td></tr></tbody></table></div>
-        <div class="care-line">${ic('medical')}<span><b>VivahKart Care included:</b> free priority medical help on your ${PL.type === 'Wedding' ? 'wedding' : 'event'} day (demo promise).</span></div>
-        ${queryField(d.query != null ? d.query : S.cart.query, 'pl')}
-        <div class="soft-note">${ic('heart')}<div><b>Nothing to pay right now.</b><p>We will first check your date with each partner and bring you their confirmations. Once they have said yes, you can secure your booking with a 25% advance (${inr(adv + fp.total)}, including the VivahKart platform fee). If a partner is not free on your date, we will help you find another one, and the rest of your booking carries on as planned.</p><small>The platform fee is 0.5% of your total value plus GST. It is collected once, with your first payment.</small></div></div>`;
     }
     const nextOk = s !== 2 || d.cats.length > 0;
     const foot = `<div class="plan-f">
       ${s > 1 ? `<button class="btn btn-ghost" data-act="plan" data-step="${s - 1}">← Back</button>` : '<span></span>'}
-      ${s < 3 ? `<button class="btn btn-primary" data-act="plan" data-step="${s + 1}" ${nextOk ? '' : 'disabled'}>Next: ${PLAN_STEPS[s][0]} ${ic('arrowRight')}</button>`
-        : `<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end"><button class="btn btn-gold" data-act="plan-book">Send Booking Requests ${ic('arrowRight')}</button></div>`}
+      ${s < 2 ? `<button class="btn btn-primary" data-act="plan" data-step="${s + 1}" ${nextOk ? '' : 'disabled'}>Next: ${PLAN_STEPS[s][0]} ${ic('arrowRight')}</button>`
+        : `<button class="btn btn-gold" data-act="plan-to-cart" ${nextOk ? '' : 'disabled'}>${ic('cart')} Add to Cart ${ic('arrowRight')}</button>`}
     </div>`;
     openModal('Start Planning', head + body + foot, { wide: true, still });
     if (keepScroll) $('#modal-root .modal').scrollTop = keepScroll;
@@ -1004,7 +994,8 @@
         ${v.perPlate || v.vegOnly ? `<div class="meta">${dietTags(v)}</div>` : ''}
         <div class="vfoot">
           <label class="cmp-check"><input type="checkbox" data-change="compare" value="${v.id}" ${S.compare.includes(v.id) ? 'checked' : ''}> Compare</label>
-          ${inCart(v.id) ? `<a class="btn btn-ghost btn-sm" href="#/cart">${ic('check')}In cart</a>` : `<a class="btn btn-primary btn-sm" href="#/partner/${v.id}">View</a>`}
+          ${inCart(v.id) ? `<a class="btn btn-ghost btn-sm" href="#/cart">${ic('check')}In cart</a>` : `<button class="btn btn-primary btn-sm" data-act="select-pkg-add" data-vid="${v.id}" data-pkg="${getPartnerSelection(v)}">${ic('cart')}Add to Cart</button>`}
+          <a class="btn btn-ghost btn-sm" href="#/partner/${v.id}">View</a>
         </div>
       </div></article>`;
   }
@@ -2833,7 +2824,7 @@
     const link = (k, val) => { const p = new URLSearchParams(q); val ? p.set(k, val) : p.delete(k); return `#/category/${id}?${p}`; };
     return `
     <section class="cat-banner" ${bg(c.img, 1600)}><div class="wrap">
-      <div class="crumbs"><a href="#/">Home</a>${ic('chevronRight')}<span>${esc(c.name)}</span></div>
+      <div class="crumbs"><button class="link-btn crumb-back" data-act="go-back" aria-label="Go back">${ic('arrowLeft')}Back</button>${ic('chevronRight')}<a href="#/">Home</a>${ic('chevronRight')}<span>${esc(c.name)}</span></div>
       <h1>${esc(c.name)}</h1>
       <div>Planning: <b>${esc(S.cart.event.type)}</b> · ${list.length} VivahKart Verified partners in Delhi NCR</div>
       <div class="chips">${c.subs.map(s => `<span class="chip">${esc(s)}</span>`).join('')}</div>
@@ -3480,8 +3471,6 @@
       'requests-sent': `Requests sent to ${n} partner${n === 1 ? '' : 's'}`,
       'partners-confirm': `${ok} of ${n} confirmed`,
       'see-my-event': `${ok} of ${n} confirmed. Your event preview is ready`,
-      conversation: 'Meeting with VivahKart completed',
-      blueprint: 'Blueprint approved',
       payment: 'Payment in progress',
       booked: 'All services booked'
     }[cur];
@@ -3495,9 +3484,7 @@
       card('partners-confirm', 'Partners confirm', `<p class="gate-p">${ok} of ${n} confirmed.</p>`),
       card('see-my-event', 'See My Event', seeMyEvent(ev)),
       journeyStage(ev) === 'see-my-event' || journeyOf(ev).visitRequested ? perkCard(ev) : '',
-      card('conversation', 'Conversation', hostCard(ev) + (gateOn(ev) ? gateBox(ev) : `<p class="gate-p">Your meeting with VivahKart is complete.</p>`)),
-      card('blueprint', 'Blueprint', blueprintCard(ev)),
-      card('payment', 'Payment', `<p class="gate-p">Pay your advance once the steps above are complete.</p><a class="btn btn-gold" href="#/checkout/${ev.id}">${ic('receipt')}Go to payment</a>`),
+      card('payment', 'Payment', `<p class="gate-p">Pay your advance once partners confirm.</p><a class="btn btn-gold" href="#/checkout/${ev.id}">${ic('receipt')}Go to payment</a>`),
       card('booked', 'Booked', ev.payments.length ? `<a class="btn btn-ghost" href="#/confirmed/${ev.id}">View confirmation</a>` : `<p class="gate-p">Your confirmation appears here after payment.</p>`)
     ].join('');
     return `<div class="wrap my-event">
@@ -3557,7 +3544,6 @@
     const pending = st.includes('awaiting');
     const payable = svcs.filter(s => svcStatus(s) === 'confirmed');
     const needQ = payable.some(x => !x.qConfirmed);
-    const gated = gateOn(ev) && !gateOf(ev).unlocked;
     const totalDue = payable.reduce((a, s) => a + svcTotal(s), 0);
     const totalPaid = payable.reduce((a, s) => a + (s.paid || 0), 0);
     const balanceRemaining = Math.max(0, totalDue - totalPaid);
@@ -3565,7 +3551,7 @@
     const advBase = payable.reduce((a, x) => a + Math.round(svcTotal(x) * ADV), 0), fp = ev.feePaid ? { fee: 0, gst: 0, total: 0 } : feeParts(totalDue);
     return `<div class="wrap">
       <div class="page-h"><h1>${ic('receipt')} Checkout summary</h1><p>${esc(ev.name)} · ${fmtDate(ev.date)} · ${ev.guests} guests · ${esc(ev.locality)} · Booking ID ${ev.id}</p></div>
-      <div class="two-col${gated && !pending && payable.length && !needQ ? ' gated' : ''}">
+      <div class="two-col">
         <div>
           <div class="box"><h2>Partner confirmations</h2>
             ${unavail.length ? `<div class="avail warn" style="margin-bottom:12px">${ic('alert')}<span><b>${esc(unavail.map(s => partner(s.partnerId).name).join(', '))}</b> ${unavail.length > 1 ? 'are' : 'is'} fully booked on your date. The rest of your booking continues as planned.</span></div>` : ''}
@@ -3584,8 +3570,7 @@
             ${pending ? `<div class="avail warn">${ic('clock')}<span>Waiting for every partner to confirm. Payment opens once they respond.</span></div>` : ''}
             ${!pending && !payable.length ? `<div class="avail">${ic('check')}<span>Nothing to pay right now.</span></div><a class="btn btn-ghost btn-block" href="#/bookings/${ev.id}/services">Go to My Bookings</a>` : ''}
             ${!pending && payable.length && needQ ? `<div class="qgate">${ic('message')}<div><b>Please review your partners' replies</b><p>Your dates are confirmed. Read each reply on the left, and when you are happy, confirm to open payment.</p>${payable.map(x => `<div class="qg-row"><b>${esc(partner(x.partnerId).name)}</b><span>${esc(x.reply || 'Your date is confirmed.')}</span></div>`).join('')}</div></div><button type="button" class="btn btn-gold btn-block" data-act="confirm-queries" data-ev="${ev.id}">Confirm and continue to payment ${ic('arrowRight')}</button>` : ''}
-            ${!pending && payable.length && !needQ && gated ? gateBox(ev) : ''}
-            ${!pending && payable.length && !needQ && !gated ? `
+            ${!pending && payable.length && !needQ ? `
               ${payable.map(s => { const v = partner(s.partnerId), pk = pkgOf(v, s.pkg); return `<div class="sum-row"><span>${esc(v.name)} <span class="tier-pill tier-${esc(pk.id)}">${esc(pk.name)}</span></span><span>${inr(svcTotal(s))}</span></div>`; }).join('')}
               <div class="sum-row" style="border-top:1px solid var(--line);margin-top:6px;padding-top:10px"><span>Cart total value</span><span>${inr(totalDue)}</span></div>
               ${totalPaid > 0 ? `<div class="sum-row" style="color:var(--green)"><span>Previously paid</span><span>- ${inr(totalPaid)}</span></div>` : ''}
@@ -4114,6 +4099,7 @@
   }
 
   const ACT = {
+    'go-back'() { history.back(); },
     toast(el) { toast(el.dataset.msg || 'Done', 'check'); },
     'close-toast'(el) { closeModal(); toast(el.dataset.msg || 'Done', 'check'); },
     'biz-pick-file'() { const i = $('#biz-file-inp'); if (i) i.click(); },
@@ -4666,12 +4652,22 @@
     },
     plan(el) {
       readPlanInputs();
-      const step = +el.dataset.step;
-      if (step > 2 && !planDraft().cats.length) { toast('Pick at least one service first', 'alert'); return openPlan(2); }
-      openPlan(step);
+      openPlan(+el.dataset.step);
     },
     'plan-tab'(el) { PL.view = el.dataset.v; openPlan(2); },
-    'plan-type'(el) { readPlanInputs(); const was = PL.type; PL.type = el.dataset.type; if (PL.type !== was) { PL.guests = GUEST_DEFAULT[PL.type] || 100; PL.gc = false; PL.budget = suggestBudget(PL.type, PL.guests, PL.locality); PL.bm = false; } openPlan(1); },
+    'plan-clear'() { PL.cats = []; PL.picks = {}; PL.pkgs = {}; openPlan(2); },
+    'plan-to-cart'() { readPlanInputs(); const n = planToCart(); closeModal(); toast(`${n} service${n === 1 ? '' : 's'} added to cart`, 'ok'); go('cart'); },
+    'plan-type'(el) {
+      readPlanInputs(); const was = PL.type; PL.type = el.dataset.type;
+      if (PL.type !== was) {
+        PL.guests = GUEST_DEFAULT[PL.type] || 100; PL.gc = false; PL.budget = suggestBudget(PL.type, PL.guests, PL.locality); PL.bm = false;
+        const avail = planAvailCats();
+        PL.cats = PL.cats.filter(c => avail.includes(c));
+        Object.keys(PL.picks).forEach(c => { if (!avail.includes(c)) { delete PL.picks[c]; if (PL.pkgs) delete PL.pkgs[c]; } });
+        if (PL.view === 'others' && !planOthersList().length) PL.view = 'main';
+      }
+      openPlan(1);
+    },
     // Selecting a service updates the page in place (no re-render), so nothing blinks.
     'plan-cat'(el) {
       const c = el.dataset.cat, on = !PL.cats.includes(c);
