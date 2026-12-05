@@ -603,7 +603,7 @@ button.chip:hover { border-color: var(--lav-300); }
   .plan-cats { grid-template-columns: 1fr 1fr; gap: 10px; }
   .plan-cats .pc-nm { font-size: 13px; padding: 8px 10px; }
   .rv-ph { width: 32px; height: 32px; }
-  .plan-f .btn { flex: 1; min-height: 44px; }
+  .plan-f .btn { flex: 1; min-height: 44px; min-width: 0; white-space: normal; text-align: center; line-height: 1.25; }
   .cat-grid { grid-template-columns: repeat(2, 1fr); }
   .journey .screen { height: 250px; }
   .journey .scr-body { padding: 16px 5px 4px; gap: 4px; }
@@ -3967,6 +3967,7 @@ body.immersive-theme .note svg.i { color: #f7c548; }
 .modal.hero-modal .tbl-wrap { background: rgba(23, 11, 59, 0.62); border-color: rgba(247, 197, 72, 0.28); }
 .modal.hero-modal .tbl th { background: rgba(74, 34, 176, 0.50); color: #f7c548; border-color: rgba(247, 197, 72, 0.22); }
 .modal.hero-modal .tbl td { border-color: rgba(247, 197, 72, 0.18); color: #ffffff; }
+.modal.hero-modal .po-p { color: #f7c548; }
 .modal.hero-modal .plan-steps,
 .modal.hero-modal .plan-f,
 .modal.hero-modal .lv-act {

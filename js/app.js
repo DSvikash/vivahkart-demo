@@ -920,7 +920,7 @@
   /* ---------- header / footer / tabbar ---------- */
   function header() {
     const r = route(); const p0 = r.parts[0] || '';
-    const isBiz = p0 === 'business' || p0 === 'business-dashboard' || p0 === 'partner-dashboard';
+    const isBiz = (p0 === 'business' || p0 === 'business-dashboard' || p0 === 'partner-dashboard') && !!(S.business && S.business.auth);
     const hdrEl = $('#site-header'), ftrEl = $('#site-footer'), tabEl = $('#tabbar'), dockEl = $('#dock-root'), fabEl = $('#chat-fab');
     if (isBiz) {
       if (hdrEl && hdrEl.style) hdrEl.style.display = 'none';
@@ -1402,6 +1402,10 @@
     return partner(bizId) || partner('royal-banquet');
   }
 
+  // Shown instead of the portal when no business is logged in (e.g. after "Log out business").
+  function pageBusinessGate() {
+    return `<div class="wrap"><div class="empty" style="padding:70px 20px">${ic('store')}<h2 style="color:var(--plum-900);margin:0 0 6px">VivahKart Business Portal</h2><p>Log in with your registered mobile number to manage listings, bookings and payouts.</p><button class="btn btn-primary" data-act="business-login">${ic('store')}Business login</button></div></div>`;
+  }
   function pageBusinessPortal(subpage = 'dashboard', q = new URLSearchParams()) {
     const v = getBizVenue();
     if (!S.business) S.business = { auth: null, photos: {} };
@@ -3951,7 +3955,7 @@
     else if (p0 === 'partners') html = pagePartners(r.q);
     else if (p0 === 'offers') html = pageOffers();
     else if (p0 === 'wishlist') html = pageWishlist();
-    else if (p0 === 'business' || p0 === 'business-dashboard' || p0 === 'partner-dashboard') html = pageBusinessPortal(p0 === 'business' ? (p1 || 'dashboard') : 'dashboard', r.q);
+    else if (p0 === 'business' || p0 === 'business-dashboard' || p0 === 'partner-dashboard') html = (S.business && S.business.auth) ? pageBusinessPortal(p0 === 'business' ? (p1 || 'dashboard') : 'dashboard', r.q) : pageBusinessGate();
     else if (p0 === 'concierge') html = pageConcierge(p1);
     else html = notFound();
     const isCatView = ['category', 'categories', 'partners', 'mandir'].includes(p0);

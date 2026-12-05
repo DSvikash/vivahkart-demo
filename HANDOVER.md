@@ -1,9 +1,9 @@
 # VivahKart — Complete Technical Handover
 
 **Date:** 05 December 2026  
-**Live Deployment URL:** https://dsvikash.github.io/vivahkart-demo/ (cache tag `?v=66`)  
+**Live Deployment URL:** https://dsvikash.github.io/vivahkart-demo/ (cache tag `?v=68`)  
 **Git Repository:** https://github.com/DSvikash/vivahkart-demo (`main` branch)  
-**Project Status:** Browser-only interactive concept demo (`v=66`), verified across Desktop (`1280×800`) and Mobile (`375×812` / `393×852`), zero external backend connected.
+**Project Status:** Browser-only interactive concept demo (`v=68`), verified across Desktop (`1280×800`) and Mobile (`375×812` / `393×852`), zero external backend connected.
 
 ---
 
@@ -37,15 +37,15 @@
 - **Workspace Root (`ShaadiKart_Project/`):** Contains canonical plans (`02_Plans/`), research (`03_Research/`), visual references (`01_References/`), AI workspace rules (`AGENTS.md`, `CLAUDE.md`, `PROJECT_INDEX.md`), `HANDOVER.md`, and the production web repository `04_Website/vivahkart-demo/`.
 - **Note on `04_Website/frappe-builder/`:** An untouched clone of `https://github.com/frappe/builder.git` stored alongside `vivahkart-demo`. It is **not** imported or referenced by `vivahkart-demo` and is excluded from the web deployment.
 - **Core App Files (`04_Website/vivahkart-demo/`):**
-  - `index.html` — Entry shell, fonts, cache-busted asset tags (`?v=66`), `#site-header`, `#app`, `#site-footer`, `#tabbar`, `#modal-root`, `#toast-root`, `#demo-dock`.
+  - `index.html` — Entry shell, fonts, cache-busted asset tags (`?v=68`), `#site-header`, `#app`, `#site-footer`, `#tabbar`, `#modal-root`, `#toast-root`, `#demo-dock`.
   - `css/styles.css` — Full design system (royal purple `#2D1B69` / `#170b3b`, warm gold `#F5A623` / `#F7C548`, Business Portal SaaS styling, frosted hero-modal glassmorphism, responsive breakpoints).
-  - `js/data.js` — All 16 categories, 56 partners across Delhi NCR (`PARTNERS`), per-plate menus, `VENUE_ANCHORS` 3-stage photo sets, `DECOR_PROFILES`, `LIB` photo tag map, `BRAND` config, `MANDIRS` public data, `SEED_ROYAL_PHOTOS` (50 Business Portal photos).
+  - `js/data.js` — All 16 categories, 57 partners across Delhi NCR (`PARTNERS`), per-plate menus, `VENUE_ANCHORS` 3-stage photo sets, `DECOR_PROFILES`, `LIB` photo tag map, `BRAND` config, `MANDIRS` public data, `SEED_ROYAL_PHOTOS` (50 Business Portal photos).
   - `js/app.js` — State/seed engine, hash router (`route()`), all 17 customer routes, 10 Business Portal views, 3-Step Event Planner modal (`openPlan`), Partner Quick-View (`openLayer`), Lightbox, Demo Dock (`WhatsApp` + `Concierge` + `CLOCK`), rule-based Chat Assistant, and action/form/change delegation (`ACT`, `FORMS`, `CHANGE`).
   - `img/hero-mandap.jpg` — Homepage Hero chandelier mandap backdrop (also reused across hero-themed modals and category/subcategory views).
   - `img/business-bg.jpg` — Business Portal hero backdrop.
   - `img/brand/logo-mark.svg` — VivahKart brand mark icon + `img/brand/README.md` swap guide.
-  - `img/photo-*.jpg` — 75 local bundled photographs (zero external runtime image fetches).
-  - `test-*.js` — 12 standalone Node automated regression scripts.
+  - `img/photo-*.jpg` — 74 local bundled photographs (zero external runtime image fetches). `test-assets.js` fails if any referenced photo id has no file here.
+  - `test-*.js` — 13 standalone Node regression scripts (static source and data checks run in Node with a mocked DOM; they do not drive a real browser).
 
 ---
 
@@ -143,7 +143,8 @@
 ### E. Demo Credentials
 - **Customer Login:** Any 10-digit mobile number -> Demo OTP: **`1234`**
 - **Business Portal Login:** `Business Login` (footer) or Login Modal `Business` tab -> Any 10-digit mobile number -> Demo OTP: **`1234`**
-- **Concierge Unlock:** `Demo Mode` pill in header (or WhatsApp FAB dock) -> `Concierge` tab (no separate password; Staff Login tab was intentionally retired)
+- **Concierge Unlock:** `Demo Mode` pill in header (or WhatsApp FAB dock) -> `Concierge` tab. The `#/concierge` route still has a Staff login (any listed staff member, passcode **`1234`**, prefilled).
+- **Business Portal session:** the demo seed starts logged in as Royal Banquet. After `Log out business`, the portal routes show a Business login gate.
 - **Demo Helpline:** `5432112345` | **Demo Support Email:** `help@vivahkart.com`
 
 ---
@@ -177,7 +178,7 @@ for f in test-*.js; do echo "=== $f ==="; node "$f" || exit 1; done
 ### Current Live Hosting & Redeploy / Disconnect
 - **Live Hosting:** GitHub Pages from public repository `https://github.com/DSvikash/vivahkart-demo` (`main` branch, root `/`).
 - **Live URL:** https://dsvikash.github.io/vivahkart-demo/
-- **Redeploy:** Bump `?v=66` -> `?v=67` in `index.html`, push to `origin main` (GitHub Pages auto-publishes within ~30-60 seconds).
+- **Redeploy:** Bump `?v=68` -> `?v=69` in `index.html`, push to `origin main` (GitHub Pages auto-publishes within ~30-60 seconds).
 - **Alternate Deploy (Vercel):** `vercel.json` is included; run `npx vercel --prod` from `vivahkart-demo/`.
 - **Disconnect Live URL:** Go to https://github.com/DSvikash/vivahkart-demo/settings/pages -> Source -> `None`, or set repository visibility to Private / delete repo.
 
@@ -185,7 +186,7 @@ for f in test-*.js; do echo "=== $f ==="; node "$f" || exit 1; done
 
 ## 5. Honest Status & Known Issues Log
 
-### Working & Verified (`v=66`)
+### Working & Verified (`v=68`)
 - Homepage clean light `.sheet` theme restored with `"Plan your event in 3 easy steps"`, zero `"Add to Cart"` inside Hero/Planner, crisp Featured Partners, and `100%` VivahKart naming (`0` `ShaadiKart` strings).
 - Separated **Mehendi** (`Bridal & Guest Henna Artists`, 3 partners) and **Haldi** (`Haldi Decor, Floral Jewelry & Ceremony Setup`, 3 partners) in both Homepage `"What are you planning?"` and Event Planner Step 2, with `0` duplicates in `"Others"`.
 - Compact `44×44px` icon badges (`32px` Desktop / `28px` Mobile icons) inside symmetrical 4-col Desktop / 2-col Mobile (`12px` gap) category grids.
@@ -195,8 +196,8 @@ for f in test-*.js; do echo "=== $f ==="; node "$f" || exit 1; done
 
 ### Known Issues & Remaining Launch Blockers
 1. **Static Demo Only (No Backend / Database / Live Auth / Payments):** All persistence is browser-local (`localStorage` key `vivahkart-demo-v3`). Real OTP verification, database storage, partner notification webhooks, and Razorpay/Cashfree payment processing must be wired before launch.
-2. **Hero Background Scaling on Tall Scrolled Modals (`css/styles.css`):** `.modal.hero-modal` sets `background-image` (`url('../img/hero-mandap.jpg')`) directly on the scrollable `.modal` element. In tall expanded dialogs (e.g., Step 2 with expanded partner cards), the background image stretches across the full scrollable box height rather than staying fixed to the modal viewport on mobile Safari. Refactoring `.modal` into an outer visual wrapper + inner scroll container solves this cleanly.
-3. **Legacy Direct Cart Flow Still Exists Outside Planner (`#/partner/:id` & `#/cart`):** While `"Add to Cart"` was removed from Home Hero and Event Planner Step 3, Partner Detail pages (`#/partner/:id`) still expose `"Add package to cart"` -> `#/cart` -> `"Send booking requests"`. Decide pre-launch whether to keep both paths or unify `#/partner/:id` around direct `"Request Booking"`.
-4. **Business Portal Mock Bookings vs Customer Bookings (`js/app.js`):** Business Portal views (`BIZ.bookings`, `VKB#...`) display seeded mock rows and only live-sync **Photo Curation (`S.business.photos`)** with customer pages; newly submitted customer `VK-EV-xxxxx` requests do not yet dynamically populate Business Portal's Bookings table.
-5. **Test Suite Relative CWD Expectation:** `test-e2e-journey.js` reads `'04_Website/vivahkart-demo/js/data.js'` relative to the workspace root, whereas the other 11 `test-*.js` scripts resolve from `04_Website/vivahkart-demo/` via `__dirname`. Standardize path resolution (`path.join(__dirname, ...)`) in `test-e2e-journey.js` when migrating to CI.
-6. **Production Compliance / Brand Blockers (`PROJECT_INDEX.md`):** Domain/trademark clearance for VivahKart, selection of the exact Delhi NCR pilot micro-market, replacing illustrative Unsplash photos in `img/` with partner-verified/licensed media, and onboarding real Arya Samaj Mandir listings (currently marked non-bookable `Public info`).
+2. **Hero Background Scaling on Tall Scrolled Modals (`css/styles.css`):** `.modal.hero-modal` sets `background-image` (`url('../img/hero-mandap.jpg')`) directly on the scrollable `.modal` element. In tall expanded dialogs (e.g., Step 2 with expanded partner cards), the background image stretches across the full scrollable box height rather than staying fixed to the modal viewport on mobile Safari. Refactoring `.modal` into an outer visual wrapper + inner scroll container solves this cleanly. (Audit 5 Dec 2026: not reproducible in headless Chromium on an iPhone 13 viewport; still unverified on real iOS Safari.)
+3. **Dual Booking Paths (`#/partner/:id` & `#/cart` vs. 3-Step Planner):** Partner Detail pages no longer say "Add package to cart"; the `Select <tier> · ₹…` button adds the package to `S.cart` silently (only a toast confirms). Planner Step 3 then shows and sends those cart items together with the planner picks, and every planner send creates a **new** `VK-EV-xxxxx` event (there is no "add to existing event"). Decide pre-launch whether to keep both paths.
+4. **Business Portal Mock Bookings vs Customer Bookings (`js/app.js`):** Business Portal views (`BIZ.bookings`, `VKB#...`, dated Nov 2025 to Jan 2026) display seeded mock rows and only live-sync **Photo Curation (`S.business.photos`)** with customer pages; newly submitted customer `VK-EV-xxxxx` requests do not yet populate the Bookings table.
+5. **Seeded Demo Event Visible to Every Customer:** A new customer sees the seeded `Priya & Arjun Wedding` (`VK-EV-24871`) in My Bookings alongside their own events.
+6. **Production Compliance / Brand Blockers (`PROJECT_INDEX.md`):** Domain/trademark clearance for VivahKart, selection of the exact Delhi NCR pilot micro-market, replacing illustrative Unsplash photos in `img/` with partner-verified/licensed media (the UI currently labels these stock photos "VivahKart Verified", "Inspected on-site by VivahKart specialists" and "authentic property verified on-site", which must not ship as-is), and onboarding real Arya Samaj Mandir listings (currently marked non-bookable `Public info`).
