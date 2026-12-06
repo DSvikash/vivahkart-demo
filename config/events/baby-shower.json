@@ -1,0 +1,109 @@
+{
+  "id": "baby-shower",
+  "slug": "baby-shower",
+  "label": "Baby Shower",
+  "shortLabel": "Baby Shower",
+  "subtitle": "Godh Bharai, Pastel High-Tea & Nursery Decor",
+  "tagline": "Soft pastel floral tables, welcoming Godh Bharai rituals, macarons & cozy family seating.",
+  "locked": false,
+  "sortOrder": 6,
+  "tilePhoto": "baby-shower",
+  "heroPhoto": "baby-shower",
+  "defaultGuests": 60,
+  "perGuestBudget": 1350,
+  "guestRanges": [[20, 40], [40, 80], [80, 140], [140, 220]],
+  "theme": {
+    "primary": "#0F766E",
+    "secondary": "#EC4899",
+    "accent": "#FDE68A",
+    "heroGradient": "linear-gradient(135deg, rgba(15,118,110,.82), rgba(190,24,93,.68))",
+    "cardOverlay": "linear-gradient(180deg, rgba(19,78,74,.06) 0%, rgba(19,78,74,.86) 100%)",
+    "surfaceTint": "rgba(240,253,250,.94)",
+    "badgeBg": "#14B8A6",
+    "badgeText": "#FFFFFF"
+  },
+  "mainCategories": ["decor", "venues", "catering", "photo", "invites", "entertainment"],
+  "otherCategories": ["beauty", "spiritual", "furniture", "planner"],
+  "categoryOverrides": {
+    "decor": {
+      "name": "Pastel Balloon Garlands & Godh Bharai",
+      "short": "Pastel Decor",
+      "sub": "Soft Florals, Baby Blocks, Oh Baby Neon & Jhulas",
+      "tilePhoto": "baby-shower",
+      "heroPhoto": "baby-shower",
+      "subs": [
+        { "name": "Pastel floral & table scapes", "photo": "baby-shower" },
+        { "name": "Balloon & floral", "photo": "photo-1530103862676-de8c9debad1d" },
+        { "name": "Maternity photo corners", "photo": "photo-1769812343353-ae6ca1250bc2" }
+      ]
+    },
+    "catering": {
+      "name": "High-Tea, Cupcakes & Family Lunch",
+      "short": "High-Tea Food",
+      "sub": "Artisan Macarons, Warm Chaat & Traditional Sweet Boxes",
+      "tilePhoto": "photo-1558301211-0d8c8ddee6ec",
+      "heroPhoto": "food-desserts",
+      "subs": [
+        { "name": "High-tea & macaron towers", "photo": "photo-1558301211-0d8c8ddee6ec" },
+        { "name": "Vegetarian lunch spread", "photo": "food-main-course" },
+        { "name": "Baby announcement mithai", "photo": "food-mithai" }
+      ]
+    }
+  },
+  "partners": [
+    {
+      "id": "baby-pastel-bloom",
+      "cat": "decor",
+      "name": "Little Cloud Pastel & Godh Bharai Decor",
+      "area": "Vasant Vihar",
+      "locality": "Delhi",
+      "rating": 4.9,
+      "reviews": 73,
+      "basePrice": 22000,
+      "unit": "per event",
+      "photos": ["baby-shower", "photo-1530103862676-de8c9debad1d", "photo-1769812343353-ae6ca1250bc2"],
+      "includes": ["Sage, blush & cream balloon arch", "Mum-to-be floral throne", "Custom welcome signage & blocks", "Fresh table bud vases"],
+      "packages": [
+        { "id": "silver", "name": "Silver", "price": 22000, "desc": "Pastel balloon arch, welcome easel & mum-to-be floral chair" },
+        { "id": "gold", "name": "Gold", "price": 38000, "desc": "Full dessert table styling, neon sign & floral tea centerpieces" },
+        { "id": "platinum", "name": "Platinum", "price": 64000, "desc": "Curated boutique conservatory setup, custom props & wishing tree" }
+      ]
+    },
+    {
+      "id": "baby-conservatory",
+      "cat": "venues",
+      "name": "Gardenia Conservatory & High-Tea Lounge",
+      "area": "DLF Phase 4",
+      "locality": "Gurugram",
+      "rating": 4.8,
+      "reviews": 62,
+      "basePrice": 58000,
+      "unit": "per afternoon",
+      "photos": ["baby-shower", "photo-1653821355736-0c2598d0a63e", "photo-1542665952-14513db15293"],
+      "includes": ["Daylight glass garden hall", "Pastel linen dining tables", "Curated high-tea & lunch menu", "Private mom-to-be resting room"],
+      "packages": [
+        { "id": "silver", "name": "Silver", "price": 58000, "desc": "Up to 45 guests, 4-hour sunlit conservatory + afternoon high-tea" },
+        { "id": "gold", "name": "Gold", "price": 96000, "desc": "Up to 80 guests, garden veranda + gourmet satvik lunch & mocktails" },
+        { "id": "platinum", "name": "Platinum", "price": 148000, "desc": "Up to 140 guests, exclusive estate + dessert bar & live acoustic host" }
+      ]
+    },
+    {
+      "id": "baby-sugarbloom-tea",
+      "cat": "catering",
+      "name": "SugarBloom High-Tea & Dessert Studio",
+      "area": "Hauz Khas",
+      "locality": "Delhi",
+      "rating": 4.8,
+      "reviews": 55,
+      "basePrice": 36000,
+      "unit": "40 guests",
+      "photos": ["photo-1558301211-0d8c8ddee6ec", "food-desserts", "baby-shower"],
+      "includes": ["Pastel tier cake & themed cupcakes", "Finger sandwiches & warm savories", "Flower-infused iced teas", "Ceramic high-tea stands"],
+      "packages": [
+        { "id": "silver", "name": "Silver", "price": 36000, "desc": "Up to 40 guests: welcome teas, cupcakes & savory afternoon platters" },
+        { "id": "gold", "name": "Gold", "price": 62000, "desc": "Up to 80 guests: custom celebration cake + hot satvik lunch spread" },
+        { "id": "platinum", "name": "Platinum", "price": 98000, "desc": "Up to 120 guests: macaron tower, live crepe & chaat bars + takeaway hampers" }
+      ]
+    }
+  ]
+}

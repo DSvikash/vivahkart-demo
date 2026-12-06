@@ -4535,6 +4535,441 @@ body.immersive-theme .callout.gold {
   }
 }
 
+/* ==========================================================================
+   MULTI-EVENT ARCHITECTURE & VISUAL-FIRST SYSTEM (v73)
+   ========================================================================== */
+
+/* Web Design Guidelines compliance: focus visibility, modal overscroll lock, touch responsiveness */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2.5px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.modal,
+.layer,
+.dock-panel {
+  overscroll-behavior: contain;
+}
+
+button,
+a,
+[data-act] {
+  touch-action: manipulation;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Module 1: Homepage & Step 1 10-Tile Symmetric Grid (5x2 Desktop / 2x5 Mobile) */
+.pop-grid.pop-grid-10 {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 14px;
+}
+.evt-pill-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+}
+.modal.hero-modal .event-types.event-types-10 {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+}
+
+/* Module 2 & 3: Dedicated Event Pages (Visual-First, Zero Dead-White) */
+.evt-page {
+  min-height: 70vh;
+  background: radial-gradient(circle at top right, var(--evt-secondary, #53258A) 0%, var(--evt-primary, #2B1055) 58%, #16092d 100%);
+  color: #fff;
+  padding-bottom: 40px;
+}
+.evt-hero {
+  position: relative;
+  background-size: cover;
+  background-position: center;
+}
+.evt-hero-ov {
+  background: var(--evt-grad, linear-gradient(135deg, rgba(24, 8, 48, 0.88), rgba(83, 37, 138, 0.78)));
+  padding: 26px 0 32px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+}
+.evt-hero-in .crumbs {
+  color: rgba(255, 255, 255, 0.84);
+  margin-bottom: 14px;
+}
+.evt-hero-in .crumbs a {
+  color: #fff;
+}
+.evt-hero-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+.evt-hero-head h1 {
+  margin: 10px 0 6px;
+  font-size: clamp(28px, 4vw, 44px);
+  line-height: 1.1;
+  color: #fff;
+  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.35);
+}
+.evt-tagline {
+  margin: 0;
+  max-width: 680px;
+  color: rgba(255, 255, 255, 0.92);
+  font-size: 15.5px;
+}
+.evt-hero-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.evt-hero-actions .btn-ghost {
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.32);
+}
+.evt-details-card {
+  margin-top: 20px;
+  padding: 14px 16px;
+  border-radius: 18px;
+  background: rgba(15, 23, 42, 0.56);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 1fr 1fr 1fr auto;
+  gap: 10px;
+  align-items: end;
+}
+.evt-details-card .field {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.92);
+  font-size: 12px;
+  font-weight: 600;
+}
+.evt-details-card .field span {
+  display: block;
+  margin-bottom: 4px;
+}
+.evt-details-card input,
+.evt-details-card select {
+  background: rgba(255, 255, 255, 0.96);
+  color: #161029;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 10px;
+  padding: 9px 10px;
+  min-height: 40px;
+  width: 100%;
+}
+.evt-save-btn {
+  min-height: 40px;
+  white-space: nowrap;
+}
+
+.evt-body {
+  padding-top: 24px;
+}
+.evt-sec {
+  margin-bottom: 34px;
+}
+.evt-sec .sec-h {
+  margin-bottom: 14px;
+}
+.evt-sec .sec-h .pill-h {
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  backdrop-filter: blur(8px);
+}
+.evt-sec .sec-h > span:not(.tag) {
+  color: rgba(255, 255, 255, 0.88);
+  font-size: 13px;
+}
+.evt-sec .sec-h > .tag {
+  background: var(--evt-badge, #F5A623);
+  color: var(--evt-badge-fg, #1D0E36);
+  border: 0;
+  font-weight: 700;
+}
+.evt-sec .sec-h .view-all {
+  color: var(--evt-accent, #F5A623);
+}
+
+/* Visual Subcategory Strip inside Event Pages */
+.evt-sub-strip {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+/* Full-Bleed Photographic Category Cards (Zero Dead-White) */
+.evt-cat-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.evt-cat-grid-sm {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.evt-cat-card {
+  position: relative;
+  border-radius: 18px;
+  overflow: hidden;
+  min-height: 270px;
+  background-size: cover;
+  background-position: center;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.evt-cat-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.42);
+}
+.ecc-overlay {
+  position: relative;
+  height: 100%;
+  min-height: 270px;
+  padding: 16px;
+  background: var(--evt-overlay, linear-gradient(180deg, rgba(16, 8, 34, 0.14) 0%, rgba(16, 8, 34, 0.92) 100%));
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+}
+.ecc-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.ecc-ic {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
+}
+.ecc-cnt {
+  background: rgba(15, 23, 42, 0.72);
+  color: #fff;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 600;
+  backdrop-filter: blur(6px);
+}
+.ecc-body h3 {
+  margin: 0 0 4px;
+  font-size: 19px;
+  line-height: 1.2;
+}
+.ecc-body h3 a {
+  color: #fff;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.65);
+}
+.ecc-body p {
+  margin: 0 0 10px;
+  font-size: 12.5px;
+  color: rgba(255, 255, 255, 0.9);
+  line-height: 1.35;
+}
+.ecc-subs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+.ecc-sub-pill {
+  font-size: 11px;
+  font-weight: 600;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  padding: 4px 9px;
+  border-radius: 999px;
+  backdrop-filter: blur(6px);
+  transition: background 0.15s;
+}
+.ecc-sub-pill:hover {
+  background: rgba(255, 255, 255, 0.3);
+}
+.ecc-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.ecc-from {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--evt-accent, #F5A623);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Other / More Events Special Occasions Grid */
+.evt-other-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+.evt-other-card {
+  position: relative;
+  border-radius: 16px;
+  min-height: 170px;
+  overflow: hidden;
+  background-size: cover;
+  background-position: center;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  display: flex;
+  align-items: flex-end;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+}
+.eoc-ov {
+  width: 100%;
+  padding: 28px 16px 14px;
+  background: linear-gradient(180deg, rgba(15, 23, 42, 0) 0%, rgba(15, 23, 42, 0.92) 72%);
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.eoc-ov b { font-size: 16px; }
+.eoc-ov small { font-size: 12px; color: rgba(255, 255, 255, 0.86); }
+.eoc-cta { margin-top: 4px; font-size: 12px; font-weight: 700; color: var(--evt-accent, #F5A623); display: inline-flex; align-items: center; gap: 4px; }
+
+/* Inline Partner Card Package Selector (Silver / Gold / Platinum) */
+.vcard-tiers {
+  display: flex;
+  gap: 6px;
+  margin: 8px 0 6px;
+  flex-wrap: wrap;
+}
+.vt-pill {
+  flex: 1 1 auto;
+  min-height: 32px;
+  padding: 4px 8px;
+  border-radius: 8px;
+  border: 1px solid rgba(74, 34, 176, 0.22);
+  background: rgba(244, 240, 252, 0.9);
+  color: #2b1055;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  text-align: center;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+.vt-pill:hover {
+  border-color: #7c3aed;
+}
+.vt-pill.on {
+  background: linear-gradient(135deg, #4a22b0, #7c3aed);
+  color: #fff;
+  border-color: #4a22b0;
+  box-shadow: 0 3px 10px rgba(74, 34, 176, 0.25);
+}
+.vt-pill.vt-gold.on {
+  background: linear-gradient(135deg, #b45309, #f59e0b);
+  border-color: #b45309;
+  color: #1c1003;
+}
+.vt-pill.vt-platinum.on {
+  background: linear-gradient(135deg, #1e293b, #0f172a);
+  border-color: #f5a623;
+  color: #fde68a;
+}
+
+/* Sticky Event Cart & Direct Payment Bar */
+.evt-cart-bar {
+  position: sticky;
+  bottom: 12px;
+  z-index: 30;
+  margin-top: 10px;
+}
+.evt-cart-in {
+  padding: 12px 18px;
+  border-radius: 16px;
+  background: rgba(24, 10, 50, 0.94);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(245, 166, 35, 0.45);
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  color: #fff;
+}
+.evt-cart-in b { display: block; font-size: 14.5px; }
+.evt-cart-in small { color: rgba(255, 255, 255, 0.85); font-size: 12.5px; }
+.evt-cart-in .btn-ghost {
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+@media (max-width: 1080px) {
+  .pop-grid.pop-grid-10 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .evt-details-card {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .evt-cat-grid,
+  .evt-cat-grid-sm,
+  .evt-other-grid,
+  .evt-sub-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 768px) {
+  .pop-grid.pop-grid-10,
+  .modal.hero-modal .event-types.event-types-10 {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+  }
+  .evt-details-card,
+  .evt-cat-grid,
+  .evt-cat-grid-sm,
+  .evt-other-grid {
+    grid-template-columns: 1fr;
+  }
+  .evt-sub-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .evt-hero-ov {
+    padding: 18px 0 22px;
+  }
+  .evt-cat-card,
+  .ecc-overlay {
+    min-height: 235px;
+  }
+  .evt-cart-bar {
+    bottom: 72px;
+  }
+}
+
+
 
 
 

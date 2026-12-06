@@ -256,25 +256,35 @@ S_GLOBAL.cart.items = [];
 global.window.VK_APP.openPlan(1);
 const pl1 = global.window.VK_APP.getPL();
 assert.strictEqual(pl1.step, 1, 'Planner must be on Step 1');
-assert.strictEqual(global.window.VK_DATA.EVENT_TYPES.length, 8, 'Step 1 must have 8 event types');
-assert.ok(modalContent.includes('data-type="Haldi & Mehendi"'), 'Step 1 must display Haldi & Mehendi event card');
+assert.strictEqual(global.window.VK_DATA.EVENT_TYPES.length, 10, 'Step 1 must have 10 restored event types');
+['Wedding', 'Engagement', 'Anniversary', 'Corporate', 'Birthday', 'Baby Shower', 'Kitty Party', 'Haldi', 'Mehendi', 'Other / More Events'].forEach(evLabel => {
+  assert.ok(modalContent.includes(`data-type="${evLabel}"`), `Step 1 must display ${evLabel} event card`);
+});
 
-// Test selecting Haldi & Mehendi in Step 1 -> Step 2 shows Haldi & Mehendi categories
-ACT['plan-type']({ dataset: { type: 'Haldi & Mehendi' } });
+// Test selecting Haldi and Mehendi separately in Step 1 -> Step 2 shows isolated categories
+ACT['plan-type']({ dataset: { type: 'Haldi' } });
 global.window.VK_APP.openPlan(2);
-assert.ok(modalContent.includes('data-cat="haldi"'), 'Haldi & Mehendi event must include Haldi');
-assert.ok(modalContent.includes('data-cat="mehendi"'), 'Haldi & Mehendi event must include Mehendi');
+assert.ok(modalContent.includes('data-cat="haldi"'), 'Haldi event must include Haldi');
+ACT['plan-type']({ dataset: { type: 'Mehendi' } });
+global.window.VK_APP.openPlan(2);
+assert.ok(modalContent.includes('data-cat="mehendi"'), 'Mehendi event must include Mehendi');
 
-// Switch to Griha Pravesh and verify strict Hindu ceremony filtering
-ACT['plan-type']({ dataset: { type: 'Griha Pravesh' } });
+// Switch to Corporate and verify strict non-wedding isolation
+ACT['plan-type']({ dataset: { type: 'Corporate' } });
 global.window.VK_APP.openPlan(2);
-assert.ok(modalContent.includes('Pandit Ji &amp; Spiritual') || modalContent.includes('spiritual'), 'Griha Pravesh must include Pandit Ji & Spiritual');
-assert.ok(!modalContent.includes('data-cat="beauty"'), 'Griha Pravesh must NOT show Beauty');
-assert.ok(!modalContent.includes('data-cat="mehendi"'), 'Griha Pravesh must NOT show Mehendi');
-assert.ok(!modalContent.includes('data-cat="haldi"'), 'Griha Pravesh must NOT show Haldi');
+assert.ok(modalContent.includes('Conference Venues &amp; Boardrooms'), 'Corporate must display Corporate-themed Venues');
+assert.ok(!modalContent.includes('data-cat="beauty"'), 'Corporate must NOT show Beauty');
+assert.ok(!modalContent.includes('data-cat="mehendi"'), 'Corporate must NOT show Mehendi');
+assert.ok(!modalContent.includes('data-cat="haldi"'), 'Corporate must NOT show Haldi');
+assert.ok(!modalContent.includes('data-cat="spiritual"'), 'Corporate must NOT show Pandit Ji & Spiritual');
 ACT['plan-tab']({ dataset: { v: 'others' } });
-assert.ok(!modalContent.includes('data-cat="entertainment"'), 'Griha Pravesh Others must NOT show DJ & Entertainment');
-assert.ok(!modalContent.includes('data-cat="kitty"'), 'Griha Pravesh Others must NOT show Sakhi Milan');
+assert.ok(!modalContent.includes('data-cat="kitty"'), 'Corporate Others must NOT show Sakhi Milan');
+
+// Switch back to Wedding & verify Mehendi + Haldi appear
+ACT['plan-type']({ dataset: { type: 'Wedding' } });
+global.window.VK_APP.openPlan(2);
+assert.ok(modalContent.includes('data-cat="mehendi"'), 'Wedding must include Mehendi');
+assert.ok(modalContent.includes('data-cat="haldi"'), 'Wedding must include Haldi');
 
 // Switch back to Wedding & verify Mehendi + Haldi appear
 ACT['plan-type']({ dataset: { type: 'Wedding' } });

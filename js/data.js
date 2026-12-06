@@ -13,6 +13,22 @@
     fullLogoOnDark: ''                         // optional light version of the lockup for purple backgrounds
   };
 
+  // Load modular /config/events/*.json registry (from events-bundle.js in browser or fs/require in Node tests)
+  let RAW_EVENTS = Array.isArray(window.VK_EVENTS) ? window.VK_EVENTS : [];
+  if (!RAW_EVENTS.length && typeof require === 'function') {
+    try {
+      const _fs = require('fs'), _path = require('path');
+      const _cands = [_path.join(process.cwd(), 'config', 'events'), _path.join(process.cwd(), '04_Website', 'vivahkart-demo', 'config', 'events')];
+      const _dir = _cands.find(d => _fs.existsSync(d));
+      if (_dir) {
+        RAW_EVENTS = _fs.readdirSync(_dir).filter(f => f.endsWith('.json')).map(f => JSON.parse(_fs.readFileSync(_path.join(_dir, f), 'utf8'))).sort((a, b) => (a.sortOrder || 99) - (b.sortOrder || 99));
+      }
+    } catch (_) { /* ignore */ }
+  }
+  const EVENTS = RAW_EVENTS.slice().sort((a, b) => (a.sortOrder || 99) - (b.sortOrder || 99));
+  const EVENT_CONFIGS = {};
+  EVENTS.forEach(e => { EVENT_CONFIGS[e.slug] = e; EVENT_CONFIGS[e.label] = e; if (e.id) EVENT_CONFIGS[e.id] = e; });
+
   const PHOTOS = {
     hero: 'hero-mandap', // cropped from the founder's reference image (01_References/VivahKart_Home_Reference.jpg)
     couple: 'photo-1722952934661-dde241aeb591',
@@ -21,15 +37,24 @@
     supportAvatar: 'photo-1544785349-c4a5301826fd',
     events: {
       Wedding: 'photo-1587271636175-90d58cdad458',
+      Engagement: 'photo-1774024050561-4ee0148c8526',
+      Anniversary: 'anniv-dinner',
+      Corporate: 'corp-conference',
+      Birthday: 'bday-party',
+      'Baby Shower': 'baby-shower',
+      'Kitty Party': 'photo-1513151233558-d860c5398176',
+      Haldi: 'photo-1698460895537-a418b64bcc54',
+      Mehendi: 'photo-1621801306185-8c0ccf9c8eb8',
+      'Other / More Events': 'photo-1527529482837-4698179dc6ce',
       'Haldi & Mehendi': 'photo-1698460895537-a418b64bcc54',
       'Tilak & Roka': 'photo-1774024050561-4ee0148c8526',
       Sangeet: 'photo-1758810409996-583f3bad7d51',
       Reception: 'photo-1527529482837-4698179dc6ce',
       'Griha Pravesh': 'photo-1774024051976-7b5a15542a05',
-      Annaprashan: 'photo-1558301211-0d8c8ddee6ec',
-      Anniversary: 'photo-1630526720753-aa4e71acf67d'
+      Annaprashan: 'photo-1558301211-0d8c8ddee6ec'
     }
   };
+  EVENTS.forEach(e => { if (e.tilePhoto) PHOTOS.events[e.label] = e.tilePhoto; });
 
   // 16 Hindu wedding categories (`tile` = full-bleed photo).
   const CATEGORIES = [
@@ -68,9 +93,11 @@
   ];
 
   const LOCALITIES = ['Delhi', 'Gurugram', 'Noida', 'Ghaziabad', 'Faridabad'];
-  const EVENT_TYPES = ['Wedding', 'Haldi & Mehendi', 'Tilak & Roka', 'Sangeet', 'Reception', 'Griha Pravesh', 'Annaprashan', 'Anniversary'];
+  const EVENT_TYPES = EVENTS.length
+    ? EVENTS.map(e => e.label)
+    : ['Wedding', 'Engagement', 'Anniversary', 'Corporate', 'Birthday', 'Baby Shower', 'Kitty Party', 'Haldi', 'Mehendi', 'Other / More Events'];
 
-  // Strict Hindu Wedding Ceremony-to-Category mapping
+  // Config-driven Event-Type-to-Category mapping from /config/events/*.json + sub-occasion fallbacks
   const EVENT_CATEGORIES = {
     Wedding: {
       main: ['venues', 'decor', 'photo', 'catering', 'beauty', 'mehendi', 'haldi'],
@@ -101,10 +128,14 @@
       others: ['essentials', 'furniture', 'transport']
     },
     Anniversary: {
-      main: ['venues', 'decor', 'photo', 'catering', 'entertainment', 'spiritual', 'invites'],
-      others: ['beauty', 'planner', 'transport', 'furniture']
+      main: ['venues', 'decor', 'catering', 'photo', 'entertainment', 'invites'],
+      others: ['beauty', 'planner', 'transport', 'furniture', 'spiritual']
     }
   };
+  EVENTS.forEach(e => {
+    EVENT_CATEGORIES[e.label] = { main: e.mainCategories.slice(), others: e.otherCategories.slice() };
+    EVENT_CATEGORIES[e.slug] = EVENT_CATEGORIES[e.label];
+  });
 
   // [id, category, name, area, locality, rating, reviews, basePrice, unit, photos[], busyDemo?]
   const RAW = [
@@ -498,6 +529,60 @@
     p.history = (HIST[p.cat] || GENERIC_HIST).map(([title, note], i) => ({ title, note, date: MONTHS[(h + i * 3) % MONTHS.length] + ' 2026', place: p.area, client: FAMS[(h + i) % FAMS.length] + ' family', img: (() => { const arr = LIB[TITLE_KEY[title] || 'mandap']; return arr[(h + i) % arr.length]; })(), quote: QUOTES[(h + i) % QUOTES.length] }));
   });
 
+  // Hydrate event-isolated partners defined in modular /config/events/*.json files
+  EVENTS.forEach(evCfg => {
+    (evCfg.partners || []).forEach(ep => {
+      if (PARTNERS.some(x => x.id === ep.id)) return;
+      const h = hashOf(ep.id), roles = ROLES[ep.cat] || ['Lead Coordinator', 'Production Specialist', 'Operations Manager'];
+      const baseInc = ep.includes || INCLUDES[ep.cat] || ['Setup and coordination', 'Dedicated team', 'Quality assurance'];
+      const pObj = {
+        id: ep.id,
+        cat: ep.cat,
+        name: ep.name,
+        area: ep.area || 'NCR',
+        locality: ep.locality || 'Delhi',
+        rating: ep.rating || 4.7,
+        reviews: ep.reviews || 64,
+        base: ep.basePrice || 50000,
+        unit: ep.unit || 'per event',
+        photos: ep.photos && ep.photos.length ? ep.photos : [evCfg.tilePhoto, evCfg.heroPhoto, evCfg.tilePhoto],
+        busy: !!ep.busy,
+        verified: true,
+        eventScope: [evCfg.slug],
+        offer: ep.offer || 0,
+        perPlate: false,
+        cap: null,
+        kind: evCfg.label,
+        vegOnly: false,
+        responseHrs: 2 + ((ep.reviews || 50) % 4),
+        confirmedAgo: 1 + ((ep.reviews || 50) % 6),
+        packages: (ep.packages || []).map((pk, idx) => ({
+          id: pk.id,
+          name: pk.name,
+          price: pk.price,
+          desc: pk.desc || '',
+          includes: pk.includes && pk.includes.length ? pk.includes : (idx === 0 ? baseInc.slice(0, 2) : idx === 1 ? [...baseInc.slice(0, 3), pk.desc].filter(Boolean) : [...baseInc, pk.desc].filter(Boolean))
+        })),
+        reviewList: [0, 1, 2].map(i => {
+          const rv = REVIEWERS[((ep.reviews || 60) + i) % REVIEWERS.length];
+          return { name: rv[0], text: rv[1], stars: i === 2 ? 4 : 5, verified: true };
+        }),
+        artists: [0, 1, 2].map(i => ({
+          name: NAMES[(h + i * 7) % NAMES.length],
+          role: roles[i],
+          years: 5 + ((h >> i) % 10),
+          rating: '4.8',
+          photo: (ep.photos && ep.photos[i % ep.photos.length]) || evCfg.tilePhoto,
+          works: (ep.photos || [evCfg.tilePhoto]).map((ph, wi) => ({ img: ph, caption: `${evCfg.label} · ${['Setup', 'Highlights', 'Execution'][wi % 3]}` }))
+        })),
+        history: [
+          { title: `${evCfg.label} Showcase`, note: ep.packages && ep.packages[1] ? ep.packages[1].desc : 'Full-service execution on schedule', date: MONTHS[(h + 2) % MONTHS.length] + ' 2026', place: ep.area || 'Delhi NCR', client: `${evCfg.label} Client`, img: (ep.photos && ep.photos[0]) || evCfg.tilePhoto, quote: 'Seamless coordination and crisp execution.' }
+        ]
+      };
+      PARTNERS.push(pObj);
+    });
+  });
+
   // Illustrative cancellation policy — % of amount paid that is refunded, by days before event.
   const POLICY = {
     venues: [{ minDays: 90, pct: 75 }, { minDays: 30, pct: 50 }, { minDays: 0, pct: 0 }],
@@ -692,7 +777,7 @@
   };
 
   window.VK_DATA = {
-    img, BRAND, PHOTOS, CATEGORIES, SUB_PHOTOS, MENU_PHOTOS, ROOM_PHOTOS, LOCALITIES, EVENT_TYPES, EVENT_CATEGORIES, PARTNERS, POLICY,
+    img, BRAND, PHOTOS, EVENTS, EVENT_CONFIGS, CATEGORIES, SUB_PHOTOS, MENU_PHOTOS, ROOM_PHOTOS, LOCALITIES, EVENT_TYPES, EVENT_CATEGORIES, PARTNERS, POLICY,
     MANDIRS, MANDIR_COST, MANDIR_CHECKED, VENUE_ANCHORS, DECOR_PROFILES,
     BUSINESS_LOGIN_BG, SEED_ROYAL_PHOTOS
   };

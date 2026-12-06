@@ -1,0 +1,54 @@
+{
+  "id": "haldi",
+  "slug": "haldi",
+  "label": "Haldi",
+  "shortLabel": "Haldi",
+  "subtitle": "Haldi Decor, Floral Jewelry, Ubtan & Folk Setup",
+  "tagline": "Sunlit marigold stages, organic ubtan bars and floral jewelry curations.",
+  "locked": false,
+  "sortOrder": 8,
+  "tilePhoto": "photo-1698460895537-a418b64bcc54",
+  "heroPhoto": "photo-1698460918119-7359a8a945a0",
+  "defaultGuests": 100,
+  "perGuestBudget": 1400,
+  "guestRanges": [[25, 60], [60, 120], [120, 200], [200, 350]],
+  "theme": {
+    "primary": "#92400E",
+    "secondary": "#D97706",
+    "accent": "#FBBF24",
+    "heroGradient": "linear-gradient(135deg, rgba(120,53,15,.88), rgba(217,119,6,.76))",
+    "cardOverlay": "linear-gradient(180deg, rgba(69,26,3,.06) 0%, rgba(69,26,3,.86) 100%)",
+    "surfaceTint": "rgba(255,251,235,.94)",
+    "badgeBg": "#F59E0B",
+    "badgeText": "#451A03"
+  },
+  "mainCategories": ["haldi", "decor", "venues", "photo", "catering", "beauty"],
+  "otherCategories": ["entertainment", "invites", "essentials", "transport", "furniture", "spiritual"],
+  "categoryOverrides": {
+    "venues": {
+      "name": "Sunlit Courtyards & Haldi Lawns",
+      "short": "Haldi Lawns",
+      "sub": "Poolside Courtyards, Terrace Mandaps & Morning Lawns",
+      "tilePhoto": "photo-1675247488725-22d1b78e75db",
+      "heroPhoto": "photo-1783314867628-220ab03cac99",
+      "subs": [
+        { "name": "Farmhouses & lawns", "photo": "photo-1675247488725-22d1b78e75db" },
+        { "name": "Terrace mandapams", "photo": "photo-1779301674216-506de8607c87" },
+        { "name": "Hotels & resorts", "photo": "room-suite" }
+      ]
+    },
+    "decor": {
+      "name": "Marigold & Yellow Floral Stages",
+      "short": "Haldi Decor",
+      "sub": "Genda Phool Curtains, Urlis, Charpais & Phoolon Ki Holi",
+      "tilePhoto": "photo-1698460918119-7359a8a945a0",
+      "heroPhoto": "photo-1698460895537-a418b64bcc54",
+      "subs": [
+        { "name": "Genda phool backdrops", "photo": "photo-1698460918119-7359a8a945a0" },
+        { "name": "Haldi seating & props", "photo": "photo-1681717075175-19feb7a6f664" },
+        { "name": "Floral jewelry & garlands", "photo": "photo-1681717166573-f71589207785" }
+      ]
+    }
+  },
+  "partners": []
+}
