@@ -3106,7 +3106,7 @@
     const bannerImg = sub ? subPhoto(sub, c) : (c.img || evt.heroPhoto);
     const stripCats = evtParam ? planAllowedIds(evt.label).map(cid => catForEvent(cid, evt)).filter(Boolean) : D.CATEGORIES;
     if (evtParam && !stripCats.some(x => x.id === id)) stripCats.unshift(c);
-    return `<div class="evt-scope" style="${evtThemeStyle(evt)}">
+    return `<div class="evt-scope"${evtParam ? ` data-evt-active="1" data-evt-slug="${esc(evt.slug)}"` : ''} style="${evtThemeStyle(evt)}">
     <section class="cat-banner" ${bg(bannerImg, 1600)}><div class="wrap">
       <div class="crumbs"><a href="#/">${ic('chevronLeft')} Home</a>${ic('chevronRight')}${evtParam ? `<a href="#/event/${evt.slug}">${esc(evt.label)}</a>${ic('chevronRight')}` : ''}${sub ? `<a href="${catBaseHref}">${esc(c.name)}</a>${ic('chevronRight')}<span>${esc(sub)}</span>` : `<span>${esc(c.name)}</span>`}</div>
       <h1>${esc(sub || c.name)}</h1>
@@ -3287,7 +3287,10 @@
       <div class="v-layout">
         <div>
           <div class="v-head">
-            <span class="tag tag-plum">${ic(c.icon)}${esc(c.name)}</span>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+              <span class="tag tag-plum">${ic(c.icon)}${esc(c.name)}</span>
+              ${q && q.get('evt') ? `<a class="evt-pill-tag" href="#/event/${evt.slug}" style="background:var(--evt-badge);color:var(--evt-badge-fg)">${ic('sparkles')} ${esc(evt.label)}</a>` : ''}
+            </div>
             <h1>${esc(v.name)}</h1>
             <div class="meta"><span>${ic('pin')} ${esc(v.area)}, ${esc(v.locality)}</span><span class="stars">${ic('star')}${v.rating}</span><span>${v.reviews} reviews</span><span class="tag tag-green">${ic('shield')}VivahKart Verified</span></div>
             ${v.perPlate || v.vegOnly ? `<div class="meta" style="margin-top:8px">${v.cap ? `<span class="tag tag-plum">${ic('users2')}${v.kind} · ${capLabel(v)}</span>` : ''}${dietTags(v)}</div>` : ''}

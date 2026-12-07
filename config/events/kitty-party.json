@@ -7,8 +7,8 @@
   "tagline": "Stylish ladies lounges, curated snack platters, theme games and effortless hosting.",
   "locked": false,
   "sortOrder": 7,
-  "tilePhoto": "photo-1513151233558-d860c5398176",
-  "heroPhoto": "photo-1527529482837-4698179dc6ce",
+  "tilePhoto": "kitty-hightea-lounge",
+  "heroPhoto": "photo-1674495982400-f0a484a92174",
   "defaultGuests": 30,
   "perGuestBudget": 950,
   "guestRanges": [[15, 25], [25, 45], [45, 75], [75, 120]],
@@ -19,7 +19,7 @@
     "heroGradient": "linear-gradient(135deg, rgba(107,33,168,.88), rgba(192,38,211,.74))",
     "cardOverlay": "linear-gradient(180deg, rgba(88,28,135,.06) 0%, rgba(88,28,135,.88) 100%)",
     "surfaceTint": "rgba(250,245,255,.94)",
-    "badgeBg": "#D946EF",
+    "badgeBg": "#A21CAF",
     "badgeText": "#FFFFFF"
   },
   "mainCategories": ["kitty", "venues", "catering", "decor", "entertainment", "photo"],
@@ -29,12 +29,12 @@
       "name": "Kitty Lounges, Games & Hosts",
       "short": "Kitty Lounges",
       "sub": "Private Club Rooms, Tambola Hosts & Theme Dress Corners",
-      "tilePhoto": "photo-1513151233558-d860c5398176",
-      "heroPhoto": "photo-1527529482837-4698179dc6ce",
+      "tilePhoto": "kitty-hightea-lounge",
+      "heroPhoto": "photo-1674495982400-f0a484a92174",
       "subs": [
-        { "name": "Ladies Sangeet lounges", "photo": "photo-1513151233558-d860c5398176" },
+        { "name": "Ladies Sangeet lounges", "photo": "kitty-hightea-lounge" },
         { "name": "Dholak & folk games", "photo": "photo-1530103862676-de8c9debad1d" },
-        { "name": "Lounge + decor combos", "photo": "photo-1527529482837-4698179dc6ce" }
+        { "name": "Lounge + decor combos", "photo": "photo-1674495982400-f0a484a92174" }
       ]
     }
   },

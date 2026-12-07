@@ -299,7 +299,9 @@ button.chip:hover { border-color: var(--lav-300); }
 .vcard .meta { display: flex; gap: 8px; align-items: center; color: var(--muted); font-size: 13px; flex-wrap: wrap; }
 .vcard .price { font-weight: 700; color: var(--plum-900); font-size: 16px; }
 .vcard .price small { color: var(--muted); font-weight: 400; font-size: 12px; }
-.vcard .vfoot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: auto; padding-top: 8px; }
+.vcard .vfoot { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 8px; }
+.vcard .vfoot > div { max-width: 100%; }
+.vcard .vfoot .btn-sm { max-width: 100%; padding: 7px 12px; overflow: hidden; text-overflow: ellipsis; }
 .cmp-check { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); cursor: pointer; }
 .cmp-check input { accent-color: var(--primary); width: 16px; height: 16px; }
 
@@ -4593,11 +4595,62 @@ a,
 }
 
 /* Module 2 & 3: Dedicated Event Pages (Visual-First, Zero Dead-White) */
+h1, h2, .pill-h, .evt-hero-head h1 {
+  text-wrap: balance;
+}
+.price, .amt, .sum-row, .ecc-from, .ptc-num, .evt-cart-bar {
+  font-variant-numeric: tabular-nums;
+}
 .evt-page {
   min-height: 70vh;
   background: radial-gradient(circle at top right, var(--evt-secondary, #53258A) 0%, var(--evt-primary, #2B1055) 58%, #16092d 100%);
   color: #fff;
-  padding-bottom: 40px;
+  padding-bottom: 56px;
+}
+body:has(.evt-page) #site-footer,
+body:has(.evt-scope[data-evt-active="1"]) #site-footer {
+  margin-top: 0;
+}
+.evt-home-card {
+  min-height: 215px;
+  transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+}
+.evt-home-card:hover .cgc-meta svg.i {
+  transform: translateX(3px);
+  transition: transform 0.18s ease;
+}
+.evt-scope[data-evt-active="1"] .cat-banner {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.28);
+}
+.evt-scope[data-evt-active="1"] .cat-banner::before {
+  background: var(--evt-grad, linear-gradient(90deg, rgba(23, 11, 59, .92), rgba(23, 11, 59, .45)));
+}
+.evt-scope[data-evt-active="1"] .cat-strip .chip.on {
+  background: var(--evt-badge, #4a22b0);
+  color: var(--evt-badge-fg, #fff);
+  border-color: var(--evt-accent, #f5a623);
+}
+.evt-page .vcard {
+  background: rgba(255, 255, 255, 0.96);
+  border: 1.5px solid rgba(255, 255, 255, 0.42);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.28);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+.evt-page .vcard:hover {
+  transform: translateY(-3px);
+  border-color: var(--evt-accent, #f5a623);
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.36);
+}
+.evt-page .vt-pill.vt-silver.on {
+  background: var(--evt-primary, #4a22b0);
+  border-color: var(--evt-accent, #f5a623);
+  color: #fff;
+}
+.evt-details-card {
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.28);
+}
+.evt-details-card .field {
+  min-width: 0;
 }
 .evt-hero {
   position: relative;
@@ -4966,6 +5019,15 @@ a,
   }
   .evt-cart-bar {
     bottom: 72px;
+  }
+  #toast-root {
+    top: calc(env(safe-area-inset-top, 0px) + 74px);
+    bottom: auto;
+    right: 12px;
+    left: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
   }
 }
 

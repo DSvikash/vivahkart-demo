@@ -7,8 +7,8 @@
   "tagline": "Sunlit marigold stages, organic ubtan bars and floral jewelry curations.",
   "locked": false,
   "sortOrder": 8,
-  "tilePhoto": "photo-1698460895537-a418b64bcc54",
-  "heroPhoto": "photo-1698460918119-7359a8a945a0",
+  "tilePhoto": "haldi-celebration",
+  "heroPhoto": "haldi-marigold-urli",
   "defaultGuests": 100,
   "perGuestBudget": 1400,
   "guestRanges": [[25, 60], [60, 120], [120, 200], [200, 350]],
@@ -41,11 +41,11 @@
       "name": "Marigold & Yellow Floral Stages",
       "short": "Haldi Decor",
       "sub": "Genda Phool Curtains, Urlis, Charpais & Phoolon Ki Holi",
-      "tilePhoto": "photo-1698460918119-7359a8a945a0",
-      "heroPhoto": "photo-1698460895537-a418b64bcc54",
+      "tilePhoto": "haldi-celebration",
+      "heroPhoto": "haldi-marigold-urli",
       "subs": [
-        { "name": "Genda phool backdrops", "photo": "photo-1698460918119-7359a8a945a0" },
-        { "name": "Haldi seating & props", "photo": "photo-1681717075175-19feb7a6f664" },
+        { "name": "Genda phool backdrops", "photo": "haldi-marigold-urli" },
+        { "name": "Haldi seating & props", "photo": "photo-1759124650320-d629a3d73d9f" },
         { "name": "Floral jewelry & garlands", "photo": "photo-1681717166573-f71589207785" }
       ]
     }

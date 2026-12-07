@@ -7,8 +7,8 @@
   "tagline": "Candlelit hospitality, silver & golden jubilee styling, and intimate family dining.",
   "locked": false,
   "sortOrder": 3,
-  "tilePhoto": "anniv-dinner",
-  "heroPhoto": "anniv-candlelight",
+  "tilePhoto": "photo-1529516222410-a269d812f320",
+  "heroPhoto": "photo-1536392706976-e486e2ba97af",
   "defaultGuests": 120,
   "perGuestBudget": 2200,
   "guestRanges": [[20, 60], [60, 120], [120, 250], [250, 500]],
@@ -29,10 +29,10 @@
       "name": "Candlelight Rooftops & Jubilee Ballrooms",
       "short": "Jubilee Venues",
       "sub": "Rooftop Terraces, Private Dining Halls & Heritage Suites",
-      "tilePhoto": "anniv-dinner",
-      "heroPhoto": "anniv-candlelight",
+      "tilePhoto": "photo-1529516222410-a269d812f320",
+      "heroPhoto": "photo-1536392706976-e486e2ba97af",
       "subs": [
-        { "name": "Rooftop & private lounges", "photo": "anniv-candlelight" },
+        { "name": "Rooftop & private lounges", "photo": "photo-1529516222410-a269d812f320" },
         { "name": "Boutique banquet halls", "photo": "photo-1542665952-14513db15293" },
         { "name": "Garden dinner lawns", "photo": "photo-1653821355736-0c2598d0a63e" }
       ]
@@ -44,7 +44,7 @@
       "tilePhoto": "photo-1469371670807-013ccf25f16a",
       "heroPhoto": "photo-1529636798458-92182e662485",
       "subs": [
-        { "name": "Candlelight table styling", "photo": "anniv-dinner" },
+        { "name": "Candlelight table styling", "photo": "photo-1536392706976-e486e2ba97af" },
         { "name": "Lighting & theme setup", "photo": "photo-1469371670807-013ccf25f16a" },
         { "name": "Floral stage & photo wall", "photo": "photo-1769812343353-ae6ca1250bc2" }
       ]
@@ -73,7 +73,7 @@
       "reviews": 94,
       "basePrice": 110000,
       "unit": "per evening",
-      "photos": ["anniv-dinner", "anniv-candlelight", "photo-1653821355736-0c2598d0a63e"],
+      "photos": ["photo-1529516222410-a269d812f320", "photo-1536392706976-e486e2ba97af", "photo-1653821355736-0c2598d0a63e"],
       "includes": ["Private rooftop lounge", "Candlelight table styling", "Dedicated hospitality stewards", "Valet parking"],
       "packages": [
         { "id": "silver", "name": "Silver", "price": 110000, "desc": "Up to 60 guests, rooftop lounge + 4-course dinner" },
@@ -91,7 +91,7 @@
       "reviews": 78,
       "basePrice": 42000,
       "unit": "per event",
-      "photos": ["anniv-candlelight", "photo-1469371670807-013ccf25f16a", "anniv-dinner"],
+      "photos": ["photo-1536392706976-e486e2ba97af", "photo-1469371670807-013ccf25f16a", "photo-1529516222410-a269d812f320"],
       "includes": ["Pillar candle walkway", "Memory photo timeline arch", "Fresh rose centerpieces", "Setup & teardown"],
       "packages": [
         { "id": "silver", "name": "Silver", "price": 42000, "desc": "Elegant table centerpieces & backdrop banner" },

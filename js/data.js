@@ -1,5 +1,5 @@
 /* VivahKart concept demo — illustrative data only.
-   Photos: Unsplash (free licence), bundled in img/. */
+   Photos: Unsplash (free licence), StockSnap/Openverse (CC0), Wikimedia Commons (CC BY-SA 4.0: Pithi_(Haldi_Ceremony_).jpg by Sarvika22; Mom-to-Be_Cake.jpg by Sannidhishetty [cropped]; Baby_shower_ceremony_according_to_Hindu_tradition.jpg by Yakshitha [cropped]), and Openverse/Flickr (CC BY 2.0: The Cortile by avlxyz; LeanUX NYC 2014 by semanticwill), bundled in img/. */
 (function () {
   const img = id => `img/${id}.jpg`;
 
@@ -38,15 +38,15 @@
     events: {
       Wedding: 'photo-1587271636175-90d58cdad458',
       Engagement: 'photo-1774024050561-4ee0148c8526',
-      Anniversary: 'anniv-dinner',
-      Corporate: 'corp-conference',
+      Anniversary: 'photo-1529516222410-a269d812f320',
+      Corporate: 'photo-1511578314322-379afb476865',
       Birthday: 'bday-party',
-      'Baby Shower': 'baby-shower',
-      'Kitty Party': 'photo-1513151233558-d860c5398176',
-      Haldi: 'photo-1698460895537-a418b64bcc54',
+      'Baby Shower': 'baby-shower-decor',
+      'Kitty Party': 'kitty-hightea-lounge',
+      Haldi: 'haldi-celebration',
       Mehendi: 'photo-1621801306185-8c0ccf9c8eb8',
       'Other / More Events': 'photo-1527529482837-4698179dc6ce',
-      'Haldi & Mehendi': 'photo-1698460895537-a418b64bcc54',
+      'Haldi & Mehendi': 'haldi-celebration',
       'Tilak & Roka': 'photo-1774024050561-4ee0148c8526',
       Sangeet: 'photo-1758810409996-583f3bad7d51',
       Reception: 'photo-1527529482837-4698179dc6ce',
@@ -72,11 +72,11 @@
       subs: ['Makeup artists', 'Bridal & groom styling', 'Hair & salon packages', 'Pre-bridal grooming'] },
     { id: 'mehendi', tile: 'photo-1621801306185-8c0ccf9c8eb8', name: 'Mehendi', short: 'Mehendi', sub: 'Bridal & Guest Henna Artists', icon: 'mehendi', img: 'photo-1621801306185-8c0ccf9c8eb8',
       subs: ['Bridal henna artists', 'Guest mehendi artists', 'Natural organic cones', 'Sangeet & family packs'] },
-    { id: 'haldi', tile: 'photo-1698460895537-a418b64bcc54', name: 'Haldi', short: 'Haldi', sub: 'Haldi Decor, Floral Jewelry & Ceremony Setup', icon: 'flower', img: 'photo-1698460895537-a418b64bcc54',
+    { id: 'haldi', tile: 'haldi-celebration', name: 'Haldi', short: 'Haldi', sub: 'Haldi Decor, Floral Jewelry & Ceremony Setup', icon: 'flower', img: 'haldi-marigold-urli',
       subs: ['Haldi ceremony decor', 'Floral jewelry & garlands', 'Genda phool backdrops', 'Haldi seating & props'] },
     { id: 'spiritual', tile: 'photo-1774024051976-7b5a15542a05', name: 'Pandit Ji & Spiritual', short: 'Pandit Ji', sub: 'Vedic Rituals, Kundli & Muhurat', icon: 'flame', img: 'photo-1774025108494-3e596e9b9683',
       subs: ['Pandit Ji for wedding rituals', 'Kundli matching', 'Astrology consultation', 'Muhurat & date fixing', 'Griha Shanti & Havan', 'Pooja samagri', 'Mandir weddings'] },
-    { id: 'kitty', tile: 'photo-1513151233558-d860c5398176', name: 'Sakhi Milan & Sangeet', short: 'Sakhi Milan', sub: 'Ladies Sangeet, Dholak & Gatherings', icon: 'gift', img: 'photo-1527529482837-4698179dc6ce',
+    { id: 'kitty', tile: 'kitty-hightea-lounge', name: 'Sakhi Milan & Sangeet', short: 'Sakhi Milan', sub: 'Ladies Sangeet, Dholak & Gatherings', icon: 'gift', img: 'photo-1674495982400-f0a484a92174',
       subs: ['Ladies Sangeet lounges', 'Dholak & folk games', 'Prasad & mithai feast', 'Lounge + decor combos'] },
     { id: 'planner', tile: 'photo-1744804298431-57953e4eaba0', name: 'Event Management', short: 'Planner', sub: 'Vivah Coordinators & Ritual Run-of-Show', icon: 'calendarCheck', img: 'photo-1511795409834-ef04bbd61622',
       subs: ['Full Vivah & mandap planners', 'Tilak, Sangeet & reception planners', 'Logistics & coordinators'] },
@@ -163,7 +163,7 @@
     ['beat-factory', 'entertainment', 'Dhol & Sangeet Beats', 'Pitampura', 'Delhi', 4.5, 134, 18000, 'per night', ['photo-1541126274323-dbac58d14741', 'photo-1571266028243-d220c6a7edbf', 'photo-1533174072545-7a4b6ad7a6c3'], true],
     ['sufi-nights', 'entertainment', 'Sangeet & Shehnai Ensemble', 'Hauz Khas', 'Delhi', 4.8, 91, 45000, 'per night', ['photo-1533174072545-7a4b6ad7a6c3', 'photo-1470225620780-dba8ba36b745', 'photo-1758810409996-583f3bad7d51']],
     ['sound-wave', 'entertainment', 'Taal Sangeet DJs', 'Sector 29', 'Gurugram', 4.6, 103, 22000, 'per night', ['photo-1571266028243-d220c6a7edbf', 'photo-1544785349-c4a5301826fd', 'photo-1541126274323-dbac58d14741']],
-    ['anchor-aman', 'entertainment', 'Sutradhar Aman Tiwari', 'Sector 50', 'Noida', 4.6, 58, 15000, 'per event', ['photo-1758810409996-583f3bad7d51', 'photo-1540575467063-178a50c2df87', 'photo-1533174072545-7a4b6ad7a6c3']],
+    ['anchor-aman', 'entertainment', 'Sutradhar Aman Tiwari', 'Sector 50', 'Noida', 4.6, 58, 15000, 'per event', ['photo-1758810409996-583f3bad7d51', 'corp-keynote-stage', 'photo-1533174072545-7a4b6ad7a6c3']],
 
     ['glam-neha', 'beauty', 'Kalyani Bridal Studio', 'Rajouri Garden', 'Delhi', 4.8, 177, 15000, 'bridal look', ['photo-1610173827043-9db50e0d8ef9', 'photo-1600685890506-593fdf55949b', 'photo-1617627143750-d86bc21e42bb']],
     ['groom-room', 'beauty', 'Dulha Tilak Grooming', 'MG Road', 'Gurugram', 4.5, 49, 8000, 'groom look', ['photo-1722952934708-749c22eb2e58', 'photo-1744804298431-57953e4eaba0', 'photo-1774024051727-499f15bff4c9']],
@@ -173,13 +173,13 @@
     ['mehendi-ruksana', 'mehendi', 'Kalyani Henna Arts', 'South Ex', 'Delhi', 4.7, 142, 6000, 'bride + 10', ['photo-1621801306185-8c0ccf9c8eb8', 'photo-1676134014048-bcc764ea015d', 'photo-1770823218239-996df9afcff0']],
     ['henna-house', 'mehendi', 'Vrinda Mehendi Kutir', 'Sector 29', 'Gurugram', 4.5, 48, 7500, 'bride + family', ['photo-1676134014048-bcc764ea015d', 'photo-1621801306185-8c0ccf9c8eb8', 'photo-1770346279037-89853a3e8c60']],
 
-    ['haldi-rang', 'haldi', 'Haldi Rang Studio', 'Karol Bagh', 'Delhi', 4.7, 96, 18000, 'per ceremony', ['photo-1698460895537-a418b64bcc54', 'photo-1681717166573-f71589207785', 'photo-1681717075175-19feb7a6f664']],
-    ['peeli-chunri', 'haldi', 'Peeli Chunri Celebrations', 'Sector 18', 'Noida', 4.6, 61, 24000, 'per event', ['photo-1698460918119-7359a8a945a0', 'photo-1698460895537-a418b64bcc54', 'photo-1681717075175-19feb7a6f664']],
-    ['marigold-ubtan', 'haldi', 'Genda Phool & Ubtan Studio', 'DLF Phase 2', 'Gurugram', 4.8, 74, 21000, 'per ceremony', ['photo-1681717075175-19feb7a6f664', 'photo-1698460918119-7359a8a945a0', 'photo-1681717166573-f71589207785']],
-    ['kitty-lounge', 'kitty', 'Sakhi Milan Lounge', 'Connaught Place', 'Delhi', 4.7, 83, 18000, 'package', ['photo-1513151233558-d860c5398176', 'photo-1527529482837-4698179dc6ce', 'photo-1653821355736-0c2598d0a63e']],
-    ['sakhi-parties', 'kitty', 'Sakhi Utsav Mandali', 'Sector 15', 'Noida', 4.6, 57, 15000, 'package', ['photo-1530103862676-de8c9debad1d', 'photo-1577998474517-7eeeed4e448a', 'photo-1513151233558-d860c5398176']],
-    ['bloom-brunch', 'kitty', 'Pushp Vihar Gathering', 'DLF Phase 4', 'Gurugram', 4.8, 72, 22000, 'package', ['photo-1527529482837-4698179dc6ce', 'photo-1558301211-0d8c8ddee6ec', 'photo-1653821355736-0c2598d0a63e']],
-    ['tambola-house', 'kitty', 'Anand Utsav Sabha', 'Raj Nagar', 'Ghaziabad', 4.4, 39, 12000, 'package', ['photo-1530103862676-de8c9debad1d', 'photo-1513151233558-d860c5398176', 'photo-1577998474517-7eeeed4e448a']],
+    ['haldi-rang', 'haldi', 'Haldi Rang Studio', 'Karol Bagh', 'Delhi', 4.7, 96, 18000, 'per ceremony', ['haldi-celebration', 'haldi-marigold-urli', 'photo-1681717166573-f71589207785']],
+    ['peeli-chunri', 'haldi', 'Peeli Chunri Celebrations', 'Sector 18', 'Noida', 4.6, 61, 24000, 'per event', ['haldi-marigold-urli', 'haldi-celebration', 'photo-1681717075175-19feb7a6f664']],
+    ['marigold-ubtan', 'haldi', 'Genda Phool & Ubtan Studio', 'DLF Phase 2', 'Gurugram', 4.8, 74, 21000, 'per ceremony', ['photo-1681717075175-19feb7a6f664', 'haldi-marigold-urli', 'haldi-celebration']],
+    ['kitty-lounge', 'kitty', 'Sakhi Milan Lounge', 'Connaught Place', 'Delhi', 4.7, 83, 18000, 'package', ['kitty-hightea-lounge', 'photo-1674495982400-f0a484a92174', 'photo-1653821355736-0c2598d0a63e']],
+    ['sakhi-parties', 'kitty', 'Sakhi Utsav Mandali', 'Sector 15', 'Noida', 4.6, 57, 15000, 'package', ['photo-1530103862676-de8c9debad1d', 'photo-1577998474517-7eeeed4e448a', 'kitty-hightea-lounge']],
+    ['bloom-brunch', 'kitty', 'Pushp Vihar Gathering', 'DLF Phase 4', 'Gurugram', 4.8, 72, 22000, 'package', ['photo-1674495982400-f0a484a92174', 'photo-1558301211-0d8c8ddee6ec', 'kitty-hightea-lounge']],
+    ['tambola-house', 'kitty', 'Anand Utsav Sabha', 'Raj Nagar', 'Ghaziabad', 4.4, 39, 12000, 'package', ['photo-1530103862676-de8c9debad1d', 'kitty-hightea-lounge', 'photo-1577998474517-7eeeed4e448a']],
 
     ['pandit-sharma', 'spiritual', 'Vedic Vivah Purohit Services · Pt. Ramesh Sharma', 'Rajouri Garden', 'Delhi', 4.9, 184, 11000, 'per ceremony', ['photo-1774024051976-7b5a15542a05', 'photo-1774024050561-4ee0148c8526', 'photo-1774025108494-3e596e9b9683']],
     ['kundli-kendra', 'spiritual', 'Kundli Milan Kendra', 'Lajpat Nagar', 'Delhi', 4.7, 126, 1100, 'per match', ['photo-1774025108494-3e596e9b9683', 'photo-1774024050561-4ee0148c8526', 'photo-1774024051976-7b5a15542a05']],
@@ -209,7 +209,7 @@
 
     ['turf-arena', 'sports', 'Noida Krida Turf', 'Sector 75', 'Noida', 4.5, 72, 6000, '4 hours', ['photo-1774600551165-547a9cc22264', 'photo-1675693303492-9a5bc898bf94', 'photo-1512719994953-eabf50895df7']],
     ['dwarka-ground', 'sports', 'Dwarka Krida Maidan', 'Dwarka', 'Delhi', 4.4, 58, 15000, 'full day', ['photo-1675693303492-9a5bc898bf94', 'photo-1512719994953-eabf50895df7', 'photo-1774600551165-547a9cc22264']],
-    ['teamup', 'sports', 'Utsav Khel & Milan', 'Cyber City', 'Gurugram', 4.6, 40, 25000, '50 people', ['photo-1540575467063-178a50c2df87', 'photo-1768508950790-3bbdfe3973c1', 'photo-1774600551165-547a9cc22264']]
+    ['teamup', 'sports', 'Utsav Khel & Milan', 'Cyber City', 'Gurugram', 4.6, 40, 25000, '50 people', ['photo-1774600551165-547a9cc22264', 'photo-1768508950790-3bbdfe3973c1', 'photo-1512719994953-eabf50895df7']]
   ];
 
   const INCLUDES = {
@@ -419,9 +419,9 @@
   const LIB = {
     havan: ['photo-1774024051727-499f15bff4c9', 'photo-1774024051976-7b5a15542a05', 'photo-1774025108494-3e596e9b9683'], hall: ['photo-1675247488725-22d1b78e75db', 'photo-1768851142332-75f3d1b47452', 'photo-1783314867628-220ab03cac99', 'photo-1653821355736-0c2598d0a63e'],
     ceremony: ['photo-1587271636175-90d58cdad458', 'photo-1774024051727-499f15bff4c9', 'photo-1774024051976-7b5a15542a05', 'photo-1774024050561-4ee0148c8526', 'photo-1774025108494-3e596e9b9683'], mandap: ['photo-1587271636175-90d58cdad458', 'photo-1587271407850-8d438ca9fdf2', 'photo-1523438885200-e635ba2c371e', 'hero-mandap'], couple: ['photo-1591969851586-adbbd4accf81', 'photo-1630526720753-aa4e71acf67d', 'photo-1757647630063-dd5cd82271f3', 'photo-1629756048377-09540f52caa1', 'photo-1722952934661-dde241aeb591', 'photo-1722952934708-749c22eb2e58'], portrait: ['photo-1722952934661-dde241aeb591', 'photo-1722952934708-749c22eb2e58', 'photo-1630526720753-aa4e71acf67d'], bride: ['photo-1600685890506-593fdf55949b', 'photo-1610173827043-9db50e0d8ef9', 'photo-1617627143750-d86bc21e42bb'], makeup: ['photo-1600685890506-593fdf55949b', 'photo-1610173827043-9db50e0d8ef9', 'photo-1617627143750-d86bc21e42bb'],
-    mehendi: ['photo-1621801306185-8c0ccf9c8eb8', 'photo-1676134014048-bcc764ea015d', 'photo-1770346279037-89853a3e8c60', 'photo-1770823218239-996df9afcff0'], haldi: ['photo-1681717075175-19feb7a6f664', 'photo-1681717166573-f71589207785', 'photo-1698460895537-a418b64bcc54', 'photo-1698460918119-7359a8a945a0'], sangeet: ['photo-1758810409996-583f3bad7d51', 'photo-1653821355736-0c2598d0a63e'], reception: ['photo-1527529482837-4698179dc6ce', 'photo-1768508950719-4d76978fdf44', 'photo-1768508950790-3bbdfe3973c1', 'photo-1675247488725-22d1b78e75db', 'photo-1768851142332-75f3d1b47452', 'photo-1783314867628-220ab03cac99'],
+    mehendi: ['photo-1621801306185-8c0ccf9c8eb8', 'photo-1676134014048-bcc764ea015d', 'photo-1770346279037-89853a3e8c60', 'photo-1770823218239-996df9afcff0'], haldi: ['haldi-celebration', 'haldi-marigold-urli', 'photo-1681717075175-19feb7a6f664', 'photo-1681717166573-f71589207785'], sangeet: ['photo-1758810409996-583f3bad7d51', 'photo-1653821355736-0c2598d0a63e'], reception: ['photo-1527529482837-4698179dc6ce', 'photo-1768508950719-4d76978fdf44', 'photo-1768508950790-3bbdfe3973c1', 'photo-1675247488725-22d1b78e75db', 'photo-1768851142332-75f3d1b47452', 'photo-1783314867628-220ab03cac99'],
     venueIn: ['photo-1524824267900-2fa9cbf7a506', 'photo-1526568929-7cdd510e77fd', 'photo-1542665952-14513db15293', 'photo-1768851142332-75f3d1b47452', 'photo-1779301674216-506de8607c87', 'photo-1783314867628-220ab03cac99', 'photo-1587271407850-8d438ca9fdf2', 'photo-1675247488725-22d1b78e75db'], lawn: ['photo-1768209373252-1819f7cc699a', 'photo-1574482211311-45a2169db57c', 'photo-1469371670807-013ccf25f16a', 'photo-1782567531550-22e74704f7e3', 'photo-1523438885200-e635ba2c371e'], floral: ['photo-1529636798458-92182e662485', 'photo-1757589227072-0dd17af42433', 'photo-1523438885200-e635ba2c371e', 'photo-1469371670807-013ccf25f16a'], aisle: ['photo-1469371670807-013ccf25f16a', 'photo-1757589227072-0dd17af42433'], table: ['photo-1511795409834-ef04bbd61622', 'photo-1759124650320-d629a3d73d9f', 'photo-1769812343353-ae6ca1250bc2'], stage: ['photo-1653821355736-0c2598d0a63e', 'photo-1675247488725-22d1b78e75db', 'photo-1744804298431-57953e4eaba0'],
-    food: ['photo-1742281257687-092746ad6021', 'photo-1742281257707-0c7f7e5ca9c6', 'photo-1742281258189-3b933879867a'], buffet: ['photo-1779301674216-506de8607c87'], cake: ['photo-1558301211-0d8c8ddee6ec', 'photo-1577998474517-7eeeed4e448a'], dj: ['photo-1470225620780-dba8ba36b745', 'photo-1544785349-c4a5301826fd', 'photo-1571266028243-d220c6a7edbf', 'photo-1541126274323-dbac58d14741'], concert: ['photo-1533174072545-7a4b6ad7a6c3', 'photo-1540575467063-178a50c2df87'], car: ['photo-1570907870057-e1e338bc0665', 'photo-1777227953254-9f543992f739', 'photo-1507309270028-9121e9937409'], invites: ['photo-1738898179451-b5fc497f9f8e', 'photo-1763414902882-4e9d4f8e6275'], notes: ['photo-1768055105012-4c53791b2877'],
+    food: ['photo-1742281257687-092746ad6021', 'photo-1742281257707-0c7f7e5ca9c6', 'photo-1742281258189-3b933879867a'], buffet: ['photo-1779301674216-506de8607c87'], cake: ['photo-1558301211-0d8c8ddee6ec', 'photo-1577998474517-7eeeed4e448a'], dj: ['photo-1470225620780-dba8ba36b745', 'photo-1544785349-c4a5301826fd', 'photo-1571266028243-d220c6a7edbf', 'photo-1541126274323-dbac58d14741'], concert: ['photo-1533174072545-7a4b6ad7a6c3', 'photo-1758810409996-583f3bad7d51'], car: ['photo-1570907870057-e1e338bc0665', 'photo-1777227953254-9f543992f739', 'photo-1507309270028-9121e9937409'], invites: ['photo-1738898179451-b5fc497f9f8e', 'photo-1763414902882-4e9d4f8e6275'], notes: ['photo-1768055105012-4c53791b2877'],
     balloons: ['photo-1530103862676-de8c9debad1d', 'photo-1513151233558-d860c5398176', 'photo-1558301211-0d8c8ddee6ec'], party: ['photo-1768508950790-3bbdfe3973c1', 'photo-1527529482837-4698179dc6ce', 'photo-1758810409996-583f3bad7d51'], shoot: ['photo-1611550287705-7ff8b459c8eb', 'photo-1629756048377-09540f52caa1', 'photo-1519689950823-0a2251441815'], lounge: ['photo-1727931301188-55b23fa9672e'], sports: ['photo-1512719994953-eabf50895df7', 'photo-1675693303492-9a5bc898bf94', 'photo-1774600551165-547a9cc22264'], night: ['photo-1574482211311-45a2169db57c', 'photo-1527529482837-4698179dc6ce']
   };
   const WORKS = {
@@ -694,7 +694,7 @@
     'Photographers & cinematographers': 'photo-1611550287705-7ff8b459c8eb',
     'Pre-wedding shoots': 'photo-1591969851586-adbbd4accf81',
     'Drone photography': 'photo-1519689950823-0a2251441815',
-    'Live streaming': 'photo-1540575467063-178a50c2df87',
+    'Live streaming': 'photo-1769798643237-8642a3fbe5bc',
     'Album & video editing': 'photo-1630526720753-aa4e71acf67d',
     'Catering companies': 'photo-1742281257687-092746ad6021',
     'Veg / non-veg menus': 'food-main-course',
@@ -704,7 +704,7 @@
     'DJ & sound': 'photo-1470225620780-dba8ba36b745',
     'Live singers & bands': 'photo-1533174072545-7a4b6ad7a6c3',
     'Dance performers': 'photo-1758810409996-583f3bad7d51',
-    'Anchors & hosts': 'photo-1540575467063-178a50c2df87',
+    'Anchors & hosts': 'corp-keynote-stage',
     'Celebrity artists': 'photo-1571266028243-d220c6a7edbf',
     'Fireworks (where permitted)': 'photo-1527529482837-4698179dc6ce',
     'Makeup artists': 'photo-1610173827043-9db50e0d8ef9',
@@ -715,10 +715,10 @@
     'Guest mehendi artists': 'photo-1676134014048-bcc764ea015d',
     'Natural organic cones': 'photo-1770346279037-89853a3e8c60',
     'Sangeet & family packs': 'photo-1770823218239-996df9afcff0',
-    'Haldi ceremony decor': 'photo-1698460895537-a418b64bcc54',
+    'Haldi ceremony decor': 'haldi-celebration',
     'Floral jewelry & garlands': 'photo-1681717166573-f71589207785',
-    'Genda phool backdrops': 'photo-1698460918119-7359a8a945a0',
-    'Haldi seating & props': 'photo-1681717075175-19feb7a6f664',
+    'Genda phool backdrops': 'haldi-marigold-urli',
+    'Haldi seating & props': 'photo-1759124650320-d629a3d73d9f',
     'Pandit Ji for wedding rituals': 'photo-1774024051976-7b5a15542a05',
     'Kundli matching': 'photo-1774024050561-4ee0148c8526',
     'Astrology consultation': 'photo-1768055105012-4c53791b2877',
@@ -726,10 +726,10 @@
     'Griha Shanti & Havan': 'photo-1774025108494-3e596e9b9683',
     'Pooja samagri': 'photo-1774024051727-499f15bff4c9',
     'Mandir weddings': 'photo-1774024051976-7b5a15542a05',
-    'Ladies Sangeet lounges': 'photo-1513151233558-d860c5398176',
+    'Ladies Sangeet lounges': 'kitty-hightea-lounge',
     'Dholak & folk games': 'photo-1530103862676-de8c9debad1d',
     'Prasad & mithai feast': 'food-mithai',
-    'Lounge + decor combos': 'photo-1527529482837-4698179dc6ce',
+    'Lounge + decor combos': 'photo-1674495982400-f0a484a92174',
     'Full Vivah & mandap planners': 'photo-1511795409834-ef04bbd61622',
     'Tilak, Sangeet & reception planners': 'photo-1653821355736-0c2598d0a63e',
     'Logistics & coordinators': 'photo-1744804298431-57953e4eaba0',
@@ -751,7 +751,7 @@
     'Cricket & turf grounds': 'photo-1512719994953-eabf50895df7',
     'Family friendly tournaments': 'photo-1675693303492-9a5bc898bf94',
     'Private gathering lawns': 'photo-1774600551165-547a9cc22264',
-    'Relatives team-building games': 'photo-1540575467063-178a50c2df87'
+    'Relatives team-building games': 'photo-1774600551165-547a9cc22264'
   };
 
   // Food menu course & venue room tile photos (full-bleed HD photography per section name)

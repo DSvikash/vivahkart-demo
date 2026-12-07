@@ -7,8 +7,8 @@
   "tagline": "Modern auditoriums, executive boardrooms, stage AV production, and corporate hospitality.",
   "locked": false,
   "sortOrder": 4,
-  "tilePhoto": "corp-conference",
-  "heroPhoto": "photo-1540575467063-178a50c2df87",
+  "tilePhoto": "photo-1511578314322-379afb476865",
+  "heroPhoto": "photo-1769798643237-8642a3fbe5bc",
   "defaultGuests": 150,
   "perGuestBudget": 3200,
   "guestRanges": [[30, 80], [80, 150], [150, 300], [300, 800]],
@@ -29,12 +29,12 @@
       "name": "Conference Venues & Boardrooms",
       "short": "Conference Venues",
       "sub": "Convention Halls, Executive Boardrooms & Summit Auditoriums",
-      "tilePhoto": "corp-conference",
+      "tilePhoto": "photo-1511578314322-379afb476865",
       "heroPhoto": "corp-boardroom",
       "subs": [
-        { "name": "Conference & convention halls", "photo": "corp-conference" },
+        { "name": "Conference & convention halls", "photo": "photo-1511578314322-379afb476865" },
         { "name": "Executive boardrooms", "photo": "corp-boardroom" },
-        { "name": "Summit auditoriums", "photo": "photo-1540575467063-178a50c2df87" },
+        { "name": "Summit auditoriums", "photo": "photo-1769798643237-8642a3fbe5bc" },
         { "name": "Business hotel ballrooms", "photo": "photo-1542665952-14513db15293" }
       ]
     },
@@ -55,10 +55,10 @@
       "name": "Stage, Expo Booths & Branding",
       "short": "Stage & Branding",
       "sub": "Keynote Backdrops, Modular Booths & Executive Lighting",
-      "tilePhoto": "photo-1540575467063-178a50c2df87",
-      "heroPhoto": "corp-conference",
+      "tilePhoto": "photo-1769798643237-8642a3fbe5bc",
+      "heroPhoto": "photo-1511578314322-379afb476865",
       "subs": [
-        { "name": "Keynote stage & LED walls", "photo": "corp-conference" },
+        { "name": "Keynote stage & LED walls", "photo": "corp-keynote-stage" },
         { "name": "Brand signage & expo booths", "photo": "corp-boardroom" },
         { "name": "Executive ambient lighting", "photo": "photo-1470225620780-dba8ba36b745" }
       ]
@@ -71,7 +71,7 @@
       "heroPhoto": "photo-1571266028243-d220c6a7edbf",
       "subs": [
         { "name": "AV & stage sound engineering", "photo": "photo-1470225620780-dba8ba36b745" },
-        { "name": "Corporate emcees & moderators", "photo": "corp-conference" },
+        { "name": "Corporate emcees & moderators", "photo": "corp-emcee-stage" },
         { "name": "Evening acoustic & jazz bands", "photo": "photo-1533174072545-7a4b6ad7a6c3" }
       ]
     },
@@ -79,11 +79,11 @@
       "name": "Corporate Photography & Live Stream",
       "short": "Corp. Media",
       "sub": "Summit Coverage, Multi-Cam Webcasts & Aftermovies",
-      "tilePhoto": "photo-1540575467063-178a50c2df87",
-      "heroPhoto": "corp-conference",
+      "tilePhoto": "photo-1769798643237-8642a3fbe5bc",
+      "heroPhoto": "photo-1511578314322-379afb476865",
       "subs": [
-        { "name": "Conference event photography", "photo": "corp-conference" },
-        { "name": "Multi-cam live streaming", "photo": "photo-1540575467063-178a50c2df87" },
+        { "name": "Conference event photography", "photo": "photo-1511578314322-379afb476865" },
+        { "name": "Multi-cam live streaming", "photo": "photo-1769798643237-8642a3fbe5bc" },
         { "name": "Executive highlight films", "photo": "corp-boardroom" }
       ]
     },
@@ -92,11 +92,11 @@
       "short": "Summit Ops",
       "sub": "Turnkey Townhalls, Offsites & Delegate Desk Check-Ins",
       "tilePhoto": "corp-boardroom",
-      "heroPhoto": "corp-conference",
+      "heroPhoto": "photo-1511578314322-379afb476865",
       "subs": [
-        { "name": "Conference & summit ops", "photo": "corp-conference" },
+        { "name": "Conference & summit ops", "photo": "photo-1511578314322-379afb476865" },
         { "name": "Registration & badge desks", "photo": "corp-boardroom" },
-        { "name": "Team offsite logistics", "photo": "photo-1540575467063-178a50c2df87" }
+        { "name": "Team offsite logistics", "photo": "photo-1769798643237-8642a3fbe5bc" }
       ]
     },
     "invites": {
@@ -107,7 +107,7 @@
       "heroPhoto": "corp-boardroom",
       "subs": [
         { "name": "Executive gift hampers", "photo": "food-mithai" },
-        { "name": "Digital delegate passes", "photo": "corp-conference" }
+        { "name": "Digital delegate passes", "photo": "photo-1511578314322-379afb476865" }
       ]
     },
     "transport": {
@@ -140,7 +140,7 @@
       "heroPhoto": "photo-1675693303492-9a5bc898bf94",
       "subs": [
         { "name": "Cricket & turf grounds", "photo": "photo-1512719994953-eabf50895df7" },
-        { "name": "Team-building tournaments", "photo": "photo-1540575467063-178a50c2df87" }
+        { "name": "Team-building tournaments", "photo": "photo-1769798643237-8642a3fbe5bc" }
       ]
     }
   },
@@ -155,7 +155,7 @@
       "reviews": 146,
       "basePrice": 180000,
       "unit": "per day",
-      "photos": ["corp-conference", "corp-boardroom", "photo-1540575467063-178a50c2df87"],
+      "photos": ["photo-1511578314322-379afb476865", "corp-boardroom", "photo-1769798643237-8642a3fbe5bc"],
       "includes": ["Pillarless 400-seat auditorium", "2 breakout executive boardrooms", "Dedicated 1 Gbps conference Wi-Fi", "Reception concierge & parking"],
       "packages": [
         { "id": "silver", "name": "Silver", "price": 180000, "desc": "Half-day hall rental (up to 150 delegates) + wireless mics" },
@@ -173,7 +173,7 @@
       "reviews": 92,
       "basePrice": 95000,
       "unit": "per day",
-      "photos": ["corp-boardroom", "corp-conference", "photo-1542665952-14513db15293"],
+      "photos": ["corp-boardroom", "photo-1511578314322-379afb476865", "photo-1542665952-14513db15293"],
       "includes": ["Glass-walled executive boardrooms", "Plug-and-play dual 4K screens", "Hybrid townhall audio system", "Express registration desk"],
       "packages": [
         { "id": "silver", "name": "Silver", "price": 95000, "desc": "Up to 60 guests, boardroom wing + AV projection" },
@@ -209,7 +209,7 @@
       "reviews": 79,
       "basePrice": 68000,
       "unit": "per event",
-      "photos": ["photo-1540575467063-178a50c2df87", "corp-conference", "corp-boardroom"],
+      "photos": ["photo-1769798643237-8642a3fbe5bc", "photo-1511578314322-379afb476865", "corp-boardroom"],
       "includes": ["Modular conference stage backdrop", "Sponsor branding pillars", "Registration kiosks & wayfinding", "Clean setup & overnight teardown"],
       "packages": [
         { "id": "silver", "name": "Silver", "price": 68000, "desc": "Keynote backdrop fascia, podium wrap & 4 sponsor standees" },
@@ -227,7 +227,7 @@
       "reviews": 115,
       "basePrice": 45000,
       "unit": "per day",
-      "photos": ["photo-1470225620780-dba8ba36b745", "photo-1540575467063-178a50c2df87", "corp-conference"],
+      "photos": ["photo-1470225620780-dba8ba36b745", "photo-1769798643237-8642a3fbe5bc", "photo-1511578314322-379afb476865"],
       "includes": ["Line-array conference audio", "Wireless lapel & handheld mics", "4K stage switching console", "On-site certified sound engineer"],
       "packages": [
         { "id": "silver", "name": "Silver", "price": 45000, "desc": "2-screen projection, 6 wireless mics & PA audio up to 150 pax" },
@@ -245,7 +245,7 @@
       "reviews": 84,
       "basePrice": 38000,
       "unit": "per day",
-      "photos": ["corp-conference", "photo-1540575467063-178a50c2df87", "corp-boardroom"],
+      "photos": ["photo-1511578314322-379afb476865", "photo-1769798643237-8642a3fbe5bc", "corp-boardroom"],
       "includes": ["Keynote & panel photography", "Same-day press selection", "Full HD conference aftermovie", "Backup cloud archive"],
       "packages": [
         { "id": "silver", "name": "Silver", "price": 38000, "desc": "2 photographers, full-day summit coverage & 48h gallery delivery" },
@@ -263,7 +263,7 @@
       "reviews": 67,
       "basePrice": 85000,
       "unit": "per conference",
-      "photos": ["corp-boardroom", "corp-conference", "photo-1540575467063-178a50c2df87"],
+      "photos": ["corp-boardroom", "photo-1511578314322-379afb476865", "photo-1769798643237-8642a3fbe5bc"],
       "includes": ["End-to-end run-of-show management", "QR badge delegate check-in desk", "Speaker hospitality crew", "Vendor & safety compliance"],
       "packages": [
         { "id": "silver", "name": "Silver", "price": 85000, "desc": "Day-of show caller + 3 registration coordinators" },
@@ -281,7 +281,7 @@
       "reviews": 53,
       "basePrice": 32000,
       "unit": "100 kits",
-      "photos": ["corp-boardroom", "corp-conference", "food-mithai"],
+      "photos": ["corp-boardroom", "photo-1511578314322-379afb476865", "food-mithai"],
       "includes": ["Custom logo-debossed notebooks", "Lanyards & QR passes", "Insulated tumblers", "Eco kraft packaging"],
       "packages": [
         { "id": "silver", "name": "Silver", "price": 32000, "desc": "100 printed QR badge lanyards, pen & hardbound diary kits" },

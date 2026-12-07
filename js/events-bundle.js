@@ -103,7 +103,7 @@
       "heroGradient": "linear-gradient(135deg, rgba(80,7,36,.88), rgba(157,23,77,.74))",
       "cardOverlay": "linear-gradient(180deg, rgba(80,7,36,.08) 0%, rgba(80,7,36,.86) 100%)",
       "surfaceTint": "rgba(253,242,248,.94)",
-      "badgeBg": "#EC4899",
+      "badgeBg": "#BE185D",
       "badgeText": "#FFFFFF"
     },
     "mainCategories": [
@@ -262,8 +262,8 @@
     "tagline": "Candlelit hospitality, silver & golden jubilee styling, and intimate family dining.",
     "locked": false,
     "sortOrder": 3,
-    "tilePhoto": "anniv-dinner",
-    "heroPhoto": "anniv-candlelight",
+    "tilePhoto": "photo-1529516222410-a269d812f320",
+    "heroPhoto": "photo-1536392706976-e486e2ba97af",
     "defaultGuests": 120,
     "perGuestBudget": 2200,
     "guestRanges": [
@@ -314,12 +314,12 @@
         "name": "Candlelight Rooftops & Jubilee Ballrooms",
         "short": "Jubilee Venues",
         "sub": "Rooftop Terraces, Private Dining Halls & Heritage Suites",
-        "tilePhoto": "anniv-dinner",
-        "heroPhoto": "anniv-candlelight",
+        "tilePhoto": "photo-1529516222410-a269d812f320",
+        "heroPhoto": "photo-1536392706976-e486e2ba97af",
         "subs": [
           {
             "name": "Rooftop & private lounges",
-            "photo": "anniv-candlelight"
+            "photo": "photo-1529516222410-a269d812f320"
           },
           {
             "name": "Boutique banquet halls",
@@ -340,7 +340,7 @@
         "subs": [
           {
             "name": "Candlelight table styling",
-            "photo": "anniv-dinner"
+            "photo": "photo-1536392706976-e486e2ba97af"
           },
           {
             "name": "Lighting & theme setup",
@@ -386,8 +386,8 @@
         "basePrice": 110000,
         "unit": "per evening",
         "photos": [
-          "anniv-dinner",
-          "anniv-candlelight",
+          "photo-1529516222410-a269d812f320",
+          "photo-1536392706976-e486e2ba97af",
           "photo-1653821355736-0c2598d0a63e"
         ],
         "includes": [
@@ -428,9 +428,9 @@
         "basePrice": 42000,
         "unit": "per event",
         "photos": [
-          "anniv-candlelight",
+          "photo-1536392706976-e486e2ba97af",
           "photo-1469371670807-013ccf25f16a",
-          "anniv-dinner"
+          "photo-1529516222410-a269d812f320"
         ],
         "includes": [
           "Pillar candle walkway",
@@ -470,8 +470,8 @@
     "tagline": "Modern auditoriums, executive boardrooms, stage AV production, and corporate hospitality.",
     "locked": false,
     "sortOrder": 4,
-    "tilePhoto": "corp-conference",
-    "heroPhoto": "photo-1540575467063-178a50c2df87",
+    "tilePhoto": "photo-1511578314322-379afb476865",
+    "heroPhoto": "photo-1769798643237-8642a3fbe5bc",
     "defaultGuests": 150,
     "perGuestBudget": 3200,
     "guestRanges": [
@@ -521,12 +521,12 @@
         "name": "Conference Venues & Boardrooms",
         "short": "Conference Venues",
         "sub": "Convention Halls, Executive Boardrooms & Summit Auditoriums",
-        "tilePhoto": "corp-conference",
+        "tilePhoto": "photo-1511578314322-379afb476865",
         "heroPhoto": "corp-boardroom",
         "subs": [
           {
             "name": "Conference & convention halls",
-            "photo": "corp-conference"
+            "photo": "photo-1511578314322-379afb476865"
           },
           {
             "name": "Executive boardrooms",
@@ -534,7 +534,7 @@
           },
           {
             "name": "Summit auditoriums",
-            "photo": "photo-1540575467063-178a50c2df87"
+            "photo": "photo-1769798643237-8642a3fbe5bc"
           },
           {
             "name": "Business hotel ballrooms",
@@ -571,12 +571,12 @@
         "name": "Stage, Expo Booths & Branding",
         "short": "Stage & Branding",
         "sub": "Keynote Backdrops, Modular Booths & Executive Lighting",
-        "tilePhoto": "photo-1540575467063-178a50c2df87",
-        "heroPhoto": "corp-conference",
+        "tilePhoto": "photo-1769798643237-8642a3fbe5bc",
+        "heroPhoto": "photo-1511578314322-379afb476865",
         "subs": [
           {
             "name": "Keynote stage & LED walls",
-            "photo": "corp-conference"
+            "photo": "corp-keynote-stage"
           },
           {
             "name": "Brand signage & expo booths",
@@ -601,7 +601,7 @@
           },
           {
             "name": "Corporate emcees & moderators",
-            "photo": "corp-conference"
+            "photo": "corp-emcee-stage"
           },
           {
             "name": "Evening acoustic & jazz bands",
@@ -613,16 +613,16 @@
         "name": "Corporate Photography & Live Stream",
         "short": "Corp. Media",
         "sub": "Summit Coverage, Multi-Cam Webcasts & Aftermovies",
-        "tilePhoto": "photo-1540575467063-178a50c2df87",
-        "heroPhoto": "corp-conference",
+        "tilePhoto": "photo-1769798643237-8642a3fbe5bc",
+        "heroPhoto": "photo-1511578314322-379afb476865",
         "subs": [
           {
             "name": "Conference event photography",
-            "photo": "corp-conference"
+            "photo": "photo-1511578314322-379afb476865"
           },
           {
             "name": "Multi-cam live streaming",
-            "photo": "photo-1540575467063-178a50c2df87"
+            "photo": "photo-1769798643237-8642a3fbe5bc"
           },
           {
             "name": "Executive highlight films",
@@ -635,11 +635,11 @@
         "short": "Summit Ops",
         "sub": "Turnkey Townhalls, Offsites & Delegate Desk Check-Ins",
         "tilePhoto": "corp-boardroom",
-        "heroPhoto": "corp-conference",
+        "heroPhoto": "photo-1511578314322-379afb476865",
         "subs": [
           {
             "name": "Conference & summit ops",
-            "photo": "corp-conference"
+            "photo": "photo-1511578314322-379afb476865"
           },
           {
             "name": "Registration & badge desks",
@@ -647,7 +647,7 @@
           },
           {
             "name": "Team offsite logistics",
-            "photo": "photo-1540575467063-178a50c2df87"
+            "photo": "photo-1769798643237-8642a3fbe5bc"
           }
         ]
       },
@@ -664,7 +664,7 @@
           },
           {
             "name": "Digital delegate passes",
-            "photo": "corp-conference"
+            "photo": "photo-1511578314322-379afb476865"
           }
         ]
       },
@@ -715,7 +715,7 @@
           },
           {
             "name": "Team-building tournaments",
-            "photo": "photo-1540575467063-178a50c2df87"
+            "photo": "photo-1769798643237-8642a3fbe5bc"
           }
         ]
       }
@@ -732,9 +732,9 @@
         "basePrice": 180000,
         "unit": "per day",
         "photos": [
-          "corp-conference",
+          "photo-1511578314322-379afb476865",
           "corp-boardroom",
-          "photo-1540575467063-178a50c2df87"
+          "photo-1769798643237-8642a3fbe5bc"
         ],
         "includes": [
           "Pillarless 400-seat auditorium",
@@ -775,7 +775,7 @@
         "unit": "per day",
         "photos": [
           "corp-boardroom",
-          "corp-conference",
+          "photo-1511578314322-379afb476865",
           "photo-1542665952-14513db15293"
         ],
         "includes": [
@@ -858,8 +858,8 @@
         "basePrice": 68000,
         "unit": "per event",
         "photos": [
-          "photo-1540575467063-178a50c2df87",
-          "corp-conference",
+          "photo-1769798643237-8642a3fbe5bc",
+          "photo-1511578314322-379afb476865",
           "corp-boardroom"
         ],
         "includes": [
@@ -901,8 +901,8 @@
         "unit": "per day",
         "photos": [
           "photo-1470225620780-dba8ba36b745",
-          "photo-1540575467063-178a50c2df87",
-          "corp-conference"
+          "photo-1769798643237-8642a3fbe5bc",
+          "photo-1511578314322-379afb476865"
         ],
         "includes": [
           "Line-array conference audio",
@@ -942,8 +942,8 @@
         "basePrice": 38000,
         "unit": "per day",
         "photos": [
-          "corp-conference",
-          "photo-1540575467063-178a50c2df87",
+          "photo-1511578314322-379afb476865",
+          "photo-1769798643237-8642a3fbe5bc",
           "corp-boardroom"
         ],
         "includes": [
@@ -985,8 +985,8 @@
         "unit": "per conference",
         "photos": [
           "corp-boardroom",
-          "corp-conference",
-          "photo-1540575467063-178a50c2df87"
+          "photo-1511578314322-379afb476865",
+          "photo-1769798643237-8642a3fbe5bc"
         ],
         "includes": [
           "End-to-end run-of-show management",
@@ -1027,7 +1027,7 @@
         "unit": "100 kits",
         "photos": [
           "corp-boardroom",
-          "corp-conference",
+          "photo-1511578314322-379afb476865",
           "food-mithai"
         ],
         "includes": [
@@ -1527,8 +1527,8 @@
     "tagline": "Soft pastel floral tables, welcoming Godh Bharai rituals, macarons & cozy family seating.",
     "locked": false,
     "sortOrder": 6,
-    "tilePhoto": "baby-shower",
-    "heroPhoto": "baby-shower",
+    "tilePhoto": "baby-shower-decor",
+    "heroPhoto": "baby-shower-godh-bharai",
     "defaultGuests": 60,
     "perGuestBudget": 1350,
     "guestRanges": [
@@ -1554,9 +1554,9 @@
       "secondary": "#EC4899",
       "accent": "#FDE68A",
       "heroGradient": "linear-gradient(135deg, rgba(15,118,110,.82), rgba(190,24,93,.68))",
-      "cardOverlay": "linear-gradient(180deg, rgba(19,78,74,.06) 0%, rgba(19,78,74,.86) 100%)",
+      "cardOverlay": "linear-gradient(180deg, rgba(19,78,74,.14) 0%, rgba(19,78,74,.58) 52%, rgba(19,78,74,.92) 100%)",
       "surfaceTint": "rgba(240,253,250,.94)",
-      "badgeBg": "#14B8A6",
+      "badgeBg": "#0F766E",
       "badgeText": "#FFFFFF"
     },
     "mainCategories": [
@@ -1578,12 +1578,12 @@
         "name": "Pastel Balloon Garlands & Godh Bharai",
         "short": "Pastel Decor",
         "sub": "Soft Florals, Baby Blocks, Oh Baby Neon & Jhulas",
-        "tilePhoto": "baby-shower",
-        "heroPhoto": "baby-shower",
+        "tilePhoto": "baby-shower-decor",
+        "heroPhoto": "baby-shower-godh-bharai",
         "subs": [
           {
             "name": "Pastel floral & table scapes",
-            "photo": "baby-shower"
+            "photo": "baby-shower-decor"
           },
           {
             "name": "Balloon & floral",
@@ -1591,7 +1591,7 @@
           },
           {
             "name": "Maternity photo corners",
-            "photo": "photo-1769812343353-ae6ca1250bc2"
+            "photo": "baby-shower-godh-bharai"
           }
         ]
       },
@@ -1629,7 +1629,7 @@
         "basePrice": 22000,
         "unit": "per event",
         "photos": [
-          "baby-shower",
+          "baby-shower-decor",
           "photo-1530103862676-de8c9debad1d",
           "photo-1769812343353-ae6ca1250bc2"
         ],
@@ -1671,7 +1671,7 @@
         "basePrice": 58000,
         "unit": "per afternoon",
         "photos": [
-          "baby-shower",
+          "baby-shower-godh-bharai",
           "photo-1653821355736-0c2598d0a63e",
           "photo-1542665952-14513db15293"
         ],
@@ -1715,7 +1715,7 @@
         "photos": [
           "photo-1558301211-0d8c8ddee6ec",
           "food-desserts",
-          "baby-shower"
+          "baby-shower-decor"
         ],
         "includes": [
           "Pastel tier cake & themed cupcakes",
@@ -1755,8 +1755,8 @@
     "tagline": "Stylish ladies lounges, curated snack platters, theme games and effortless hosting.",
     "locked": false,
     "sortOrder": 7,
-    "tilePhoto": "photo-1513151233558-d860c5398176",
-    "heroPhoto": "photo-1527529482837-4698179dc6ce",
+    "tilePhoto": "kitty-hightea-lounge",
+    "heroPhoto": "photo-1674495982400-f0a484a92174",
     "defaultGuests": 30,
     "perGuestBudget": 950,
     "guestRanges": [
@@ -1784,7 +1784,7 @@
       "heroGradient": "linear-gradient(135deg, rgba(107,33,168,.88), rgba(192,38,211,.74))",
       "cardOverlay": "linear-gradient(180deg, rgba(88,28,135,.06) 0%, rgba(88,28,135,.88) 100%)",
       "surfaceTint": "rgba(250,245,255,.94)",
-      "badgeBg": "#D946EF",
+      "badgeBg": "#A21CAF",
       "badgeText": "#FFFFFF"
     },
     "mainCategories": [
@@ -1806,12 +1806,12 @@
         "name": "Kitty Lounges, Games & Hosts",
         "short": "Kitty Lounges",
         "sub": "Private Club Rooms, Tambola Hosts & Theme Dress Corners",
-        "tilePhoto": "photo-1513151233558-d860c5398176",
-        "heroPhoto": "photo-1527529482837-4698179dc6ce",
+        "tilePhoto": "kitty-hightea-lounge",
+        "heroPhoto": "photo-1674495982400-f0a484a92174",
         "subs": [
           {
             "name": "Ladies Sangeet lounges",
-            "photo": "photo-1513151233558-d860c5398176"
+            "photo": "kitty-hightea-lounge"
           },
           {
             "name": "Dholak & folk games",
@@ -1819,7 +1819,7 @@
           },
           {
             "name": "Lounge + decor combos",
-            "photo": "photo-1527529482837-4698179dc6ce"
+            "photo": "photo-1674495982400-f0a484a92174"
           }
         ]
       }
@@ -1835,8 +1835,8 @@
     "tagline": "Sunlit marigold stages, organic ubtan bars and floral jewelry curations.",
     "locked": false,
     "sortOrder": 8,
-    "tilePhoto": "photo-1698460895537-a418b64bcc54",
-    "heroPhoto": "photo-1698460918119-7359a8a945a0",
+    "tilePhoto": "haldi-celebration",
+    "heroPhoto": "haldi-marigold-urli",
     "defaultGuests": 100,
     "perGuestBudget": 1400,
     "guestRanges": [
@@ -1909,16 +1909,16 @@
         "name": "Marigold & Yellow Floral Stages",
         "short": "Haldi Decor",
         "sub": "Genda Phool Curtains, Urlis, Charpais & Phoolon Ki Holi",
-        "tilePhoto": "photo-1698460918119-7359a8a945a0",
-        "heroPhoto": "photo-1698460895537-a418b64bcc54",
+        "tilePhoto": "haldi-celebration",
+        "heroPhoto": "haldi-marigold-urli",
         "subs": [
           {
             "name": "Genda phool backdrops",
-            "photo": "photo-1698460918119-7359a8a945a0"
+            "photo": "haldi-marigold-urli"
           },
           {
             "name": "Haldi seating & props",
-            "photo": "photo-1681717075175-19feb7a6f664"
+            "photo": "photo-1759124650320-d629a3d73d9f"
           },
           {
             "name": "Floral jewelry & garlands",

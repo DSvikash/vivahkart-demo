@@ -7,8 +7,8 @@
   "tagline": "Soft pastel floral tables, welcoming Godh Bharai rituals, macarons & cozy family seating.",
   "locked": false,
   "sortOrder": 6,
-  "tilePhoto": "baby-shower",
-  "heroPhoto": "baby-shower",
+  "tilePhoto": "baby-shower-decor",
+  "heroPhoto": "baby-shower-godh-bharai",
   "defaultGuests": 60,
   "perGuestBudget": 1350,
   "guestRanges": [[20, 40], [40, 80], [80, 140], [140, 220]],
@@ -17,9 +17,9 @@
     "secondary": "#EC4899",
     "accent": "#FDE68A",
     "heroGradient": "linear-gradient(135deg, rgba(15,118,110,.82), rgba(190,24,93,.68))",
-    "cardOverlay": "linear-gradient(180deg, rgba(19,78,74,.06) 0%, rgba(19,78,74,.86) 100%)",
+    "cardOverlay": "linear-gradient(180deg, rgba(19,78,74,.14) 0%, rgba(19,78,74,.58) 52%, rgba(19,78,74,.92) 100%)",
     "surfaceTint": "rgba(240,253,250,.94)",
-    "badgeBg": "#14B8A6",
+    "badgeBg": "#0F766E",
     "badgeText": "#FFFFFF"
   },
   "mainCategories": ["decor", "venues", "catering", "photo", "invites", "entertainment"],
@@ -29,12 +29,12 @@
       "name": "Pastel Balloon Garlands & Godh Bharai",
       "short": "Pastel Decor",
       "sub": "Soft Florals, Baby Blocks, Oh Baby Neon & Jhulas",
-      "tilePhoto": "baby-shower",
-      "heroPhoto": "baby-shower",
+      "tilePhoto": "baby-shower-decor",
+      "heroPhoto": "baby-shower-godh-bharai",
       "subs": [
-        { "name": "Pastel floral & table scapes", "photo": "baby-shower" },
+        { "name": "Pastel floral & table scapes", "photo": "baby-shower-decor" },
         { "name": "Balloon & floral", "photo": "photo-1530103862676-de8c9debad1d" },
-        { "name": "Maternity photo corners", "photo": "photo-1769812343353-ae6ca1250bc2" }
+        { "name": "Maternity photo corners", "photo": "baby-shower-godh-bharai" }
       ]
     },
     "catering": {
@@ -61,7 +61,7 @@
       "reviews": 73,
       "basePrice": 22000,
       "unit": "per event",
-      "photos": ["baby-shower", "photo-1530103862676-de8c9debad1d", "photo-1769812343353-ae6ca1250bc2"],
+      "photos": ["baby-shower-decor", "photo-1530103862676-de8c9debad1d", "photo-1769812343353-ae6ca1250bc2"],
       "includes": ["Sage, blush & cream balloon arch", "Mum-to-be floral throne", "Custom welcome signage & blocks", "Fresh table bud vases"],
       "packages": [
         { "id": "silver", "name": "Silver", "price": 22000, "desc": "Pastel balloon arch, welcome easel & mum-to-be floral chair" },
@@ -79,7 +79,7 @@
       "reviews": 62,
       "basePrice": 58000,
       "unit": "per afternoon",
-      "photos": ["baby-shower", "photo-1653821355736-0c2598d0a63e", "photo-1542665952-14513db15293"],
+      "photos": ["baby-shower-godh-bharai", "photo-1653821355736-0c2598d0a63e", "photo-1542665952-14513db15293"],
       "includes": ["Daylight glass garden hall", "Pastel linen dining tables", "Curated high-tea & lunch menu", "Private mom-to-be resting room"],
       "packages": [
         { "id": "silver", "name": "Silver", "price": 58000, "desc": "Up to 45 guests, 4-hour sunlit conservatory + afternoon high-tea" },
@@ -97,7 +97,7 @@
       "reviews": 55,
       "basePrice": 36000,
       "unit": "40 guests",
-      "photos": ["photo-1558301211-0d8c8ddee6ec", "food-desserts", "baby-shower"],
+      "photos": ["photo-1558301211-0d8c8ddee6ec", "food-desserts", "baby-shower-decor"],
       "includes": ["Pastel tier cake & themed cupcakes", "Finger sandwiches & warm savories", "Flower-infused iced teas", "Ceramic high-tea stands"],
       "packages": [
         { "id": "silver", "name": "Silver", "price": 36000, "desc": "Up to 40 guests: welcome teas, cupcakes & savory afternoon platters" },
