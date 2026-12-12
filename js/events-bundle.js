@@ -470,7 +470,7 @@
     "tagline": "Modern auditoriums, executive boardrooms, stage AV production, and corporate hospitality.",
     "locked": false,
     "sortOrder": 4,
-    "tilePhoto": "photo-1526568929-7cdd510e77fd",
+    "tilePhoto": "photo-1511578314322-379afb476865",
     "heroPhoto": "photo-1769798643237-8642a3fbe5bc",
     "defaultGuests": 150,
     "perGuestBudget": 3200,
@@ -521,12 +521,12 @@
         "name": "Conference Venues & Boardrooms",
         "short": "Conference Venues",
         "sub": "Convention Halls, Executive Boardrooms & Summit Auditoriums",
-        "tilePhoto": "photo-1526568929-7cdd510e77fd",
+        "tilePhoto": "photo-1511578314322-379afb476865",
         "heroPhoto": "corp-boardroom",
         "subs": [
           {
             "name": "Conference & convention halls",
-            "photo": "photo-1526568929-7cdd510e77fd"
+            "photo": "photo-1511578314322-379afb476865"
           },
           {
             "name": "Executive boardrooms",
@@ -572,7 +572,7 @@
         "short": "Stage & Branding",
         "sub": "Keynote Backdrops, Modular Booths & Executive Lighting",
         "tilePhoto": "photo-1769798643237-8642a3fbe5bc",
-        "heroPhoto": "photo-1526568929-7cdd510e77fd",
+        "heroPhoto": "photo-1511578314322-379afb476865",
         "subs": [
           {
             "name": "Keynote stage & LED walls",
@@ -614,11 +614,11 @@
         "short": "Corp. Media",
         "sub": "Summit Coverage, Multi-Cam Webcasts & Aftermovies",
         "tilePhoto": "photo-1769798643237-8642a3fbe5bc",
-        "heroPhoto": "photo-1526568929-7cdd510e77fd",
+        "heroPhoto": "photo-1511578314322-379afb476865",
         "subs": [
           {
             "name": "Conference event photography",
-            "photo": "photo-1526568929-7cdd510e77fd"
+            "photo": "photo-1511578314322-379afb476865"
           },
           {
             "name": "Multi-cam live streaming",
@@ -635,11 +635,11 @@
         "short": "Summit Ops",
         "sub": "Turnkey Townhalls, Offsites & Delegate Desk Check-Ins",
         "tilePhoto": "corp-boardroom",
-        "heroPhoto": "photo-1526568929-7cdd510e77fd",
+        "heroPhoto": "photo-1511578314322-379afb476865",
         "subs": [
           {
             "name": "Conference & summit ops",
-            "photo": "photo-1526568929-7cdd510e77fd"
+            "photo": "photo-1511578314322-379afb476865"
           },
           {
             "name": "Registration & badge desks",
@@ -664,7 +664,7 @@
           },
           {
             "name": "Digital delegate passes",
-            "photo": "photo-1526568929-7cdd510e77fd"
+            "photo": "photo-1511578314322-379afb476865"
           }
         ]
       },
@@ -732,7 +732,7 @@
         "basePrice": 180000,
         "unit": "per day",
         "photos": [
-          "photo-1526568929-7cdd510e77fd",
+          "photo-1511578314322-379afb476865",
           "corp-boardroom",
           "photo-1769798643237-8642a3fbe5bc"
         ],
@@ -775,7 +775,7 @@
         "unit": "per day",
         "photos": [
           "corp-boardroom",
-          "photo-1526568929-7cdd510e77fd",
+          "photo-1511578314322-379afb476865",
           "photo-1542665952-14513db15293"
         ],
         "includes": [
@@ -859,7 +859,7 @@
         "unit": "per event",
         "photos": [
           "photo-1769798643237-8642a3fbe5bc",
-          "photo-1526568929-7cdd510e77fd",
+          "photo-1511578314322-379afb476865",
           "corp-boardroom"
         ],
         "includes": [
@@ -902,7 +902,7 @@
         "photos": [
           "photo-1470225620780-dba8ba36b745",
           "photo-1769798643237-8642a3fbe5bc",
-          "photo-1526568929-7cdd510e77fd"
+          "photo-1511578314322-379afb476865"
         ],
         "includes": [
           "Line-array conference audio",
@@ -942,7 +942,7 @@
         "basePrice": 38000,
         "unit": "per day",
         "photos": [
-          "photo-1526568929-7cdd510e77fd",
+          "photo-1511578314322-379afb476865",
           "photo-1769798643237-8642a3fbe5bc",
           "corp-boardroom"
         ],
@@ -985,7 +985,7 @@
         "unit": "per conference",
         "photos": [
           "corp-boardroom",
-          "photo-1526568929-7cdd510e77fd",
+          "photo-1511578314322-379afb476865",
           "photo-1769798643237-8642a3fbe5bc"
         ],
         "includes": [
@@ -1027,7 +1027,7 @@
         "unit": "100 kits",
         "photos": [
           "corp-boardroom",
-          "photo-1526568929-7cdd510e77fd",
+          "photo-1511578314322-379afb476865",
           "food-mithai"
         ],
         "includes": [

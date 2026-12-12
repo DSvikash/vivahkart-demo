@@ -1138,7 +1138,7 @@
       <div>${logo(true)}<p style="margin:10px 0 0;font-size:13.5px">${esc(B.tagline)}</p><div class="script">One Platform. Every Event. One Cart.</div></div>
       <div><h4>Explore</h4>${D.CATEGORIES.slice(0, 5).map(c => `<a href="#/category/${c.id}">${esc(c.name)}</a>`).join('')}<a href="#/categories">All categories</a></div>
       <div><h4>Your event</h4><a href="#/cart">My Cart</a><a href="#/wishlist">Wishlist</a><a href="#/bookings">My Bookings</a><a href="#/bookings/_/refunds">Refund tracker</a><a href="#/bookings/_/support">Help &amp; support</a></div>
-      <div><h4>VivahKart</h4><a href="#/about">About Us</a><a href="#/partners">Our Partners</a><a href="#/offers">Offers</a><button data-act="business-login">Business Login</button><button data-act="reset">Reset demo data</button></div>
+      <div><h4>VivahKart</h4><a href="#/about">About Us</a><a href="#/partners">Our Partners</a><a href="#/offers">Offers</a><a href="#/concierge">Concierge Console</a><button data-act="business-login">Business Login</button><button data-act="reset">Reset demo data</button></div>
     </div><div class="foot-bottom">© 2026 VivahKart · Concept demo with illustrative partners, prices and payments · Photos from Unsplash</div>`;
   }
 
