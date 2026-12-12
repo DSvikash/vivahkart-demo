@@ -40,8 +40,8 @@ global.document = {
 };
 global.navigator = { clipboard: { writeText: () => Promise.resolve() } };
 
-eval(fs.readFileSync('04_Website/vivahkart-demo/js/data.js', 'utf8'));
-eval(fs.readFileSync('04_Website/vivahkart-demo/js/app.js', 'utf8'));
+eval(fs.readFileSync(require('path').join(__dirname, 'js', 'data.js'), 'utf8'));
+eval(fs.readFileSync(require('path').join(__dirname, 'js', 'app.js'), 'utf8'));
 
 console.log('--- TESTING REALISTIC VENUE VISUALIZATION & 4-ZONE ALLOCATION ---');
 
