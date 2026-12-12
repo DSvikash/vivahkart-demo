@@ -192,13 +192,16 @@ journeyCases.forEach(jc => {
   // 4. Open Cart & proceed to Direct Payment -> Booking Confirmed
   go('#/cart');
   render();
-  assert.ok(appContent.includes('Proceed to Direct Payment'), `${jc.label} Cart must expose Direct Payment`);
-  ACT['direct-pay']();
+  assert.ok(appContent.includes('Send Booking Requests'), `${jc.label} Cart must expose Send Booking Requests`);
+  ACT['send-concierge']();
   assert.strictEqual(S.events.length, beforeEvents + 1, `${jc.label} Direct Payment must create isolated Event booking`);
   const created = S.events[S.events.length - 1];
   assert.strictEqual(created.type, jc.label, `Created booking must retain Event type ${jc.label}`);
   assert.strictEqual(created.services[0].pkg, jc.tier, `Booked service must retain package ${jc.tier}`);
   go(`#/checkout/${created.id}`);
+  render();
+  assert.ok(appContent.includes('with our concierge team'), `${jc.label} checkout must be locked before concierge unlock`);
+  created.gate = { meeting: null, held: Date.now(), calls: [], inbound: null, unlocked: { t: Date.now(), by: 'test' }, notes: '' };
   render();
   assert.ok(appContent.includes(jc.tier.charAt(0).toUpperCase() + jc.tier.slice(1)), `Checkout must display ${jc.tier} tier`);
 });
