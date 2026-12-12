@@ -3806,7 +3806,7 @@
         <p class="muted">${m ? `Booked for ${fmtDate(m.date)} · ${esc(m.time)}. ` : ''}You or your concierge executive can choose the slot.</p></form>`;
     const checks = `<ul class="unlock-checks">${unlockChecks(ev).map(([l, v]) => `<li class="${v ? 'ok' : ''}">${ic(v ? 'check' : 'clock')}${l}</li>`).join('')}</ul>`;
     const concierge = paid || g.unlocked ? `<p class="gate-p">${ic('check')} Concierge review complete${g.unlocked ? ` · payment unlocked by ${esc(g.unlocked.by)}` : ''}.</p>`
-      : `<p class="muted">${esc(j.host.name)} · Your VivahKart Host</p>${pipeline(ev)}${sched}${checks}
+      : `<p class="gate-p">Your booking is with our concierge team. Payment opens after this review.</p><p class="muted">${esc(j.host.name)} · Your VivahKart Host</p>${pipeline(ev)}${sched}${checks}
         <a class="callno" href="tel:${CALL_NO}">${ic('phone')}<span><small>Missed our call? Call VivahKart</small><b>${CALL_NO}</b></span></a>`;
     const t = evTotals(ev), adv = Math.round(t * ADV), fp = feeParts(t);
     const bp = bpOk(ev);
