@@ -1,0 +1,42 @@
+{
+  "id": "kitty-party",
+  "slug": "kitty-party",
+  "label": "Kitty Party",
+  "shortLabel": "Kitty Party",
+  "subtitle": "Afternoon Lounges, Tambola, Music & Hi-Tea",
+  "tagline": "Stylish ladies lounges, curated snack platters, theme games and effortless hosting.",
+  "locked": false,
+  "sortOrder": 7,
+  "tilePhoto": "kitty-hightea-lounge",
+  "heroPhoto": "photo-1674495982400-f0a484a92174",
+  "defaultGuests": 30,
+  "perGuestBudget": 950,
+  "guestRanges": [[15, 25], [25, 45], [45, 75], [75, 120]],
+  "theme": {
+    "primary": "#6B21A8",
+    "secondary": "#C026D3",
+    "accent": "#FDE047",
+    "heroGradient": "linear-gradient(135deg, rgba(107,33,168,.88), rgba(192,38,211,.74))",
+    "cardOverlay": "linear-gradient(180deg, rgba(88,28,135,.06) 0%, rgba(88,28,135,.88) 100%)",
+    "surfaceTint": "rgba(250,245,255,.94)",
+    "badgeBg": "#A21CAF",
+    "badgeText": "#FFFFFF"
+  },
+  "mainCategories": ["kitty", "venues", "catering", "decor", "entertainment", "photo"],
+  "otherCategories": ["beauty", "mehendi", "invites", "transport"],
+  "categoryOverrides": {
+    "kitty": {
+      "name": "Kitty Lounges, Games & Hosts",
+      "short": "Kitty Lounges",
+      "sub": "Private Club Rooms, Tambola Hosts & Theme Dress Corners",
+      "tilePhoto": "kitty-hightea-lounge",
+      "heroPhoto": "photo-1674495982400-f0a484a92174",
+      "subs": [
+        { "name": "Ladies Sangeet lounges", "photo": "kitty-hightea-lounge" },
+        { "name": "Dholak & folk games", "photo": "photo-1530103862676-de8c9debad1d" },
+        { "name": "Lounge + decor combos", "photo": "photo-1674495982400-f0a484a92174" }
+      ]
+    }
+  },
+  "partners": []
+}

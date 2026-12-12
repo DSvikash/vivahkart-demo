@@ -1,0 +1,91 @@
+{
+  "id": "engagement",
+  "slug": "engagement",
+  "label": "Engagement",
+  "shortLabel": "Engagement",
+  "subtitle": "Sagai Stages, Ring Ceremony & Cocktail Galas",
+  "tagline": "Curated Sagai lounges, champagne floral stages, and ring ceremony hospitality.",
+  "locked": false,
+  "sortOrder": 2,
+  "tilePhoto": "photo-1774024050561-4ee0148c8526",
+  "heroPhoto": "photo-1527529482837-4698179dc6ce",
+  "defaultGuests": 180,
+  "perGuestBudget": 2400,
+  "guestRanges": [[50, 120], [120, 200], [200, 350], [350, 600]],
+  "theme": {
+    "primary": "#701A75",
+    "secondary": "#BE185D",
+    "accent": "#FBCFE8",
+    "heroGradient": "linear-gradient(135deg, rgba(80,7,36,.88), rgba(157,23,77,.74))",
+    "cardOverlay": "linear-gradient(180deg, rgba(80,7,36,.08) 0%, rgba(80,7,36,.86) 100%)",
+    "surfaceTint": "rgba(253,242,248,.94)",
+    "badgeBg": "#BE185D",
+    "badgeText": "#FFFFFF"
+  },
+  "mainCategories": ["venues", "decor", "photo", "catering", "beauty", "entertainment"],
+  "otherCategories": ["spiritual", "invites", "planner", "transport", "furniture", "essentials"],
+  "categoryOverrides": {
+    "venues": {
+      "name": "Sagai Lounges & Cocktail Ballrooms",
+      "short": "Sagai Venues",
+      "sub": "Hotel Ballrooms, Terrace Lounges & Boutique Halls",
+      "tilePhoto": "photo-1527529482837-4698179dc6ce",
+      "heroPhoto": "photo-1542665952-14513db15293",
+      "subs": [
+        { "name": "Cocktail & hotel ballrooms", "photo": "photo-1542665952-14513db15293" },
+        { "name": "Rooftop celebration decks", "photo": "photo-1779301674216-506de8607c87" },
+        { "name": "Boutique banquet halls", "photo": "photo-1768851142332-75f3d1b47452" }
+      ]
+    },
+    "decor": {
+      "name": "Ring Ceremony Stage & Shimmer Decor",
+      "short": "Stage Decor",
+      "sub": "Shimmer Photo Walls, Floral Rings & Velvet Seating",
+      "tilePhoto": "photo-1529636798458-92182e662485",
+      "heroPhoto": "photo-1769812343353-ae6ca1250bc2",
+      "subs": [
+        { "name": "Ring exchange stage & arch", "photo": "photo-1529636798458-92182e662485" },
+        { "name": "Balloon & floral", "photo": "photo-1769812343353-ae6ca1250bc2" },
+        { "name": "Lighting & theme setup", "photo": "photo-1469371670807-013ccf25f16a" }
+      ]
+    }
+  },
+  "partners": [
+    {
+      "id": "eng-shimmer-stage",
+      "cat": "decor",
+      "name": "Aurum Sagai & Ring Stage Decor",
+      "area": "Golf Course Road",
+      "locality": "Gurugram",
+      "rating": 4.8,
+      "reviews": 86,
+      "basePrice": 48000,
+      "unit": "per event",
+      "photos": ["photo-1529636798458-92182e662485", "photo-1769812343353-ae6ca1250bc2", "photo-1469371670807-013ccf25f16a"],
+      "includes": ["Circular ring ceremony arch", "Couple velvet lounge sofa", "Champagne & fairy lighting", "Photo booth corner"],
+      "packages": [
+        { "id": "silver", "name": "Silver", "price": 48000, "desc": "Chic floral ring backdrop, aisle candles & couple seating" },
+        { "id": "gold", "name": "Gold", "price": 82000, "desc": "Grand shimmer entrance, LED floral stage & welcome lounge" },
+        { "id": "platinum", "name": "Platinum", "price": 135000, "desc": "Full ballroom crystal canopy, bespoke floral tunnel & cold pyros" }
+      ]
+    },
+    {
+      "id": "eng-aura-ballroom",
+      "cat": "venues",
+      "name": "Aurelia Ring Ballroom & Terrace",
+      "area": "Aerocity",
+      "locality": "Delhi",
+      "rating": 4.7,
+      "reviews": 112,
+      "basePrice": 145000,
+      "unit": "per event",
+      "photos": ["photo-1542665952-14513db15293", "photo-1527529482837-4698179dc6ce", "photo-1779301674216-506de8607c87"],
+      "includes": ["Pillarless celebration hall", "Dedicated cocktail terrace", "In-house chef curated menu", "Valet & green rooms"],
+      "packages": [
+        { "id": "silver", "name": "Silver", "price": 145000, "desc": "Up to 120 guests, evening lounge + 5-star snacks & dinner" },
+        { "id": "gold", "name": "Gold", "price": 225000, "desc": "Up to 220 guests, main ballroom + terrace mocktail reception" },
+        { "id": "platinum", "name": "Platinum", "price": 340000, "desc": "Up to 400 guests, full floor exclusive buyout & gourmet live stations" }
+      ]
+    }
+  ]
+}

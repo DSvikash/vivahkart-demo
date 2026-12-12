@@ -42,8 +42,8 @@ global.document = {
 };
 global.navigator = { clipboard: { writeText: () => Promise.resolve() } };
 
-eval(fs.readFileSync(path.join(__dirname, 'js/data.js'), 'utf8'));
-eval(fs.readFileSync(path.join(__dirname, 'js/app.js'), 'utf8'));
+eval(fs.readFileSync(require('path').join(__dirname, 'js', 'data.js'), 'utf8'));
+eval(fs.readFileSync(require('path').join(__dirname, 'js', 'app.js'), 'utf8'));
 
 console.log('--- TESTING REALISTIC VENUE VISUALIZATION & 4-ZONE ALLOCATION ---');
 

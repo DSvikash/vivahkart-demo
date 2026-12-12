@@ -249,67 +249,96 @@ assert.ok(cartHtml.includes('Premium package'), 'Cart page must display Premium 
 assert.ok(cartHtml.includes('Silver package'), 'Cart page must display Silver package');
 console.log('   ✔ Multi-Vendor Cart correctly calculates and displays mixed package tiers and platform fees.');
 
-// 5. Test 3-Step Planner Flow with Inline Tier Switching (Step 2 & 3)
-console.log('4. Testing 3-Step Planner inline tier switching (Step 2) and review (Step 3)...');
+// 5. Test Streamlined Planner Flow: Step 1 -> Step 2 (Filtered) -> Screen 3 (openLayer Direct Add to Cart) -> Direct Payment
+console.log('4. Testing Planner Event Filtering, Immediate Layer Open, Direct Add to Cart & Uncheck...');
 
-// Open Planner Step 1
+S_GLOBAL.cart.items = [];
 global.window.VK_APP.openPlan(1);
 const pl1 = global.window.VK_APP.getPL();
 assert.strictEqual(pl1.step, 1, 'Planner must be on Step 1');
+assert.strictEqual(global.window.VK_DATA.EVENT_TYPES.length, 10, 'Step 1 must have 10 restored event types');
+['Wedding', 'Engagement', 'Anniversary', 'Corporate', 'Birthday', 'Baby Shower', 'Kitty Party', 'Haldi', 'Mehendi', 'Other / More Events'].forEach(evLabel => {
+  assert.ok(modalContent.includes(`data-type="${evLabel}"`), `Step 1 must display ${evLabel} event card`);
+});
 
-// Step 2: Choose services, partners & tiers
-pl1.cats = ['haldi', 'photo', 'decor'];
-pl1.picks = {
-  'haldi': 'haldi-rang',
-  'photo': 'wedding-stories',
-  'decor': 'phoolwari'
-};
+// Test selecting Haldi and Mehendi separately in Step 1 -> Step 2 shows isolated categories
+ACT['plan-type']({ dataset: { type: 'Haldi' } });
 global.window.VK_APP.openPlan(2);
-const pl2 = global.window.VK_APP.getPL();
-assert.strictEqual(pl2.step, 2, 'Planner must be on Step 2');
-assert.ok(modalContent.includes('class="po-tiers"'), 'Step 2 must render .po-tiers container');
-assert.ok(modalContent.includes('data-act="plan-tier"'), 'Step 2 must render data-act="plan-tier" chips');
+assert.ok(modalContent.includes('data-cat="haldi"'), 'Haldi event must include Haldi');
+ACT['plan-type']({ dataset: { type: 'Mehendi' } });
+global.window.VK_APP.openPlan(2);
+assert.ok(modalContent.includes('data-cat="mehendi"'), 'Mehendi event must include Mehendi');
 
-// Test inline switching to Platinum for Haldi partner
-ACT['plan-tier']({
-  dataset: { cat: 'haldi', vid: 'haldi-rang', t: 'platinum' }
-}, { stopPropagation: () => {} });
+// Switch to Corporate and verify strict non-wedding isolation
+ACT['plan-type']({ dataset: { type: 'Corporate' } });
+global.window.VK_APP.openPlan(2);
+assert.ok(modalContent.includes('Conference Venues &amp; Boardrooms'), 'Corporate must display Corporate-themed Venues');
+assert.ok(!modalContent.includes('data-cat="beauty"'), 'Corporate must NOT show Beauty');
+assert.ok(!modalContent.includes('data-cat="mehendi"'), 'Corporate must NOT show Mehendi');
+assert.ok(!modalContent.includes('data-cat="haldi"'), 'Corporate must NOT show Haldi');
+assert.ok(!modalContent.includes('data-cat="spiritual"'), 'Corporate must NOT show Pandit Ji & Spiritual');
+ACT['plan-tab']({ dataset: { v: 'others' } });
+assert.ok(!modalContent.includes('data-cat="kitty"'), 'Corporate Others must NOT show Sakhi Milan');
 
-const updatedPL = global.window.VK_APP.getPL();
-assert.ok(updatedPL.pkgs && updatedPL.pkgs['haldi'] === 'platinum', 'PL.pkgs["haldi"] must update to platinum');
+// Switch back to Wedding & verify Mehendi + Haldi appear
+ACT['plan-type']({ dataset: { type: 'Wedding' } });
+global.window.VK_APP.openPlan(2);
+assert.ok(modalContent.includes('data-cat="mehendi"'), 'Wedding must include Mehendi');
+assert.ok(modalContent.includes('data-cat="haldi"'), 'Wedding must include Haldi');
 
-// Test inline switching to Gold for Photo partner
-ACT['plan-tier']({
-  dataset: { cat: 'photo', vid: 'wedding-stories', t: 'gold' }
-}, { stopPropagation: () => {} });
+// Switch back to Wedding & verify Mehendi + Haldi appear
+ACT['plan-type']({ dataset: { type: 'Wedding' } });
+global.window.VK_APP.openPlan(2);
+assert.ok(modalContent.includes('data-cat="mehendi"'), 'Wedding must include Mehendi');
+assert.ok(modalContent.includes('data-cat="haldi"'), 'Wedding must include Haldi');
 
-assert.ok(updatedPL.pkgs && updatedPL.pkgs['photo'] === 'gold', 'PL.pkgs["photo"] must update to gold');
+// Click Haldi category -> Screen 3 (openLayer) opens immediately with Add to Cart & Back, without 3-step Verified photo sets
+ACT['plan-cat']({ dataset: { cat: 'haldi' } });
+assert.ok(layerContent.includes('Haldi Rang Studio'), 'Clicking category must immediately open Screen 3 layer');
+assert.ok(layerContent.includes('data-act="lv-add-cart"'), 'Screen 3 must have direct Add to Cart');
+assert.ok(layerContent.includes('data-act="close-layer"'), 'Screen 3 must have Back button');
+assert.ok(layerContent.includes('Verified') || layerContent.includes('sub-tile'), 'Screen 3 must render verified visual tiles');
+assert.ok(!layerContent.includes('Verified photo sets'), 'Customer Screen 3 must NOT render Verified photo sets (1. Raw / 2. Decor / 3. Guests)');
 
-// Step 3: Review and Send Booking Requests (Add to Cart removed)
-global.window.VK_APP.openPlan(3);
-const pl3 = global.window.VK_APP.getPL();
-assert.strictEqual(pl3.step, 3, 'Planner must be on Step 3');
-assert.ok(modalContent.includes('Platinum'), 'Step 3 review table must list Platinum package for Haldi partner');
-assert.ok(modalContent.includes('Gold'), 'Step 3 review table must list Gold package for Photo partner');
-assert.ok(modalContent.includes('data-act="plan-book"'), 'Step 3 must have Send Booking Requests action');
-assert.ok(!modalContent.includes('data-act="plan-cart"'), 'Step 3 must NOT include Add to Cart action');
-assert.ok(!/Add to [Cc]art/.test(modalContent), 'Step 3 must NOT display Add to Cart button copy');
+// Verify Rajwada Palace Banquets partner page renders full-bleed menu course & room tiles without 3-step sets
+location.hash = '#/partner/royal-banquet';
+global.window.VK_APP.render();
+assert.ok(appContent.includes('Rajwada Palace Banquets'), 'Partner page must show Rajwada Palace Banquets');
+assert.ok(appContent.includes('menu-sec-photo'), 'Rajwada Palace Banquets must render full-bleed menu course tiles');
+assert.ok(appContent.includes('food-welcome-drinks'), 'Welcome drinks must use bundled welcome drinks photo');
+assert.ok(appContent.includes('food-starters'), 'Starters must use bundled starters photo');
+assert.ok(appContent.includes('food-breads'), 'Breads must use bundled breads photo');
+assert.ok(appContent.includes('food-desserts'), 'Desserts must use bundled desserts photo');
+assert.ok(appContent.includes('rm-tile-photo'), 'Venue rooms must use full-bleed room photo tiles');
 
-// Test planToCart(): transfers selected items with chosen tiers cleanly for direct booking
-const addedCount = global.window.VK_APP.planToCart();
-assert.strictEqual(addedCount, 3, 'planToCart must prepare 3 items');
-
+// Select Platinum in Screen 3 and click Add to Cart
+ACT['lv-tier']({ dataset: { t: 'platinum' } });
+ACT['lv-add-cart']();
 const haldiCart = S_GLOBAL.cart.items.find(x => x.partnerId === 'haldi-rang');
-const photoCart = S_GLOBAL.cart.items.find(x => x.partnerId === 'wedding-stories');
-const decorCart = S_GLOBAL.cart.items.find(x => x.partnerId === 'phoolwari');
-
+assert.ok(haldiCart, 'lv-add-cart must add Haldi partner to cart');
 assert.strictEqual(haldiCart.pkg, 'platinum', 'Haldi partner in cart must be platinum');
-assert.strictEqual(photoCart.pkg, 'gold', 'Photo partner in cart must be gold');
-assert.strictEqual(decorCart.pkg, 'silver', 'Decor partner in cart must be silver');
-console.log('   ✔ 3-Step Planner allows inline tier switching and routes directly to Send Booking Requests with Platinum/Gold packages preserved.');
 
-// 6. Test Save for Later / Move to Cart + S.selectedPkgs + Checkout Tier Display
-console.log('5. Testing Save for Later -> Move to Cart Platinum preservation & Checkout tier rendering...');
+// Verify Uncheck removes Haldi from Step 2 & Cart
+global.window.VK_APP.openPlan(2);
+assert.ok(modalContent.includes('data-act="plan-uncheck"'), 'Selected category must show explicit Uncheck button');
+ACT['plan-uncheck']({ dataset: { cat: 'haldi' } }, { stopPropagation: () => {} });
+assert.ok(!S_GLOBAL.cart.items.some(x => x.partnerId === 'haldi-rang'), 'plan-uncheck must remove category partner from cart');
+
+// Re-add Haldi Platinum & Photo Gold for Cart/Checkout test
+ACT['plan-cat']({ dataset: { cat: 'haldi' } });
+ACT['lv-tier']({ dataset: { t: 'platinum' } });
+ACT['lv-add-cart']();
+ACT['plan-cat']({ dataset: { cat: 'photo' } });
+ACT['lv-partner']({ dataset: { vid: 'wedding-stories' } });
+ACT['lv-tier']({ dataset: { t: 'gold' } });
+ACT['lv-add-cart']();
+ACT['close-layer']();
+assert.ok(modalContent.includes('data-act="plan-direct-pay"'), 'Step 2 must route directly to Cart / Direct Payment (Screen 4 removed)');
+assert.ok(!modalContent.includes('Choose one partner &amp; package for each service'), 'Redundant Screen 4 must be removed');
+console.log('   ✔ Ceremony filtering, Wedding Mehendi/Haldi, Immediate Layer Add-to-Cart, and Uncheck verified.');
+
+// 6. Test Save for Later / Move to Cart + My Event (no Blueprint/Booked) + Direct Payment Checkout
+console.log('5. Testing Save for Later, 5-stage My Event (no Blueprint/Booked), & Direct Payment...');
 assert.strictEqual(S_GLOBAL.selectedPkgs['haldi-rang'].packageId, 'platinum', 'S.selectedPkgs must record platinum for haldi-rang');
 ACT['save-later']({ dataset: { vid: 'haldi-rang' } });
 const savedHaldi = S_GLOBAL.cart.saved.find(x => x.partnerId === 'haldi-rang');
@@ -318,29 +347,139 @@ ACT['saved-to-cart']({ dataset: { vid: 'haldi-rang' } });
 const restoredHaldi = S_GLOBAL.cart.items.find(x => x.partnerId === 'haldi-rang');
 assert.strictEqual(restoredHaldi.pkg, 'platinum', 'Restored cart item must preserve platinum pkg');
 
-// Verify Checkout page renders Platinum & Gold tier badges
+// Verify My Event has NO Blueprint and NO Booked stages
 const evId = 'VK-EV-99101';
 S_GLOBAL.events.push({
   id: evId,
-  name: 'Test Checkout Event',
+  name: 'Test Direct Payment Event',
   type: 'Wedding',
   date: '2027-04-02',
   guests: 300,
   locality: 'Delhi',
   createdAt: Date.now(),
   services: [
-    { id: 'SV-T1', partnerId: 'haldi-rang', pkg: 'platinum', price: 34000, rate: 0, guests: 300, diet: 'veg', requestedAt: Date.now() - 10000, respondAt: Date.now() - 1000, response: 'confirmed', confirmId: 'CNF-9001', paid: 0, query: '', reply: 'Confirmed', qConfirmed: true },
-    { id: 'SV-T2', partnerId: 'wedding-stories', pkg: 'gold', price: 42000, rate: 0, guests: 300, diet: 'veg', requestedAt: Date.now() - 10000, respondAt: Date.now() - 1000, response: 'confirmed', confirmId: 'CNF-9002', paid: 0, query: '', reply: 'Confirmed', qConfirmed: true }
+    { id: 'SV-T1', partnerId: 'haldi-rang', pkg: 'platinum', price: 34000, rate: 0, guests: 300, diet: 'veg', requestedAt: Date.now(), respondAt: Date.now() + 5000, response: 'confirmed', confirmId: 'CNF-9001', paid: 0, query: '', reply: 'Confirmed', qConfirmed: false },
+    { id: 'SV-T2', partnerId: 'wedding-stories', pkg: 'gold', price: 42000, rate: 0, guests: 300, diet: 'veg', requestedAt: Date.now(), respondAt: Date.now() + 5000, response: 'confirmed', confirmId: 'CNF-9002', paid: 0, query: '', reply: 'Confirmed', qConfirmed: false }
   ],
-  payments: [], refunds: [], cancellations: [], reschedules: [], tickets: [],
-  gate: { meeting: { date: '2027-01-10', time: '11:00 AM', mode: 'Video' }, held: Date.now() - 500, calls: [{ n: 1, t: Date.now() - 400, result: 'Answered' }], unlocked: { t: Date.now() - 100, by: 'Concierge' }, notes: '' }
+  payments: [], refunds: [], cancellations: [], reschedules: [], tickets: []
 });
+location.hash = '#/partner/royal-banquet';
+global.window.VK_APP.render();
+assert.ok(!appContent.includes('Verified photo sets'), 'Customer partner page must NOT render 3-step Verified photo sets');
+
+location.hash = `#/my-event/${evId}`;
+global.window.VK_APP.render();
+assert.ok(!appContent.includes('Blueprint'), 'My Event must NOT contain Blueprint stage or section');
+assert.ok(!appContent.includes('>Booked<'), 'My Event must NOT contain Booked stage or section');
+assert.ok(!appContent.includes('See My Event'), 'My Event must NOT contain See My Event section');
+assert.ok(!appContent.includes('1. Raw (Original Space)'), 'My Event must NOT contain 3-step Raw/Decoration/Guests UI');
+assert.ok(appContent.includes('Proceed to Direct Payment'), 'My Event must provide Direct Payment action');
+
+// Verify Direct Payment Checkout works immediately without meeting/blueprint gate
 location.hash = `#/checkout/${evId}`;
 global.window.VK_APP.render();
 assert.ok(appContent.includes('tier-pill tier-platinum'), 'Checkout must render Platinum tier badge');
 assert.ok(appContent.includes('tier-pill tier-gold'), 'Checkout must render Gold tier badge');
 assert.ok(appContent.includes('VivahKart platform fee'), 'Checkout must render VivahKart platform fee');
-console.log('   ✔ Save-for-later, selectedPkgs state, and Checkout Platinum/Gold tier badges verified.');
+assert.ok(appContent.includes('Proceed to Pay'), 'Checkout must immediately enable Proceed to Pay without gate');
+assert.ok(appContent.includes('GPay') && appContent.includes('PhonePe') && appContent.includes('Paytm') && appContent.includes('CRED'), 'Checkout UPI tile must show GPay, PhonePe, Paytm, and CRED badges');
+assert.ok(appContent.includes('VISA') && appContent.includes('Mastercard') && appContent.includes('RuPay'), 'Checkout Card tile must show VISA, Mastercard, and RuPay badges');
+assert.ok(!appContent.includes('Your booking journey'), 'Checkout must NOT block payment with old multi-step gate');
+console.log('   ✔ Save-for-later, 5-stage My Event, and unlocked Direct Payment Checkout verified.');
+
+// 7. Full 16-Category Subcategory Clickability, Multi-Surface Removal, 1-Item & 15-Category E2E Journeys
+console.log('6. Testing All 16 Categories, Clickable Decor Options, Cart Removal & Multi-Scenario Journeys...');
+
+const allCats = global.window.VK_DATA.CATEGORIES;
+assert.strictEqual(allCats.length, 16, 'Must have all 16 categories');
+
+// Verify all 16 categories & every Decor subcategory opens a dedicated view
+allCats.forEach(cat => {
+  location.hash = `#/category/${cat.id}`;
+  global.window.VK_APP.render();
+  assert.ok(!appContent.includes('Page not found'), `Category ${cat.id} must render cleanly`);
+  cat.subs.forEach(sub => {
+    const hrefToken = `href="#/category/${cat.id}?sub=${encodeURIComponent(sub)}"`;
+    assert.ok(appContent.includes(hrefToken), `${cat.id} must have clickable link for ${sub}`);
+  });
+});
+
+// Specifically verify all 4 Decoration & Setup options open dedicated pages cleanly
+const decorCat = allCats.find(c => c.id === 'decor');
+decorCat.subs.forEach(sub => {
+  ACT['open-sub']({ dataset: { cat: 'decor', sub } }, { preventDefault: () => {} });
+  global.window.VK_APP.render();
+  assert.ok(appContent.includes(`<h1>${sub.replace(/&/g, '&amp;')}</h1>`), `Decor option page must render ${sub} heading`);
+  assert.ok(appContent.includes('All Decoration &amp; Setup'), `Decor option ${sub} must link back to Decoration & Setup`);
+});
+
+// Verify all static customer routes render cleanly without notFound
+['#/', '#/categories', '#/partners', '#/offers', '#/wishlist', '#/mandir', '#/about', '#/cart', '#/bookings/_/refunds', '#/bookings/_/support'].forEach(h => {
+  location.hash = h;
+  global.window.VK_APP.render();
+  assert.ok(!appContent.includes('Page not found'), `Route ${h} must not 404`);
+});
+
+// Verify easy Cart removal across Quick-View, Partner Card, Partner Page, Cart Clear, and Checkout
+S_GLOBAL.cart.items = [];
+ACT['card-add-cart']({ dataset: { vid: 'mandap-magic' } });
+assert.ok(S_GLOBAL.cart.items.some(x => x.partnerId === 'mandap-magic'), 'vcard Add must add item');
+location.hash = '#/category/decor';
+global.window.VK_APP.render();
+assert.ok(appContent.includes('data-act="remove-cart"'), 'Partner card must show direct Remove button when in cart');
+ACT['remove-cart']({ dataset: { vid: 'mandap-magic' } });
+assert.strictEqual(S_GLOBAL.cart.items.length, 0, 'remove-cart from partner card must empty cart');
+
+// Partner detail remove
+ACT['card-add-cart']({ dataset: { vid: 'mandap-magic' } });
+location.hash = '#/partner/mandap-magic';
+global.window.VK_APP.render();
+assert.ok(appContent.includes('data-act="pg-remove-cart"'), 'Partner page must show Remove from cart button when in cart');
+ACT['pg-remove-cart']({ dataset: { vid: 'mandap-magic' } });
+assert.strictEqual(S_GLOBAL.cart.items.length, 0, 'pg-remove-cart must remove item');
+
+// Quick-View remove
+global.window.VK_APP.openPlan(2);
+ACT['plan-cat']({ dataset: { cat: 'decor' } });
+ACT['lv-tier']({ dataset: { t: 'gold' } });
+ACT['lv-add-cart']();
+assert.ok(layerContent.includes('data-act="lv-remove-cart"'), 'Quick-View must show lv-remove-cart when partner in cart');
+ACT['lv-remove-cart']({ dataset: { vid: 'phoolwari' } });
+assert.strictEqual(S_GLOBAL.cart.items.length, 0, 'lv-remove-cart must remove item from cart');
+
+// Single-Item Journey: add 1 item only -> Direct Payment -> Checkout
+ACT['card-add-cart']({ dataset: { vid: 'mandap-magic' } });
+assert.strictEqual(S_GLOBAL.cart.items.length, 1, 'Single-item journey starts with 1 item');
+const singleTot = global.window.VK_APP.cartTotals();
+assert.ok(singleTot.total > 0 && singleTot.fee > 0, 'Single-item totals and platform fee calculated');
+
+// Almost-All-Items Journey (15 categories added) + remove on Cart & Checkout
+S_GLOBAL.cart.items = [];
+allCats.slice(0, 15).forEach(cat => {
+  const firstP = global.window.VK_DATA.PARTNERS.find(p => p.cat === cat.id);
+  if (firstP) S_GLOBAL.cart.items.push({ partnerId: firstP.id, pkg: 'gold', diet: 'veg' });
+});
+assert.strictEqual(S_GLOBAL.cart.items.length, 15, 'All 15 categories added to cart cleanly');
+location.hash = '#/cart';
+global.window.VK_APP.render();
+assert.ok(appContent.includes('data-act="clear-cart"'), 'Cart must display Clear all when items exist');
+ACT['clear-cart']();
+assert.strictEqual(S_GLOBAL.cart.items.length, 0, 'clear-cart must remove all items at once');
+
+// Re-populate 15 categories -> Checkout removal recalculates totals cleanly
+allCats.slice(0, 15).forEach(cat => {
+  const firstP = global.window.VK_DATA.PARTNERS.find(p => p.cat === cat.id);
+  if (firstP) S_GLOBAL.cart.items.push({ partnerId: firstP.id, pkg: 'silver', diet: 'veg' });
+});
+ACT['plan-direct-pay']();
+const multiEv = S_GLOBAL.events[S_GLOBAL.events.length - 1];
+assert.strictEqual(multiEv.services.length, 15, '15 services transferred to Direct Payment event');
+location.hash = `#/checkout/${multiEv.id}`;
+global.window.VK_APP.render();
+assert.ok(appContent.includes('data-act="remove-svc"'), 'Checkout must allow removing unpaid services');
+ACT['remove-svc']({ dataset: { ev: multiEv.id, svc: multiEv.services[0].id } });
+assert.strictEqual(multiEv.services.filter(s => !s.removed).length, 14, 'Removing 1 service at checkout drops active count from 15 to 14');
+console.log('   ✔ All 16 categories, clickable Decor subpages, cart removal, 1-item & 15-category journeys verified.');
 
 console.log('\n🎉 ALL STATE-SYNC & CUSTOMER JOURNEY AUDIT TESTS PASSED CLEANLY (0 ERRORS)!');
 process.exit(0);

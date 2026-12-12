@@ -1,0 +1,103 @@
+{
+  "id": "anniversary",
+  "slug": "anniversary",
+  "label": "Anniversary",
+  "shortLabel": "Anniversary",
+  "subtitle": "Milestone Dinners, Family Galas & Live Music",
+  "tagline": "Candlelit hospitality, silver & golden jubilee styling, and intimate family dining.",
+  "locked": false,
+  "sortOrder": 3,
+  "tilePhoto": "photo-1529516222410-a269d812f320",
+  "heroPhoto": "photo-1536392706976-e486e2ba97af",
+  "defaultGuests": 120,
+  "perGuestBudget": 2200,
+  "guestRanges": [[20, 60], [60, 120], [120, 250], [250, 500]],
+  "theme": {
+    "primary": "#4C0519",
+    "secondary": "#9F1239",
+    "accent": "#FBBF24",
+    "heroGradient": "linear-gradient(135deg, rgba(76,5,25,.88), rgba(159,18,57,.74))",
+    "cardOverlay": "linear-gradient(180deg, rgba(76,5,25,.08) 0%, rgba(76,5,25,.86) 100%)",
+    "surfaceTint": "rgba(255,241,242,.94)",
+    "badgeBg": "#F43F5E",
+    "badgeText": "#FFFFFF"
+  },
+  "mainCategories": ["venues", "decor", "catering", "photo", "entertainment", "invites"],
+  "otherCategories": ["beauty", "planner", "transport", "furniture", "spiritual"],
+  "categoryOverrides": {
+    "venues": {
+      "name": "Candlelight Rooftops & Jubilee Ballrooms",
+      "short": "Jubilee Venues",
+      "sub": "Rooftop Terraces, Private Dining Halls & Heritage Suites",
+      "tilePhoto": "photo-1529516222410-a269d812f320",
+      "heroPhoto": "photo-1536392706976-e486e2ba97af",
+      "subs": [
+        { "name": "Rooftop & private lounges", "photo": "photo-1529516222410-a269d812f320" },
+        { "name": "Boutique banquet halls", "photo": "photo-1542665952-14513db15293" },
+        { "name": "Garden dinner lawns", "photo": "photo-1653821355736-0c2598d0a63e" }
+      ]
+    },
+    "decor": {
+      "name": "Romantic Candlelight & Floral Styling",
+      "short": "Jubilee Decor",
+      "sub": "Fairy Canopies, Memory Walls & Rose Table Scapes",
+      "tilePhoto": "photo-1469371670807-013ccf25f16a",
+      "heroPhoto": "photo-1529636798458-92182e662485",
+      "subs": [
+        { "name": "Candlelight table styling", "photo": "photo-1536392706976-e486e2ba97af" },
+        { "name": "Lighting & theme setup", "photo": "photo-1469371670807-013ccf25f16a" },
+        { "name": "Floral stage & photo wall", "photo": "photo-1769812343353-ae6ca1250bc2" }
+      ]
+    },
+    "catering": {
+      "name": "Gourmet Dining, Wine & Cake Artisans",
+      "short": "Gourmet Dining",
+      "sub": "Multi-Course Plated Dinners, Live Counters & Jubilee Cakes",
+      "tilePhoto": "food-main-course",
+      "heroPhoto": "food-desserts",
+      "subs": [
+        { "name": "Plated & buffet dining", "photo": "food-main-course" },
+        { "name": "Celebration cakes & mithai", "photo": "photo-1558301211-0d8c8ddee6ec" },
+        { "name": "Mocktail & welcome bar", "photo": "food-welcome-drinks" }
+      ]
+    }
+  },
+  "partners": [
+    {
+      "id": "anniv-crimson-terrace",
+      "cat": "venues",
+      "name": "Crimson Canopy Rooftop Lounge",
+      "area": "Khan Market",
+      "locality": "Delhi",
+      "rating": 4.8,
+      "reviews": 94,
+      "basePrice": 110000,
+      "unit": "per evening",
+      "photos": ["photo-1529516222410-a269d812f320", "photo-1536392706976-e486e2ba97af", "photo-1653821355736-0c2598d0a63e"],
+      "includes": ["Private rooftop lounge", "Candlelight table styling", "Dedicated hospitality stewards", "Valet parking"],
+      "packages": [
+        { "id": "silver", "name": "Silver", "price": 110000, "desc": "Up to 60 guests, rooftop lounge + 4-course dinner" },
+        { "id": "gold", "name": "Gold", "price": 165000, "desc": "Up to 120 guests, floral canopy + live acoustic lounge" },
+        { "id": "platinum", "name": "Platinum", "price": 240000, "desc": "Full terrace buyout, gourmet tasting menu & champagne toast" }
+      ]
+    },
+    {
+      "id": "anniv-velvet-decor",
+      "cat": "decor",
+      "name": "Zaveri Candlelight & Jubilee Decor",
+      "area": "Hauz Khas",
+      "locality": "Delhi",
+      "rating": 4.7,
+      "reviews": 78,
+      "basePrice": 42000,
+      "unit": "per event",
+      "photos": ["photo-1536392706976-e486e2ba97af", "photo-1469371670807-013ccf25f16a", "photo-1529516222410-a269d812f320"],
+      "includes": ["Pillar candle walkway", "Memory photo timeline arch", "Fresh rose centerpieces", "Setup & teardown"],
+      "packages": [
+        { "id": "silver", "name": "Silver", "price": 42000, "desc": "Elegant table centerpieces & backdrop banner" },
+        { "id": "gold", "name": "Gold", "price": 75000, "desc": "Memory lane photo installation, fairy lights & rose stage" },
+        { "id": "platinum", "name": "Platinum", "price": 125000, "desc": "Bespoke crystal chandelier & floral tunnel transformation" }
+      ]
+    }
+  ]
+}

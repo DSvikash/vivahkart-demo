@@ -1,0 +1,157 @@
+{
+  "id": "birthday",
+  "slug": "birthday",
+  "label": "Birthday",
+  "shortLabel": "Birthday",
+  "subtitle": "Theme Decor, Party Halls, Cakes & Live Fun",
+  "tagline": "Vibrant balloon installations, designer cakes, live magic & high-energy birthday hosting.",
+  "locked": false,
+  "sortOrder": 5,
+  "tilePhoto": "bday-party",
+  "heroPhoto": "photo-1530103862676-de8c9debad1d",
+  "defaultGuests": 80,
+  "perGuestBudget": 1250,
+  "guestRanges": [[20, 50], [50, 100], [100, 200], [200, 350]],
+  "theme": {
+    "primary": "#86198F",
+    "secondary": "#DB2777",
+    "accent": "#FBBF24",
+    "heroGradient": "linear-gradient(135deg, rgba(112,26,117,.86), rgba(219,39,119,.74))",
+    "cardOverlay": "linear-gradient(180deg, rgba(88,28,135,.06) 0%, rgba(88,28,135,.88) 100%)",
+    "surfaceTint": "rgba(253,244,255,.94)",
+    "badgeBg": "#F43F5E",
+    "badgeText": "#FFFFFF"
+  },
+  "mainCategories": ["venues", "decor", "catering", "entertainment", "photo", "invites"],
+  "otherCategories": ["planner", "furniture", "sports", "beauty"],
+  "categoryOverrides": {
+    "venues": {
+      "name": "Party Lounges, Gardens & Clubs",
+      "short": "Party Venues",
+      "sub": "Rooftop Clubs, Kids Play Zones & Banquet Party Rooms",
+      "tilePhoto": "photo-1527529482837-4698179dc6ce",
+      "heroPhoto": "photo-1513151233558-d860c5398176",
+      "subs": [
+        { "name": "Party lounges & terraces", "photo": "photo-1527529482837-4698179dc6ce" },
+        { "name": "Boutique banquet halls", "photo": "photo-1779301674216-506de8607c87" },
+        { "name": "Garden party lawns", "photo": "photo-1653821355736-0c2598d0a63e" }
+      ]
+    },
+    "decor": {
+      "name": "Balloons, Neon & Theme Setups",
+      "short": "Theme Decor",
+      "sub": "Organic Balloon Garlands, Marquee Numbers & Cake Tables",
+      "tilePhoto": "photo-1530103862676-de8c9debad1d",
+      "heroPhoto": "bday-party",
+      "subs": [
+        { "name": "Balloon & floral", "photo": "photo-1530103862676-de8c9debad1d" },
+        { "name": "Cake table & neon arches", "photo": "bday-party" },
+        { "name": "Lighting & theme setup", "photo": "photo-1513151233558-d860c5398176" }
+      ]
+    },
+    "catering": {
+      "name": "Custom Cakes, Live Chaat & Party Buffets",
+      "short": "Cakes & Food",
+      "sub": "Designer Fondant Cakes, Pizza Bars & Celebration Buffets",
+      "tilePhoto": "bday-party",
+      "heroPhoto": "photo-1558301211-0d8c8ddee6ec",
+      "subs": [
+        { "name": "Custom designer birthday cakes", "photo": "bday-party" },
+        { "name": "Party snacks & live stations", "photo": "food-chaat" },
+        { "name": "Mocktails & dessert bars", "photo": "food-desserts" }
+      ]
+    }
+  },
+  "partners": [
+    {
+      "id": "bday-confetti-decor",
+      "cat": "decor",
+      "name": "Confetti Pop Balloon & Theme Studio",
+      "area": "Saket",
+      "locality": "Delhi",
+      "rating": 4.8,
+      "reviews": 119,
+      "basePrice": 18000,
+      "unit": "per party",
+      "photos": ["photo-1530103862676-de8c9debad1d", "bday-party", "photo-1513151233558-d860c5398176"],
+      "includes": ["15ft organic balloon arch", "Custom theme backdrop & neon name", "Styled cake pedestal plinths", "Setup & next-day pickup"],
+      "packages": [
+        { "id": "silver", "name": "Silver", "price": 18000, "desc": "Pastel or metallic balloon ring + cake table & marquee lights" },
+        { "id": "gold", "name": "Gold", "price": 34000, "desc": "3D themed backdrop wall, custom character cutouts & ceiling balloons" },
+        { "id": "platinum", "name": "Platinum", "price": 58000, "desc": "Full hall transformation, LED dance floor entry & arcade photo booth" }
+      ]
+    },
+    {
+      "id": "bday-sugar-cakes",
+      "cat": "catering",
+      "name": "Velvet Whisk Birthday Cakes & Feast",
+      "area": "GK-1",
+      "locality": "Delhi",
+      "rating": 4.9,
+      "reviews": 164,
+      "basePrice": 42000,
+      "unit": "50 guests",
+      "photos": ["bday-party", "photo-1558301211-0d8c8ddee6ec", "food-starters"],
+      "includes": ["3kg custom theme designer cake", "Live pasta & slider bar", "Sparkling fruit mocktails", "Servers & disposables"],
+      "packages": [
+        { "id": "silver", "name": "Silver", "price": 42000, "desc": "Up to 50 guests: 2-tier theme cake + 6 live snacks & desserts" },
+        { "id": "gold", "name": "Gold", "price": 76000, "desc": "Up to 100 guests: 3-tier designer cake + full multi-cuisine buffet" },
+        { "id": "platinum", "name": "Platinum", "price": 125000, "desc": "Up to 180 guests: centerpiece fountain cake, chaat + waffle bar & dinner" }
+      ]
+    },
+    {
+      "id": "bday-club-terrace",
+      "cat": "venues",
+      "name": "Starlight Rooftop & Party Lounge",
+      "area": "Sector 29",
+      "locality": "Gurugram",
+      "rating": 4.6,
+      "reviews": 88,
+      "basePrice": 65000,
+      "unit": "per event",
+      "photos": ["photo-1527529482837-4698179dc6ce", "photo-1513151233558-d860c5398176", "bday-party"],
+      "includes": ["Private indoor + terrace party deck", "In-house DJ console access", "Curated finger food & dinner", "Valet parking"],
+      "packages": [
+        { "id": "silver", "name": "Silver", "price": 65000, "desc": "Up to 50 guests, 4-hour exclusive party slot + snacks & dinner" },
+        { "id": "gold", "name": "Gold", "price": 115000, "desc": "Up to 100 guests, terrace + indoor lounge + mocktail bar" },
+        { "id": "platinum", "name": "Platinum", "price": 185000, "desc": "Up to 180 guests, full club buyout with live DJ & late-night service" }
+      ]
+    },
+    {
+      "id": "bday-zest-hosts",
+      "cat": "entertainment",
+      "name": "Spark & Magic Birthday Entertainers",
+      "area": "Rajouri Garden",
+      "locality": "Delhi",
+      "rating": 4.8,
+      "reviews": 93,
+      "basePrice": 15000,
+      "unit": "per party",
+      "photos": ["photo-1513151233558-d860c5398176", "photo-1470225620780-dba8ba36b745", "bday-party"],
+      "includes": ["Game anchor & emcee", "Party music DJ console", "Balloon twisting / magic show", "Return prize hampers"],
+      "packages": [
+        { "id": "silver", "name": "Silver", "price": 15000, "desc": "3-hour party emcee + interactive games & Bluetooth speaker rig" },
+        { "id": "gold", "name": "Gold", "price": 28000, "desc": "Illusionist show + live DJ sound + LED dance lights" },
+        { "id": "platinum", "name": "Platinum", "price": 46000, "desc": "Full carnival games zone, mascot artists, DJ & laser party rig" }
+      ]
+    },
+    {
+      "id": "bday-pixelpop",
+      "cat": "photo",
+      "name": "PixelPop Party & Polaroid Studio",
+      "area": "Sector 18",
+      "locality": "Noida",
+      "rating": 4.7,
+      "reviews": 74,
+      "basePrice": 18000,
+      "unit": "per party",
+      "photos": ["bday-party", "photo-1527529482837-4698179dc6ce", "photo-1530103862676-de8c9debad1d"],
+      "includes": ["Candid birthday photography", "Instant Polaroid photo strips", "Edited online gallery", "60-sec vertical party reel"],
+      "packages": [
+        { "id": "silver", "name": "Silver", "price": 18000, "desc": "4 hours candid photographer + 150 edited stills" },
+        { "id": "gold", "name": "Gold", "price": 32000, "desc": "Candid photo + cinema reel + instant Polaroid prints corner" },
+        { "id": "platinum", "name": "Platinum", "price": 54000, "desc": "2 photographers + 360 selfie spin booth + same-night teaser reel" }
+      ]
+    }
+  ]
+}

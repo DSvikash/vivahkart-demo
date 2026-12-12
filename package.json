@@ -1,0 +1,14 @@
+{
+  "name": "vivahkart-platform",
+  "version": "2.0.0",
+  "description": "VivahKart multi-event celebration marketplace (AWS S3 + CloudFront / Amplify portable static bundle)",
+  "private": true,
+  "scripts": {
+    "build": "node scripts/build.js",
+    "start": "python3 -m http.server 5173",
+    "test": "node scripts/run-tests.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

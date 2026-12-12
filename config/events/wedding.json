@@ -1,0 +1,29 @@
+{
+  "id": "wedding",
+  "slug": "wedding",
+  "label": "Wedding",
+  "shortLabel": "Wedding",
+  "subtitle": "Vivah Mandap, Venues, Decor & Complete Ceremonies",
+  "tagline": "Locked VivahKart Hindu Wedding Journey — Venues, Mandap, Catering, Pheras & Direct Payment.",
+  "locked": true,
+  "sortOrder": 1,
+  "tilePhoto": "photo-1587271636175-90d58cdad458",
+  "heroPhoto": "hero-mandap",
+  "defaultGuests": 300,
+  "perGuestBudget": 2800,
+  "guestRanges": [[50, 150], [150, 300], [300, 500], [500, 1000]],
+  "theme": {
+    "primary": "#2B1055",
+    "secondary": "#53258A",
+    "accent": "#F5A623",
+    "heroGradient": "linear-gradient(135deg, rgba(24,8,48,.86), rgba(83,37,138,.74))",
+    "cardOverlay": "linear-gradient(180deg, rgba(16,8,34,.08) 0%, rgba(16,8,34,.84) 100%)",
+    "surfaceTint": "rgba(255,255,255,.92)",
+    "badgeBg": "#F5A623",
+    "badgeText": "#1D0E36"
+  },
+  "mainCategories": ["venues", "decor", "photo", "catering", "beauty", "mehendi", "haldi"],
+  "otherCategories": ["entertainment", "spiritual", "planner", "invites", "transport", "furniture", "essentials", "sports", "kitty"],
+  "categoryOverrides": {},
+  "partners": []
+}

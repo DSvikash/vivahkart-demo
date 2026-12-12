@@ -1,0 +1,42 @@
+{
+  "id": "mehendi",
+  "slug": "mehendi",
+  "label": "Mehendi",
+  "shortLabel": "Mehendi",
+  "subtitle": "Bridal Henna, Guest Artists & Folk Lounges",
+  "tagline": "Organic Rajasthani cones, portrait bridal henna and vibrant dholak lounges.",
+  "locked": false,
+  "sortOrder": 9,
+  "tilePhoto": "photo-1621801306185-8c0ccf9c8eb8",
+  "heroPhoto": "photo-1770346279037-89853a3e8c60",
+  "defaultGuests": 100,
+  "perGuestBudget": 1350,
+  "guestRanges": [[25, 60], [60, 120], [120, 200], [200, 350]],
+  "theme": {
+    "primary": "#064E3B",
+    "secondary": "#059669",
+    "accent": "#34D399",
+    "heroGradient": "linear-gradient(135deg, rgba(6,78,59,.88), rgba(5,150,105,.76))",
+    "cardOverlay": "linear-gradient(180deg, rgba(6,78,59,.06) 0%, rgba(6,78,59,.88) 100%)",
+    "surfaceTint": "rgba(236,253,245,.94)",
+    "badgeBg": "#10B981",
+    "badgeText": "#022C22"
+  },
+  "mainCategories": ["mehendi", "decor", "venues", "photo", "catering", "entertainment"],
+  "otherCategories": ["beauty", "invites", "essentials", "furniture", "transport"],
+  "categoryOverrides": {
+    "decor": {
+      "name": "Mehendi Lounges & Colorful Canopy Decor",
+      "short": "Mehendi Decor",
+      "sub": "Rajasthani Jhulas, Pastel Cushions & Bangle Bars",
+      "tilePhoto": "photo-1530103862676-de8c9debad1d",
+      "heroPhoto": "photo-1769812343353-ae6ca1250bc2",
+      "subs": [
+        { "name": "Balloon & floral", "photo": "photo-1530103862676-de8c9debad1d" },
+        { "name": "Wedding decorators", "photo": "photo-1769812343353-ae6ca1250bc2" },
+        { "name": "Lighting & theme setup", "photo": "photo-1469371670807-013ccf25f16a" }
+      ]
+    }
+  },
+  "partners": []
+}

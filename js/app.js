@@ -15,10 +15,68 @@
   const $ = (s, r = document) => r.querySelector(s);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const inr = n => '₹' + Math.round(n).toLocaleString('en-IN');
-  const bg = (id, w = 800) => `style="background-image:url('${D.img(id, w)}')"`;
+  const bg = (id, w = 800, extra = '') => `style="background-image:url('${D.img(id, w)}')${extra ? ';' + extra : ''}"`;
   const partner = id => D.PARTNERS.find(v => v.id === id);
   const catOf = id => D.CATEGORIES.find(c => c.id === id);
   const pkgOf = (v, pid) => v.packages.find(p => p.id === pid) || v.packages[0];
+
+  /* ---------- Multi-event modular engine (single source: /config/events/*.json -> VK_DATA.EVENTS) ---------- */
+  const EVENTS = (D.EVENTS && D.EVENTS.length)
+    ? D.EVENTS
+    : (D.EVENT_TYPES || []).map((t, idx) => ({
+      id: String(t).toLowerCase().replace(/[^a-z0-9]+/g, '-'),
+      slug: String(t).toLowerCase().replace(/[^a-z0-9]+/g, '-'),
+      label: t,
+      shortLabel: t,
+      subtitle: '',
+      tagline: '',
+      locked: idx === 0,
+      sortOrder: idx + 1,
+      tilePhoto: (D.PHOTOS && D.PHOTOS.events && D.PHOTOS.events[t]) || (D.PHOTOS && D.PHOTOS.hero) || 'hero-mandap',
+      heroPhoto: (D.PHOTOS && D.PHOTOS.events && D.PHOTOS.events[t]) || (D.PHOTOS && D.PHOTOS.hero) || 'hero-mandap',
+      defaultGuests: 150,
+      perGuestBudget: 1500,
+      guestRanges: [[30, 80], [80, 150], [150, 300], [300, 600]],
+      theme: { primary: '#2B1055', secondary: '#53258A', accent: '#F5A623', heroGradient: 'linear-gradient(135deg, rgba(24,8,48,.86), rgba(83,37,138,.74))', cardOverlay: 'linear-gradient(180deg, rgba(16,8,34,.08) 0%, rgba(16,8,34,.84) 100%)', surfaceTint: 'rgba(255,255,255,.92)', badgeBg: '#F5A623', badgeText: '#1D0E36' },
+      mainCategories: ['venues', 'decor', 'photo', 'catering', 'beauty', 'mehendi', 'haldi'],
+      otherCategories: D.CATEGORIES.map(c => c.id).filter(id => !['venues', 'decor', 'photo', 'catering', 'beauty', 'mehendi', 'haldi'].includes(id)),
+      categoryOverrides: {},
+      partners: []
+    }));
+  const resolveEvent = key => {
+    if (!key) return EVENTS[0];
+    const k = String(key).trim().toLowerCase();
+    return EVENTS.find(e => e.slug === k || e.id === k || e.label.toLowerCase() === k || (e.shortLabel && e.shortLabel.toLowerCase() === k)) || EVENTS[0];
+  };
+  const evtThemeStyle = evt => {
+    const th = (evt && evt.theme) || {};
+    return `--evt-primary:${th.primary || '#2B1055'};--evt-secondary:${th.secondary || '#53258A'};--evt-accent:${th.accent || '#F5A623'};--evt-grad:${th.heroGradient || 'linear-gradient(135deg,rgba(24,8,48,.86),rgba(83,37,138,.74))'};--evt-overlay:${th.cardOverlay || 'linear-gradient(180deg,rgba(16,8,34,.08) 0%,rgba(16,8,34,.84) 100%)'};--evt-tint:${th.surfaceTint || 'rgba(255,255,255,.92)'};--evt-badge:${th.badgeBg || '#F5A623'};--evt-badge-fg:${th.badgeText || '#1D0E36'}`;
+  };
+  const catForEvent = (catId, evtOrKey) => {
+    const base = catOf(catId);
+    if (!base) return null;
+    const evt = typeof evtOrKey === 'object' ? evtOrKey : resolveEvent(evtOrKey);
+    const ov = (evt && evt.categoryOverrides && evt.categoryOverrides[catId]) || null;
+    if (!ov) return base;
+    const subNames = Array.isArray(ov.subs) ? ov.subs.map(s => (typeof s === 'string' ? s : s.name)) : base.subs;
+    const subPhotos = {};
+    if (Array.isArray(ov.subs)) ov.subs.forEach(s => { if (s && typeof s === 'object' && s.name && s.photo) subPhotos[s.name] = s.photo; });
+    return { ...base, ...ov, tile: ov.tilePhoto || base.tile, img: ov.heroPhoto || ov.tilePhoto || base.img, subs: subNames, _subPhotos: subPhotos };
+  };
+  const partnersForEvent = (catId, evtOrKey) => {
+    const evt = typeof evtOrKey === 'object' ? evtOrKey : resolveEvent(evtOrKey);
+    const inCat = D.PARTNERS.filter(v => v.cat === catId);
+    if (!evt || evt.locked || evt.slug === 'wedding') {
+      const wList = inCat.filter(v => !v.eventScope || v.eventScope.includes('wedding'));
+      return wList.length ? wList : inCat;
+    }
+    const scoped = inCat.filter(v => v.eventScope && v.eventScope.includes(evt.slug));
+    if (scoped.length) return scoped;
+    if (['haldi', 'mehendi', 'kitty-party', 'other'].includes(evt.slug)) {
+      return inCat.filter(v => !v.eventScope || v.eventScope.includes(evt.slug));
+    }
+    return inCat.filter(v => !v.eventScope);
+  };
   const fmtDate = d => new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
   const fmtDT = t => new Date(t).toLocaleString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
   const code = p => p + '-' + Math.random().toString(36).slice(2, 7).toUpperCase();
@@ -61,6 +119,7 @@
     users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
     rotate3d: '<path d="M16.466 7.5C15.643 4.237 13.952 2 12 2 9.239 2 7 6.477 7 12s2.239 10 5 10c.342 0 .677-.069 1-.2"/><path d="m15.194 13.707 3.814 1.86-1.86 3.814"/><path d="M19 15.57c-1.804.885-4.274 1.43-7 1.43-5.523 0-10-2.239-10-5s4.477-5 10-5c4.838 0 8.873 1.718 9.8 4"/>',
     arrowRight: '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
+    chevronLeft: '<path d="m15 18-6-6 6-6"/>',
     chevronRight: '<path d="m9 18 6-6-6-6"/>',
     trash: '<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>',
     clock: '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
@@ -124,7 +183,7 @@
         journey: {
           'lead-101': {
             leadId: 'lead-101',
-            customerName: 'Priya & Kabir Sharma',
+            customerName: 'Meera & Rohan Sharma',
             currentStage: 4,
             stages: (D.CUSTOMER_SMILE_STAGES || []).map(st => ({
               ...st,
@@ -136,8 +195,8 @@
           }
         },
         coordination: [
-          { id: 'coord-1', venueId: 'royal-banquet', venueName: 'Royal Banquet & Lawns', contactPerson: 'Vikram Sethi (General Manager)', phone: 'Verified on File', email: 'gm@royalbanquet.com', activeTours: 1, notes: 'Direct owner contact. Always confirm 24h prior.' },
-          { id: 'coord-2', venueId: 'grand-lawns', venueName: 'The Grand Lawns', contactPerson: 'Harsh Vardhan (Proprietor)', phone: 'Verified on File', email: 'harsh@grandlawns.com', activeTours: 0, notes: 'Lawn visits permitted Tue-Sun 11am-6pm.' }
+          { id: 'coord-1', venueId: 'royal-banquet', venueName: 'Rajwada Palace Banquets', contactPerson: 'Vikram Sethi (General Manager)', phone: 'Verified on File', email: 'gm@rajwadapalace.com', activeTours: 1, notes: 'Direct owner contact. Always confirm 24h prior.' },
+          { id: 'coord-2', venueId: 'grand-lawns', venueName: 'Utsav Vatika Lawns', contactPerson: 'Harsh Vardhan (Proprietor)', phone: 'Verified on File', email: 'harsh@utsavvatika.com', activeTours: 0, notes: 'Lawn visits permitted Tue-Sun 11am-6pm.' }
         ]
       }
     };
@@ -179,7 +238,7 @@
     if (!S.crm.journey) S.crm.journey = {};
     S.crm.journey['lead-101'] = {
       leadId: 'lead-101',
-      customerName: 'Priya & Kabir Sharma',
+      customerName: 'Meera & Rohan Sharma',
       currentStage: 4,
       stages: (D.CUSTOMER_SMILE_STAGES || []).map(st => ({
         ...st,
@@ -192,8 +251,8 @@
   }
   if (!S.crm.coordination || !S.crm.coordination.length) {
     S.crm.coordination = [
-      { id: 'coord-1', venueId: 'royal-banquet', venueName: 'Royal Banquet & Lawns', contactPerson: 'Vikram Sethi (General Manager)', phone: 'Verified on File', email: 'gm@royalbanquet.com', activeTours: 1, notes: 'Direct owner contact. Always confirm 24h prior.' },
-      { id: 'coord-2', venueId: 'grand-lawns', venueName: 'The Grand Lawns', contactPerson: 'Harsh Vardhan (Proprietor)', phone: 'Verified on File', email: 'harsh@grandlawns.com', activeTours: 0, notes: 'Lawn visits permitted Tue-Sun 11am-6pm.' }
+      { id: 'coord-1', venueId: 'royal-banquet', venueName: 'Rajwada Palace Banquets', contactPerson: 'Vikram Sethi (General Manager)', phone: 'Verified on File', email: 'gm@rajwadapalace.com', activeTours: 1, notes: 'Direct owner contact. Always confirm 24h prior.' },
+      { id: 'coord-2', venueId: 'grand-lawns', venueName: 'Utsav Vatika Lawns', contactPerson: 'Harsh Vardhan (Proprietor)', phone: 'Verified on File', email: 'harsh@utsavvatika.com', activeTours: 0, notes: 'Lawn visits permitted Tue-Sun 11am-6pm.' }
     ];
   }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* storage unavailable: demo still works in memory */ } };
@@ -288,64 +347,58 @@
   const gateTag = ev => { const [c, l] = GATE_TAG[gateStage(ev)]; return `<span class="tag ${c}">${l}</span>`; };
   const hhmm = t => new Date(t).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' });
   const custName = ev => (ev.customer && ev.customer.name) || 'Customer';
-  const gateSig = ev => { const g = ev.gate; return g ? [gateStage(ev), g.calls.map(c => c.result || 'r').join(), g.waSent ? 1 : 0, g.waRequested ? 1 : 0, g.meeting ? g.meeting.date + g.meeting.time : '', journeyOf(ev).blueprintApproved ? 1 : 0].join('/') : '-'; };
+  const gateSig = ev => { const g = ev.gate; return g ? [gateStage(ev), g.calls.map(c => c.result || 'r').join(), g.waSent ? 1 : 0, g.waRequested ? 1 : 0, g.meeting ? g.meeting.date + g.meeting.time : ''].join('/') : '-'; };
 
   function gateBox(ev) {
     const g = gateOf(ev), st = gateStage(ev), m = g.meeting, hn = journeyOf(ev).host.name.split(' ')[0];
     const callOk = callsDone(g), ans = answered(g);
-    const flags = [true, !!g.held, callOk, verified(g), !!g.unlocked];
+    const flags = [true, !!g.held, callOk, verified(g), true];
     const cur = flags.indexOf(false);
     const labels = [
-      ['Partners confirmed', 'Dates confirmed and replies reviewed'],
-      [`Meet your host, ${hn}`, m ? `${fmtDate(m.date)} · ${m.time} · ${m.mode}` : 'Required before payment'],
+      ['Partners notified', 'Selected items ready for payment'],
+      [`Connect with ${hn}`, m ? `${fmtDate(m.date)} · ${m.time} · ${m.mode}` : 'Optional concierge support'],
       [`${hn} calls you`, ans ? 'We spoke at ' + hhmm(g.calls.find(c => c.result === 'Answered').t) : callOk ? 'We could not reach you' : 'By ' + hhmm(dueBy(ev)) + ', within 2 hours of your enquiry'],
-      ['Verification', ans ? 'Done on our call' : g.inbound ? 'Verified ' + hhmm(g.inbound.t) : `Only if we miss you: call ${CALL_NO}`],
-      ['Payment opens', 'After you approve your Blueprint']
+      ['Verification', ans ? 'Done on our call' : g.inbound ? 'Verified ' + hhmm(g.inbound.t) : `Optional support line: ${CALL_NO}`],
+      ['Direct Payment', 'Available immediately']
     ];
     const steps = `<ol class="gate-steps">${labels.map(([a, b], i) => `<li class="${flags[i] ? 'done' : i === cur ? 'cur' : ''}"><span class="gs-n">${flags[i] ? ic('check') : i + 1}</span><span><b>${a}</b><small>${esc(b)}</small></span></li>`).join('')}</ol>`;
-    const log = g.calls.length ? `<div class="gate-log">${g.calls.map(c => `<div><span>${ic('phone')}VivahKart call ${c.n} of 2 · ${hhmm(c.t)}</span><b class="${c.result === 'Answered' ? 'ok' : 'miss'}">${c.result ? (c.result === 'Answered' ? 'Answered' : 'Missed') : 'Ringing…'}</b></div>`).join('')}</div>` : `<p class="gate-p">Our executive will call you by <b>${hhmm(dueBy(ev))}</b>, within 2 hours of your enquiry. We try twice, back to back, so please keep your phone nearby.</p>`;
+    const log = g.calls.length ? `<div class="gate-log">${g.calls.map(c => `<div><span>${ic('phone')}VivahKart call ${c.n} of 2 · ${hhmm(c.t)}</span><b class="${c.result === 'Answered' ? 'ok' : 'miss'}">${c.result ? (c.result === 'Answered' ? 'Answered' : 'Missed') : 'Ringing…'}</b></div>`).join('')}</div>` : `<p class="gate-p">Your host ${esc(hn)} is available to assist you anytime, or you can proceed directly to payment below.</p>`;
     let main = '';
-    if (st === 'meeting') main = `<p class="gate-p">To keep every booking safe and personal, each customer meets a VivahKart executive before paying. It takes about 20 minutes.</p><button type="button" class="btn btn-gold btn-block" data-act="meet-open" data-ev="${ev.id}">${ic('calendar')}Schedule your meeting</button>`;
+    if (st === 'meeting') main = `<a class="btn btn-gold btn-block" style="margin-bottom:8px" href="#/checkout/${ev.id}">${ic('wallet')}Proceed to Direct Payment</a><button type="button" class="btn btn-ghost btn-block" data-act="meet-open" data-ev="${ev.id}">${ic('calendar')}Schedule a host call (optional)</button>`;
     else if (st === 'meeting-wait') main = `<div class="gate-card">${ic('calendarCheck')}<div><b>${fmtDate(m.date)} · ${esc(m.time)}</b><span>${esc(m.mode)} with a VivahKart executive${m.changes ? ` · rescheduled ${m.changes}×` : ''}</span></div></div>
-      <p class="gate-p">We have sent the details to your mobile. You can change the slot any time before the meeting.</p>
+      <a class="btn btn-gold btn-block" style="margin-bottom:8px" href="#/checkout/${ev.id}">${ic('wallet')}Proceed to Direct Payment</a>
       <button type="button" class="btn btn-ghost btn-block" data-act="meet-open" data-ev="${ev.id}">Reschedule meeting</button>`;
-    else if (st !== 'open') main = `<div class="gate-card ok">${ic('calendarCheck')}<div><b>Meeting completed</b><span>${fmtDate(m.date)} · ${esc(m.mode)}</span></div></div>`;
+    else if (st !== 'open') main = `<div class="gate-card ok">${ic('calendarCheck')}<div><b>Meeting completed</b><span>${fmtDate(m.date)} · ${esc(m.mode)}</span></div></div><a class="btn btn-gold btn-block" style="margin-bottom:8px" href="#/checkout/${ev.id}">${ic('wallet')}Proceed to Direct Payment</a>`;
     let callPart;
-    if (st === 'unlock') callPart = `${log}<div class="gate-card ok">${ic('shield')}<div><b>Thank you, you are verified</b><span>${ans ? 'We spoke on our call, so you do not need to call us.' : `We received your call at ${hhmm(g.inbound.t)}.`} ${journeyOf(ev).blueprintApproved ? 'A VivahKart executive is opening payment now.' : 'Next, review and approve your Blueprint.'}</span></div></div>`;
-    else if (ans) callPart = `${log}<div class="gate-card ok">${ic('shield')}<div><b>Thank you for speaking with us</b><span>You do not need to call us back. After your meeting, review and approve your Blueprint.</span></div></div>`;
-    else callPart = `${log}<p class="gate-p">${callOk ? 'We could not reach you on our two calls. ' : ''}${callOk ? 'Please call us' : 'If you would rather not wait, you can call us'} from your registered mobile. This is how we confirm it is really you.</p>
-          <a class="callno" href="tel:${CALL_NO}">${ic('phone')}<span><small>Call VivahKart</small><b>${CALL_NO}</b></span></a>
-          <button type="button" class="btn btn-gold btn-block" data-act="call-us" data-ev="${ev.id}">I have called ${CALL_NO} <small style="opacity:.8">(demo)</small></button>`;
+    if (st === 'unlock' || ans) callPart = `${log}<div class="gate-card ok">${ic('shield')}<div><b>Host support connected</b><span>${ans ? 'We spoke on our call.' : g.inbound ? `We received your call at ${hhmm(g.inbound.t)}.` : 'Direct Payment is open for your event.'}</span></div></div>`;
+    else callPart = `${log}<a class="callno" href="tel:${CALL_NO}">${ic('phone')}<span><small>Call VivahKart</small><b>${CALL_NO}</b></span></a>`;
     const act = main + callPart;
-    return `<div class="gate"><div class="gate-h">${ic('shield')}<div><b>Your booking journey</b><small>A few quick steps keep your booking safe</small></div></div>${steps}<div class="gate-act">${act}</div>
+    return `<div class="gate"><div class="gate-h">${ic('shield')}<div><b>Concierge &amp; Direct Payment</b><small>Pay immediately or connect with your host</small></div></div>${steps}<div class="gate-act">${act}</div>
       <button type="button" class="btn btn-ghost btn-block" style="margin-top:10px" data-act="wa-open" data-ev="${ev.id}"><span class="wa-dot"></span>Get my cart on WhatsApp</button></div>`;
   }
 
   function meetingModal(ev) {
     const g = gateOf(ev), m = g.meeting, min = isoPlus(1), max = new Date(ev.date) > new Date(min) ? ev.date : '';
     openModal(m ? 'Reschedule your meeting' : 'Schedule your meeting', `<form data-form="meeting" data-ev="${ev.id}" class="modal-b" style="padding:0">
-      <p style="margin:0;color:var(--muted)">A short meeting with a VivahKart executive about your ${esc(ev.type.toLowerCase())}. This step is required before payment.</p>
+      <p style="margin:0;color:var(--muted)">A short optional conversation with a VivahKart host about your ${esc(ev.type.toLowerCase())}.</p>
       <label class="field">Date<input type="date" name="date" required min="${min}" ${max ? `max="${max}"` : ''} value="${m ? esc(m.date) : min}"></label>
       <label class="field">Time<select name="time">${SLOTS.map(x => `<option ${m && m.time === x ? 'selected' : ''}>${x}</option>`).join('')}</select></label>
       <label class="field">How would you like to meet?<select name="mode">${MODES.map(x => `<option ${m && m.mode === x ? 'selected' : ''}>${x}</option>`).join('')}</select></label>
       <button class="btn btn-primary" type="submit">${m ? 'Save new time' : 'Confirm meeting'}</button></form>`);
   }
 
-  /* ---------- My Event journey: wraps the gate; ev.gate stays the source of truth for meeting/calls/unlock ---------- */
+  /* ---------- My Event journey (4 clean stages: See My Event, Blueprint & Booked hidden on customer flow) ---------- */
   const JOURNEY = [
-    ['requests-sent', 'Requests sent'], ['partners-confirm', 'Partners confirm'], ['see-my-event', 'See My Event'],
-    ['conversation', 'Conversation'], ['blueprint', 'Blueprint'], ['payment', 'Payment'], ['booked', 'Booked']
+    ['requests-sent', 'Requests sent'], ['partners-confirm', 'Partners confirm'],
+    ['conversation', 'Conversation'], ['payment', 'Payment']
   ];
   const signal = (ev, type) => { if (!ev || S.staff) return; const j = journeyOf(ev); if (!j.signals) j.signals = []; if (!j.signals.some(x => x.type === type)) { j.signals.push({ type, t: now() }); save(); } };
   const journeyOf = ev => ev.journey || (ev.journey = { host: { name: 'Priya Kapoor', role: 'Customer Success', years: 4, languages: 'Hindi, English' }, visitRequested: null, blueprintApproved: null, waThread: [], signals: [] });
   // The stage is derived from event state each time, never stored.
   function journeyStage(ev) {
-    const j = journeyOf(ev), svcs = liveSvcs(ev), st = svcs.map(svcStatus);
-    if (ev.payments.length && st.length && st.every(x => x === 'paid' || x === 'unavailable')) return 'booked';
-    if (ev.payments.length) return 'payment';
-    if (j.blueprintApproved) return 'blueprint';
-    if (gateOf(ev).held) return 'conversation';
-    if (st.length && !st.includes('awaiting')) return 'see-my-event';
+    const svcs = liveSvcs(ev), st = svcs.map(svcStatus);
+    if (ev.payments.length || gateOf(ev).held) return 'payment';
+    if (st.length && !st.includes('awaiting')) return 'conversation';
     if (st.some(x => x !== 'awaiting')) return 'partners-confirm';
     return 'requests-sent';
   }
@@ -379,11 +432,50 @@
   // Payment methods with original logo-style marks (not official trademarks).
   const PAY_LOGOS = {
     UPI: '<svg viewBox="0 0 56 34" aria-hidden="true"><rect x=".5" y=".5" width="55" height="33" rx="7" fill="#fff" stroke="#ddd6f3"/><text x="8" y="22.5" font-family="Arial,Helvetica,sans-serif" font-weight="800" font-style="italic" font-size="14" fill="#4b4f56">UPI</text><path d="M38 9l6.5 8-6.5 8z" fill="#f7931e"/><path d="M42.5 9l6.5 8-6.5 8z" fill="#138808"/></svg>',
-    Card: '<svg viewBox="0 0 56 34" aria-hidden="true"><rect width="56" height="34" rx="7" fill="#3b1a92"/><rect y="7" width="56" height="5" fill="#22105a"/><rect x="7" y="16" width="10" height="8" rx="1.5" fill="#f7c548"/><rect x="21" y="24" width="18" height="2.5" rx="1.2" fill="#c9b8fb"/><circle cx="42" cy="22" r="5" fill="#eea73a" opacity=".9"/><circle cx="48" cy="22" r="5" fill="#f7c548" opacity=".85"/></svg>',
+    Card: '<svg viewBox="0 0 56 34" aria-hidden="true"><rect width="56" height="34" rx="7" fill="#2d1b69"/><rect y="7" width="56" height="5" fill="#170b3b"/><rect x="7" y="16" width="10" height="8" rx="1.5" fill="#f7c548"/><rect x="21" y="24" width="14" height="2.5" rx="1.2" fill="#e9d5ff"/><circle cx="41" cy="21" r="5" fill="#eb001b" opacity=".92"/><circle cx="47" cy="21" r="5" fill="#f79e1b" opacity=".88"/></svg>',
     'Net banking': '<svg viewBox="0 0 56 34" aria-hidden="true"><rect x=".5" y=".5" width="55" height="33" rx="7" fill="#e9f6ef" stroke="#bfe3cd"/><path d="M28 6l13 6H15z" fill="#1f7a4c"/><rect x="17" y="13" width="22" height="2" fill="#1f7a4c"/><rect x="19" y="16" width="3" height="9" fill="#1f7a4c"/><rect x="26.5" y="16" width="3" height="9" fill="#1f7a4c"/><rect x="34" y="16" width="3" height="9" fill="#1f7a4c"/><rect x="15" y="26" width="26" height="2.5" rx="1" fill="#1f7a4c"/></svg>',
     'Bank transfer': '<svg viewBox="0 0 56 34" aria-hidden="true"><rect x=".5" y=".5" width="55" height="33" rx="7" fill="#eef2ff" stroke="#c7d2fe"/><path d="M10 17h26" stroke="#3b1a92" stroke-width="2.4" stroke-linecap="round"/><path d="M31 11l6 6-6 6" fill="none" stroke="#3b1a92" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><text x="10" y="29" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="7.5" fill="#3b1a92">NEFT · RTGS</text><rect x="40" y="9" width="9" height="12" rx="1.5" fill="#f7c548"/></svg>',
     'Card EMI': '<svg viewBox="0 0 56 34" aria-hidden="true"><rect width="56" height="34" rx="7" fill="#22105a"/><rect x="7" y="9" width="12" height="9" rx="1.5" fill="#f7c548"/><text x="24" y="17" font-family="Arial,Helvetica,sans-serif" font-weight="800" font-size="10" fill="#fff">EMI</text><path d="M8 25h40" stroke="#c9b8fb" stroke-width="2" stroke-linecap="round" stroke-dasharray="6 4"/></svg>',
     Cash: '<svg viewBox="0 0 56 34" aria-hidden="true"><rect x=".5" y=".5" width="55" height="33" rx="7" fill="#fff6dc" stroke="#f6dc9a"/><rect x="8" y="8" width="40" height="18" rx="3" fill="#7cc79a" stroke="#2f8a57"/><circle cx="28" cy="17" r="6" fill="#e9f6ef" stroke="#2f8a57"/><text x="28" y="20.5" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="9" fill="#1f5f3c">₹</text></svg>'
+  };
+  const PAY_APPS = {
+    UPI: [
+      ['GPay', '#fff', '#1f2937', '<svg viewBox="0 0 18 18"><circle cx="9" cy="9" r="8" fill="#f3f4f6"/><path d="M13.6 9.2c0-.4 0-.7-.1-1H9v1.9h2.6a2.3 2.3 0 0 1-1 1.5v1.2h1.6a4.7 4.7 0 0 0 1.4-3.6z" fill="#4285f4"/><path d="M9 13.8a4.5 4.5 0 0 0 3.2-1.1l-1.6-1.2a2.8 2.8 0 0 1-4.1-1.5H4.9v1.3A4.8 4.8 0 0 0 9 13.8z" fill="#34a853"/><path d="M6.5 10a2.7 2.7 0 0 1 0-1.9V6.8H4.9a4.8 4.8 0 0 0 0 4.4l1.6-1.2z" fill="#fbbc05"/><path d="M9 6.3c.7 0 1.3.2 1.8.7l1.3-1.3A4.6 4.6 0 0 0 4.9 6.8l1.6 1.3c.4-1 1.4-1.8 2.5-1.8z" fill="#ea4335"/></svg>'],
+      ['PhonePe', '#5f259f', '#fff', '<svg viewBox="0 0 18 18"><circle cx="9" cy="9" r="8" fill="#5f259f"/><text x="9" y="12.5" text-anchor="middle" font-family="Arial,sans-serif" font-weight="800" font-size="10" fill="#fff">पे</text></svg>'],
+      ['Paytm', '#e6f7ff', '#002970', '<svg viewBox="0 0 18 18"><rect x="1" y="1" width="16" height="16" rx="4" fill="#00baf2"/><rect x="1" y="9" width="16" height="8" rx="2" fill="#002970"/><text x="9" y="13" text-anchor="middle" font-family="Arial,sans-serif" font-weight="800" font-size="6.5" fill="#fff">PAY</text></svg>'],
+      ['CRED', '#16161a', '#f5f5f5', '<svg viewBox="0 0 18 18"><polygon points="9,2 15,5 15,12 9,16 3,12 3,5" fill="none" stroke="#f5a623" stroke-width="1.6"/><path d="M6.5 7.5h5v3.2L9 12.5l-2.5-1.8z" fill="#fff"/></svg>'],
+      ['BHIM', '#fff7ed', '#9a3412', '<svg viewBox="0 0 18 18"><path d="M6 3l6 6-6 6z" fill="#f97316"/><path d="M9 3l6 6-6 6z" fill="#16a34a" opacity=".9"/></svg>']
+    ],
+    Card: [
+      ['VISA', '#1a1f71', '#fff', '<svg viewBox="0 0 22 14"><rect width="22" height="14" rx="2.5" fill="#1a1f71"/><text x="11" y="10" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-style="italic" font-size="7" fill="#fff">VISA</text></svg>'],
+      ['Mastercard', '#1f1937', '#fff', '<svg viewBox="0 0 22 14"><circle cx="8.5" cy="7" r="4.8" fill="#eb001b"/><circle cx="13.5" cy="7" r="4.8" fill="#f79e1b" opacity=".9"/></svg>'],
+      ['RuPay', '#eef2ff', '#1e3a8a', '<svg viewBox="0 0 22 14"><path d="M13 3l4 4-4 4z" fill="#f97316"/><path d="M16 3l4 4-4 4z" fill="#16a34a"/><text x="6.5" y="10" text-anchor="middle" font-family="Arial,sans-serif" font-weight="800" font-size="6" fill="#1e3a8a">Ru</text></svg>'],
+      ['AMEX', '#016fd0', '#fff', '<svg viewBox="0 0 22 14"><rect width="22" height="14" rx="2.5" fill="#016fd0"/><text x="11" y="9.8" text-anchor="middle" font-family="Arial,sans-serif" font-weight="800" font-size="5.8" fill="#fff">AMEX</text></svg>']
+    ],
+    'Net banking': [
+      ['HDFC', '#eef2ff', '#004c8f', ''],
+      ['ICICI', '#fff7ed', '#b02a30', ''],
+      ['SBI', '#eff6ff', '#1d4ed8', ''],
+      ['Axis', '#fdf2f8', '#97144d', '']
+    ],
+    'Card EMI': [
+      ['VISA EMI', '#1a1f71', '#fff', ''],
+      ['Mastercard', '#1f1937', '#fff', '<svg viewBox="0 0 22 14"><circle cx="8.5" cy="7" r="4.8" fill="#eb001b"/><circle cx="13.5" cy="7" r="4.8" fill="#f79e1b" opacity=".9"/></svg>'],
+      ['RuPay', '#eef2ff', '#1e3a8a', '']
+    ],
+    'Bank transfer': [
+      ['NEFT', '#eef2ff', '#3b1a92', ''],
+      ['RTGS', '#fef3c7', '#92400e', ''],
+      ['IMPS', '#ecfdf5', '#065f46', '']
+    ],
+    Cash: [
+      ['₹ Cash Receipt', '#fef9c3', '#854d0e', '']
+    ]
+  };
+  const payAppStrip = id => {
+    const list = PAY_APPS[id];
+    if (!list || !list.length) return '';
+    return `<span class="pm-apps">${list.map(([label, bgc, fg, icon]) => `<span class="pm-app" style="background:${bgc};color:${fg}">${icon || ''}<span>${label}</span></span>`).join('')}</span>`;
   };
   // Researched limits (see 03_Research/VivahKart_Payment_Model_Research_2026-11-10.md): UPI ₹1 lakh per payment,
   // cards and net banking ₹5 lakh per payment, NEFT no cap, RTGS from ₹2 lakh. Treat as guidance; the bank decides.
@@ -391,23 +483,23 @@
   const payOptions = amt => {
     const parts = Math.ceil(amt / UPI_LIMIT), within = amt <= CARD_LIMIT;
     return [
-      { id: 'UPI', sub: 'Google Pay, PhonePe, Paytm or any UPI app', ok: true, note: amt <= UPI_LIMIT ? `Up to ${inr(UPI_LIMIT)} per payment` : `Above the ${inr(UPI_LIMIT)} UPI limit, so we split it into ${parts} payments of about ${inr(Math.ceil(amt / parts))}` },
+      { id: 'UPI', sub: 'Google Pay, PhonePe, Paytm, CRED or any UPI app', ok: true, note: amt <= UPI_LIMIT ? `Up to ${inr(UPI_LIMIT)} per payment` : `Above the ${inr(UPI_LIMIT)} UPI limit, so we split it into ${parts} payments of about ${inr(Math.ceil(amt / parts))}` },
       { id: 'Net banking', sub: 'All major Indian banks', ok: within, note: within ? `Up to ${inr(CARD_LIMIT)} per payment` : `Above ${inr(CARD_LIMIT)}. Please use bank transfer` },
-      { id: 'Card', sub: 'Credit or debit · Visa, Mastercard, RuPay', ok: within, note: within ? `Up to ${inr(CARD_LIMIT)} per payment, subject to your card limit` : `Above ${inr(CARD_LIMIT)}. Please use bank transfer` },
+      { id: 'Card', sub: 'Credit or debit · Visa, Mastercard, RuPay, AMEX', ok: within, note: within ? `Up to ${inr(CARD_LIMIT)} per payment, subject to your card limit` : `Above ${inr(CARD_LIMIT)}. Please use bank transfer` },
       { id: 'Card EMI', sub: 'Spread over 3 to 12 months with your card issuer', ok: within && amt >= 10000, note: 'Interest and fees as per your card issuer' },
-      { id: 'Bank transfer', sub: 'NEFT or RTGS to your VivahKart payment account', ok: true, note: amt >= RTGS_MIN ? `RTGS works from ${inr(RTGS_MIN)}, with no upper limit` : `NEFT has no limit. RTGS starts at ${inr(RTGS_MIN)}` },
+      { id: 'Bank transfer', sub: 'NEFT, RTGS or IMPS to your VivahKart payment account', ok: true, note: amt >= RTGS_MIN ? `RTGS works from ${inr(RTGS_MIN)}, with no upper limit` : `NEFT has no limit. RTGS starts at ${inr(RTGS_MIN)}` },
       { id: 'Cash', sub: 'Pay the partner in cash and get their receipt', ok: true, note: 'Paid directly to the partner' }
     ];
   };
   const payBest = amt => amt <= UPI_LIMIT ? 'UPI' : amt <= CARD_LIMIT ? 'Net banking' : 'Bank transfer';
   const payMethods = (amt, sel) => {
     const opts = payOptions(amt), best = payBest(amt), cur = opts.find(o => o.id === sel && o.ok) ? sel : best;
-    return `<div class="pay-opts pay-methods">${opts.map(o => `<label class="pay-opt pm${o.ok ? '' : ' off'}"><input type="radio" name="method" value="${o.id}" ${o.id === cur ? 'checked' : ''} ${o.ok ? '' : 'disabled'}><span class="pm-logo">${PAY_LOGOS[o.id]}</span><span class="pm-t"><b>${o.id}${o.id === best ? ' <span class="tag tag-green">Recommended</span>' : ''}</b><small>${o.sub}</small><small class="pm-note">${o.note}</small></span></label>`).join('')}</div>`;
+    return `<div class="pay-opts pay-methods">${opts.map(o => `<label class="pay-opt pm${o.ok ? '' : ' off'}"><input type="radio" name="method" value="${o.id}" ${o.id === cur ? 'checked' : ''} ${o.ok ? '' : 'disabled'}><span class="pm-logo">${PAY_LOGOS[o.id]}</span><span class="pm-t"><b>${o.id}${o.id === best ? ' <span class="tag tag-green">Recommended</span>' : ''}</b><small>${o.sub}</small>${payAppStrip(o.id)}<small class="pm-note">${o.note}</small></span></label>`).join('')}</div>`;
   };
   const svcMeta = s => s.rate ? ` · ${dietLabel(s.diet)} · ${inr(s.rate)} × ${s.guests} guests` : '';
   const offerTag = v => v.offer ? `<span class="tag tag-gold">${ic('sparkles')}${v.offer}% off</span>` : '';
   const isWished = vid => S.cart.saved.some(s => s.partnerId === vid);
-  const cartLines = () => S.cart.items.map(i => { const v = partner(i.partnerId); const p = pkgOf(v, i.pkg); const diet = i.diet || 'veg'; return { ...i, v, p, diet, unit: unitPrice(v, p, diet), price: offerPrice(v, p, diet) }; });
+  const cartLines = () => S.cart.items.map(i => { const v = partner(i.partnerId); if (!v) return null; const p = pkgOf(v, i.pkg); const diet = i.diet || 'veg'; return { ...i, v, p, diet, unit: unitPrice(v, p, diet), price: offerPrice(v, p, diet) }; }).filter(Boolean);
   function cartTotals() {
     const sub = cartLines().reduce((a, l) => a + l.price, 0);
     const gst = Math.round(sub * GST);
@@ -426,13 +518,19 @@
   const menuCount = (v, id, diet) => { const m = menuOf(v, id, diet); return m ? Object.values(m).reduce((a, l) => a + l.length, 0) : 0; };
   const menuHtml = (v, tier, diet) => {
     const m = menuOf(v, tier, diet); if (!m) return '';
-    return `<div class="menu-grid">${Object.keys(m).sort((a, b) => MENU_ORDER.indexOf(a) - MENU_ORDER.indexOf(b)).map(k => `<div class="menu-sec"><h6>${esc(k)} <small>${m[k].length}</small></h6><ul>${m[k].map(x => `<li>${dietDot(x.nv ? 'nonveg' : 'veg')}${esc(x.n)}</li>`).join('')}</ul></div>`).join('')}</div>`;
+    return `<div class="menu-grid">${Object.keys(m).sort((a, b) => MENU_ORDER.indexOf(a) - MENU_ORDER.indexOf(b)).map(k => {
+      const mImg = (D.MENU_PHOTOS && D.MENU_PHOTOS[k]) || (v.photos && v.photos[0]) || D.PHOTOS.hero;
+      return `<div class="menu-sec menu-sec-photo" ${bg(mImg, 700)}><div class="menu-sec-in"><h6>${esc(k)} <small>${m[k].length}</small></h6><ul>${m[k].map(x => `<li>${dietDot(x.nv ? 'nonveg' : 'veg')}${esc(x.n)}</li>`).join('')}</ul></div></div>`;
+    }).join('')}</div>`;
   };
   const tierPick = (v, tier, diet, act) => `<div class="lv-pk tiers">${v.packages.map(p => `<button class="${p.id === tier ? 'on' : ''}" data-act="${act}" data-t="${p.id}"><b>${esc(p.name)}</b><span>${v.perPlate ? `${inr(unitPrice(v, p, diet))} <small>/ plate</small>` : inr(unitPrice(v, p))}</span><small>${menuCount(v, p.id, diet)} food types</small></button>`).join('')}</div>`;
   const roomsHtml = v => {
     const r = v.rooms; if (!r) return `<p class="note">${ic('info')}<span>No rooms on site. Ask in your query and we will suggest nearby stays.</span></p>`;
     return `<div class="rooms"><div class="rm-top"><b>${r.total} rooms</b><span>${r.comp} complimentary for the families · Check-in ${r.checkin} · Check-out ${r.checkout}</span></div>
-      <div class="rm-types">${r.types.map(([n, c, rate, s]) => `<div data-act="toggle-room" data-room="${esc(n)}" tabindex="0" role="button"><b>${esc(n)}</b><small>${c} rooms · sleeps ${s}</small><span>${inr(rate)} <small>/ night</small></span></div>`).join('')}</div>
+      <div class="rm-types">${r.types.map(([n, c, rate, s]) => {
+        const rImg = (D.ROOM_PHOTOS && D.ROOM_PHOTOS[n]) || 'room-deluxe';
+        return `<div class="rm-tile-photo" data-act="toggle-room" data-room="${esc(n)}" ${bg(rImg, 700)} tabindex="0" role="button"><span class="rm-tile-in"><b>${esc(n)}</b><small>${c} rooms · sleeps ${s}</small><span>${inr(rate)} <small>/ night</small></span></span></div>`;
+      }).join('')}</div>
       <div class="rm-am">${r.amenities.map(a => `<span class="chip">${esc(a)}</span>`).join('')}</div>
       <p class="note">${ic('info')}<span>Room rates are per night and illustrative. Tap a room type to note your requirement for the booking request.</span></p></div>`;
   };
@@ -488,16 +586,22 @@
   // A range is priced at its upper end, so quotes never under-count the plates.
   const GUEST_RANGES = {
     Wedding: [[50, 100], [100, 200], [200, 300], [300, 500], [500, 1000]],
-    Engagement: [[50, 100], [100, 200], [200, 300], [300, 500]],
-    Anniversary: [[20, 50], [50, 100], [100, 200], [200, 300]],
-    Corporate: [[20, 50], [50, 100], [100, 250], [250, 500]],
-    Birthday: [[10, 25], [25, 50], [50, 100], [100, 150]],
-    'Baby Shower': [[10, 25], [25, 50], [50, 100]],
-    'Kitty Party': [[10, 15], [15, 25], [25, 40], [40, 60]]
+    'Haldi & Mehendi': [[25, 50], [50, 100], [100, 200], [200, 300]],
+    'Tilak & Roka': [[25, 50], [50, 100], [100, 200], [200, 300]],
+    Sangeet: [[50, 100], [100, 200], [200, 300], [300, 500]],
+    Reception: [[50, 100], [100, 200], [200, 300], [300, 500]],
+    'Griha Pravesh': [[15, 30], [30, 60], [60, 100], [100, 150]],
+    Annaprashan: [[15, 30], [30, 60], [60, 100], [100, 150]],
+    Anniversary: [[20, 50], [50, 100], [100, 200], [200, 300]]
   };
-  const GUEST_DEFAULT = { Wedding: 300, Engagement: 200, Anniversary: 100, Corporate: 100, Birthday: 50, 'Baby Shower': 25, 'Kitty Party': 25 };
-  // Suggested budget = guests x a realistic per-guest spend for the event type, rounded to the nearest Rs 5,000.
-  const BUDGET_PER_GUEST = { Wedding: 1700, Engagement: 1200, Anniversary: 900, Corporate: 1000, Birthday: 700, 'Baby Shower': 700, 'Kitty Party': 800 };
+  const GUEST_DEFAULT = { Wedding: 300, 'Haldi & Mehendi': 100, 'Tilak & Roka': 100, Sangeet: 200, Reception: 250, 'Griha Pravesh': 50, Annaprashan: 50, Anniversary: 100 };
+  // Suggested budget = guests x a realistic per-guest spend for the event, rounded to the nearest Rs 5,000.
+  const BUDGET_PER_GUEST = { Wedding: 1700, 'Haldi & Mehendi': 900, 'Tilak & Roka': 1100, Sangeet: 1200, Reception: 1400, 'Griha Pravesh': 800, Annaprashan: 800, Anniversary: 900 };
+  EVENTS.forEach(e => {
+    if (e.guestRanges && e.guestRanges.length) GUEST_RANGES[e.label] = e.guestRanges;
+    if (e.defaultGuests) GUEST_DEFAULT[e.label] = e.defaultGuests;
+    if (e.perGuestBudget) BUDGET_PER_GUEST[e.label] = e.perGuestBudget;
+  });
   const BUDGET_LOCALITY = { Delhi: 1, Gurugram: 1.1, Noida: 0.95, Ghaziabad: 0.85, Faridabad: 0.85 }; // illustrative cost-level multiplier
   const suggestBudget = (t, g, loc) => Math.max(5000, Math.round(g * (BUDGET_PER_GUEST[t] || 1000) * (BUDGET_LOCALITY[loc] || 1) / 5000) * 5000);
   const guestRanges = t => GUEST_RANGES[t] || GUEST_RANGES.Wedding;
@@ -508,36 +612,44 @@
       <input ${nid} type="number" min="1" step="1" value="${g}" aria-label="Custom number of guests" style="margin-top:8px" ${sel === 'custom' ? '' : 'hidden'}></label>`;
   };
   const PLAN_STEPS = [
-    ['Tell Us Your Event Details', 'Type, date &amp; guests'],
-    ['Choose Your Services &amp; Partners', 'Compare &amp; pick tiers'],
-    ['Send Booking Requests', 'Review &amp; confirm']
+    ['Choose Event', 'Type, date &amp; guests'],
+    ['Select Services &amp; Add to Cart', 'Tap a category to pick &amp; add'],
+    ['Direct Payment', 'Review cart &amp; pay']
   ];
-  const PLAN_MAIN = ['venues', 'decor', 'photo', 'catering', 'beauty', 'mehendi', 'haldi']; // 7 main categories + Others = 8 symmetrical tiles; none duplicated in Others
+  const PLAN_MAIN = ['venues', 'decor', 'photo', 'catering', 'beauty', 'mehendi', 'haldi']; // Default Wedding main categories
+  const planCatConfig = t => (D.EVENT_CATEGORIES && D.EVENT_CATEGORIES[t]) || { main: PLAN_MAIN, others: D.CATEGORIES.map(c => c.id).filter(id => !PLAN_MAIN.includes(id)) };
+  const planMainIds = t => planCatConfig(t || (PL && PL.type) || S.cart.event.type).main;
+  const planOthersIds = t => planCatConfig(t || (PL && PL.type) || S.cart.event.type).others;
+  const planAllowedIds = t => [...planMainIds(t), ...planOthersIds(t)];
   let PL = null, LV = null;
   const planDraft = () => {
     if (PL) {
       PL.syncedIds = PL.syncedIds || new Set();
+      const allowed = planAllowedIds(PL.type);
       (S.cart.items || []).forEach(it => {
         if (PL.syncedIds.has(it.partnerId)) return;
         PL.syncedIds.add(it.partnerId);
         const v = partner(it.partnerId);
-        if (v) {
+        if (v && allowed.includes(v.cat)) {
           if (!PL.cats.includes(v.cat)) PL.cats.push(v.cat);
           PL.picks[v.cat] = v.id;
           PL.pkgs = PL.pkgs || {};
           PL.pkgs[v.cat] = it.pkg;
         }
       });
+      PL.cats = PL.cats.filter(c => allowed.includes(c));
       return PL;
     }
     const initialPicks = {};
     const initialPkgs = {};
     const initialCats = [];
     const syncedIds = new Set();
+    const t = S.cart.event.type || 'Wedding';
+    const allowed = planAllowedIds(t);
     (S.cart.items || []).forEach(it => {
       syncedIds.add(it.partnerId);
       const v = partner(it.partnerId);
-      if (v) {
+      if (v && allowed.includes(v.cat)) {
         if (!initialCats.includes(v.cat)) initialCats.push(v.cat);
         initialPicks[v.cat] = v.id;
         initialPkgs[v.cat] = it.pkg;
@@ -546,9 +658,9 @@
     PL = { ...S.cart.event, diet: S.cart.diet || 'veg', cats: initialCats, picks: initialPicks, pkgs: initialPkgs, syncedIds, view: 'main' };
     return PL;
   };
-  const planSuggest = cat => D.PARTNERS.filter(v => v.cat === cat)
+  const planSuggest = cat => partnersForEvent(cat, PL ? PL.type : 'Wedding')
     .sort((a, b) => capFits(b, PL.guests) - capFits(a, PL.guests) || (b.locality === PL.locality) - (a.locality === PL.locality) || b.rating - a.rating).slice(0, 3);
-  const planOptions = cat => { const top = planSuggest(cat), pick = PL.picks[cat]; if (pick && !top.some(v => v.id === pick)) top[top.length - 1] = partner(pick); return top; };
+  const planOptions = cat => { const top = planSuggest(cat), pick = PL.picks[cat]; if (pick && !top.some(v => v.id === pick)) { const pv = partner(pick); if (pv) top[top.length - 1] = pv; } return top; };
   // Kitty packages are sized "up to N guests": pick the smallest one that fits unless explicitly chosen.
   const planPkg = v => {
     if (PL && PL.pkgs && PL.pkgs[v.cat]) {
@@ -588,143 +700,113 @@
   }
   function syncPlanBudget() { PL.budget = suggestBudget(PL.type, PL.guests, PL.locality); const b = $('#pl-budget'); if (b) b.value = PL.budget; }
   const planMark = on => `<i class="ck ${on ? 'on' : ''}">${ic(on ? 'check' : 'plus')}</i>`;
-  const planOthersList = () => D.CATEGORIES.filter(c => !PLAN_MAIN.includes(c.id));
-  const planOthersSel = () => PL.cats.filter(id => !PLAN_MAIN.includes(id)).length;
-  // A service card. Selecting it expands the photo in place: its top 5 partners (photo, name, rating, rate) appear on the
-  // photo itself, followed by a "More" link that opens that service's full catalog. Nothing is added below the cards.
+  const planOthersList = () => {
+    const evt = resolveEvent((PL && PL.type) || S.cart.event.type);
+    return planOthersIds(evt.label).map(id => catForEvent(id, evt)).filter(Boolean);
+  };
+  const planOthersSel = () => { const oids = planOthersIds(); return PL.cats.filter(id => oids.includes(id)).length; };
+  const subPhoto = (subName, catObj) => (catObj && catObj._subPhotos && catObj._subPhotos[subName]) || (D.SUB_PHOTOS && D.SUB_PHOTOS[subName]) || (catObj && (catObj.tilePhoto || catObj.tile || catObj.img)) || D.PHOTOS.hero;
+  const subTile = (subName, catObj, activeSub, evtSlug) => {
+    const qs = evtSlug ? `evt=${encodeURIComponent(evtSlug)}&sub=${encodeURIComponent(subName)}` : `sub=${encodeURIComponent(subName)}`;
+    return `<a class="sub-tile${activeSub === subName ? ' on' : ''}" href="#/category/${catObj.id}?${qs}" data-act="open-sub" data-cat="${catObj.id}" data-sub="${esc(subName)}"${evtSlug ? ` data-evt="${esc(evtSlug)}"` : ''} ${bg(subPhoto(subName, catObj), 600)}><span class="sub-nm">${esc(subName)}</span><span class="sub-go" aria-hidden="true">${ic('arrowRight')}</span></a>`;
+  };
   function planTile(c) {
-    const on = PL.cats.includes(c.id), list = D.PARTNERS.filter(v => v.cat === c.id);
-    const cheap = list.reduce((a, v) => fromPrice(v) < fromPrice(a) ? v : a, list[0]);
-    const top = [...list].sort((a, b) => b.rating - a.rating).slice(0, 5);
-    return `<div class="plan-tile ${on ? 'on' : ''}"><button class="plan-cat plan-cat-glass ${on ? 'on' : ''}" data-act="plan-cat" data-cat="${c.id}" aria-pressed="${on}">
-      <div class="pc-top"><span class="cat-badge">${ic(c.icon)}</span>${planMark(on)}</div>
-      <span class="pc-nm"><b>${esc(c.name)}</b><span class="pc-sub">${esc(c.sub || c.subs.slice(0, 2).join(', '))}</span><small>${list.length} partners · from ${inr(fromPrice(cheap))}${cheap.perPlate ? ' / plate' : ''}</small></span></button>
-      <div class="pt-info"><div class="pt-h"><span>Top ${top.length} partners · tap <b>+</b> to choose · tap <b>›</b> to see details</span></div>
-        <ul class="pt-list">${top.map(v => { const sel = PL.picks[c.id] === v.id; return `<li class="pt-item"><button type="button" class="pt-p ${sel ? 'sel' : ''}" data-act="plan-choose" data-cat="${c.id}" data-vid="${v.id}" aria-pressed="${sel}" aria-label="Choose ${esc(v.name)}"><span class="pt-ph" ${bg(v.photos[0], 400)}><i class="pt-mark">${ic(sel ? 'check' : 'plus')}</i></span><span class="pt-t"><span class="pt-n">${esc(v.name)}</span><span class="stars">${ic('star')}${v.rating}</span><span class="pt-r">${v.perPlate ? 'from ' : ''}${inr(fromPrice(v))}${v.perPlate ? ' <small>/ plate</small>' : ''}</span></span></button><button type="button" class="pt-go" data-act="plan-view" data-cat="${c.id}" data-vid="${v.id}" aria-label="See details of ${esc(v.name)}">${ic('chevronRight')}</button></li>`; }).join('')}</ul>
-        <button type="button" class="pt-more" data-act="plan-view" data-cat="${c.id}">More ${esc(c.short)} partners ${ic('chevronRight')}</button></div></div>`;
+    const evt = resolveEvent((PL && PL.type) || S.cart.event.type);
+    const list = partnersForEvent(c.id, evt);
+    const cheap = list.length ? list.reduce((a, v) => fromPrice(v) < fromPrice(a) ? v : a, list[0]) : D.PARTNERS.find(v => v.cat === c.id);
+    const cartMatch = S.cart.items.find(it => { const vp = partner(it.partnerId); return vp && vp.cat === c.id; });
+    const pickedId = (cartMatch && cartMatch.partnerId) || PL.picks[c.id];
+    const pickedV = pickedId ? partner(pickedId) : null;
+    const on = PL.cats.includes(c.id) || !!cartMatch;
+    const pickedPkg = pickedV ? pkgOf(pickedV, (cartMatch && cartMatch.pkg) || (PL.pkgs && PL.pkgs[c.id]) || getPartnerSelection(pickedV)) : null;
+    return `<div class="plan-tile ${on ? 'on' : ''}">
+      <button type="button" class="plan-cat plan-cat-photo ${on ? 'on' : ''}" data-act="plan-cat" data-cat="${c.id}" aria-pressed="${on}" ${bg(c.tile || c.img, 800)}>
+        <span class="pc-top"><span class="cat-badge">${ic(c.icon)}</span>${planMark(on)}</span>
+        <span class="pc-nm"><b>${esc(c.name)}</b><span class="pc-sub">${esc(c.sub || c.subs.slice(0, 2).join(', '))}</span><small>${pickedV ? `Selected: ${esc(pickedV.name)}${pickedPkg ? ` (${esc(pickedPkg.name)})` : ''}` : `${list.length} partners · from ${inr(fromPrice(cheap))}${cheap.perPlate ? ' / plate' : ''}`}</small></span>
+      </button>
+      ${on ? `<button type="button" class="plan-uncheck" data-act="plan-uncheck" data-cat="${c.id}" aria-label="Uncheck ${esc(c.name)}">${ic('x')} Uncheck</button>` : ''}
+    </div>`;
   }
-  const planOthersTileText = () => `<b>Others</b><span class="pc-sub">Spiritual, Kitty Party, Transport &amp; More</span><small>${planOthersList().length} more services${planOthersSel() ? ` · ${planOthersSel()} selected` : ''}</small>`;
-  const planOthersTile = () => `<div class="plan-tile plan-tile-static"><button class="plan-cat plan-cat-glass plan-others-card" data-act="plan-tab" data-v="others"><div class="pc-top"><span class="cat-badge">${ic('dots')}</span><i class="ck go">${ic('chevronRight')}</i></div><span class="pc-nm">${planOthersTileText()}</span></button></div>`;
+  const planOthersTileText = () => {
+    const olist = planOthersList();
+    const preview = olist.slice(0, 2).map(x => x.short).join(', ');
+    return `<b>Others</b><span class="pc-sub">${esc(preview)}${olist.length > 2 ? ' &amp; More' : ''}</span><small>${olist.length} more service${olist.length === 1 ? '' : 's'}${planOthersSel() ? ` · ${planOthersSel()} selected` : ''}</small>`;
+  };
+  const planOthersTile = () => {
+    const olist = planOthersList();
+    const photoId = (olist[0] && (olist[0].tile || olist[0].img)) || D.PHOTOS.events.Wedding;
+    return `<div class="plan-tile plan-tile-static"><button type="button" class="plan-cat plan-cat-photo plan-others-card" data-act="plan-tab" data-v="others" ${bg(photoId, 800)}><span class="pc-top"><span class="cat-badge">${ic('dots')}</span><i class="ck go">${ic('chevronRight')}</i></span><span class="pc-nm">${planOthersTileText()}</span></button></div>`;
+  };
   const planTabs = () => `<button role="tab" aria-selected="${PL.view === 'main'}" class="${PL.view === 'main' ? 'on' : ''}" data-act="plan-tab" data-v="main">Main services</button><button role="tab" aria-selected="${PL.view === 'others'}" class="${PL.view === 'others' ? 'on' : ''}" data-act="plan-tab" data-v="others">Others <i>${planOthersList().length}</i>${planOthersSel() ? `<b>${planOthersSel()}</b>` : ''}</button>`;
-  const planCount = () => `${ic('sparkles')}<b>${PL.cats.length}</b> service${PL.cats.length === 1 ? '' : 's'} selected`;
-  // Partners (rate + rating only) for every selected service, shown under the cards.
-  const ppPreview = v => v.menu
-    ? `<span class="pp-menu">${ic('utensils')}${v.packages.map(p => `${esc(p.name)} ${menuCount(v, p.id, 'veg')}`).join(' · ')} food types</span>`
-    : `<span class="pp-thumbs">${v.history.map(h => `<span ${bg(h.img, 160)}></span>`).join('')}</span>`;
-  const ppRow = (v, cat) => `<li class="pp-row"><div class="pp-top"><span class="pp-n">${esc(v.name)}${PL.picks[cat] === v.id ? ' <span class="tag tag-green">Your pick</span>' : ''}</span><span class="stars">${ic('star')}${v.rating}</span><span class="pp-r">${inr(fromPrice(v))}${v.perPlate ? ' <small>/ plate</small>' : ''}</span></div>
-    <div class="pp-prev">${ppPreview(v)}<button class="link-btn" data-act="plan-view" data-cat="${cat}" data-vid="${v.id}">See work ${ic('chevronRight')}</button></div></li>`;
-  function planPartnerChoices(d) {
-    if (!d.cats.length) return `<p class="plan-hint">${ic('info')}<span>Tap a service above to choose partners and package tiers (Silver, Gold, Platinum).</span></p>`;
-    d.cats.forEach(c => {
-      if (!d.picks[c] || !partner(d.picks[c]) || partner(d.picks[c]).cat !== c) {
-        d.picks[c] = planSuggest(c)[0].id;
-      }
-    });
-    const perPlateCats = d.cats.filter(c => D.PARTNERS.some(v => v.cat === c && v.perPlate));
-    const lines = planLines(), sub = lines.reduce((a, l) => a + l.price, 0), svcT = Math.round(sub * (1 + GST)), tot = svcT + feeParts(svcT).total;
-    const pct = d.budget ? Math.round(tot / d.budget * 100) : 0;
-    return `<div class="plan-3h" style="margin-top:8px"><h4 class="plan-h">Choose one partner &amp; package for each service</h4>
-      ${perPlateCats.length ? `<div class="diet-switch" role="group" aria-label="Food preference"><span>Food for ${d.guests} guests:</span>${['veg', 'nonveg'].map(x => `<button class="${d.diet === x ? 'on' : ''}" data-act="plan-diet" data-diet="${x}" aria-pressed="${d.diet === x}">${dietDot(x)}${dietLabel(x)}</button>`).join('')}</div>` : ''}</div>
-      <p class="note" style="margin:2px 0 8px">${ic('info')}<span>We have picked a top-rated partner for each selected service. Switch Silver, Gold, or Platinum tiers below, or tap <b>›</b> to view work.</span></p>
-      ${d.cats.map(c => {
-        const cat = catOf(c);
-        const pickedPartner = d.picks[c] ? partner(d.picks[c]) : null;
-        const activeTier = (d.pkgs && d.pkgs[c]) || (pickedPartner ? getPartnerSelection(pickedPartner) : 'silver');
-        return `<div class="plan-cat-block">
-          <h5>${ic(cat.icon)}${esc(cat.name)}<button class="link-btn" data-act="plan-view" data-cat="${c}">See all ${D.PARTNERS.filter(v => v.cat === c).length} partners ${ic('chevronRight')}</button></h5>
-          <div class="plan-opts">${planOptions(c).map(v => {
-            const on = d.picks[c] === v.id;
-            const curTier = on ? activeTier : ((S.selectedPkgs && S.selectedPkgs[v.id] && S.selectedPkgs[v.id].packageId) || (inCart(v.id) && inCart(v.id).pkg) || (d.pkgs && d.pkgs[c]) || 'silver');
-            const p = v.packages.find(x => x.id === curTier) || v.packages[0];
-            const fits = capFits(v, d.guests);
-            return `<div class="plan-opt ${on ? 'on' : ''}">
-              <button class="po-photo" data-act="plan-pick" data-cat="${c}" data-vid="${v.id}" aria-label="Choose ${esc(v.name)}"><span class="ph" ${bg(v.photos[0], 300)}></span><i class="po-plus ${on ? 'on' : ''}">${ic(on ? 'check' : 'plus')}</i></button>
-              <div class="po-body" style="cursor:default">
-                <div style="display:flex;justify-content:space-between;align-items:flex-start;width:100%">
-                  <div>
-                    <b style="font-size:15px;color:var(--plum-950)">${esc(v.name)}</b>
-                    <small style="display:block;color:var(--muted);font-size:12px">${esc(v.area)}, ${esc(v.locality)} · <span class="stars">${ic('star')}${v.rating}</span></small>
-                  </div>
-                  <button type="button" class="btn btn-sm ${on ? 'btn-ghost' : 'btn-primary'}" data-act="plan-pick" data-cat="${c}" data-vid="${v.id}" style="padding:4px 10px;font-size:12px">
-                    ${on ? `${ic('check')} Selected` : 'Select'}
-                  </button>
-                </div>
-                <div style="margin-top:6px">
-                  ${v.perPlate ? `<span class="po-p">${dietDot(d.diet)}${inr(unitPrice(v, p, d.diet))} <small>/ plate (${esc(p.name)})</small>${v.offer ? ` <span class="tag tag-gold">${v.offer}% off</span>` : ''}</span>
-                    <small class="po-x">× ${d.guests} = <b>${inr(offerPrice(v, p, d.diet, d.guests))}</b></small>
-                    ${v.cap ? `<small class="po-cap ${fits ? '' : 'bad'}">${ic('users2')}${v.kind} · ${capLabel(v)}${fits ? '' : ' · too small'}</small>` : ''}`
-                  : `<span class="po-p">${inr(unitPrice(v, p))}${v.offer ? ` <span class="tag tag-gold">${v.offer}% off</span>` : ''} <small>(${esc(p.name)} package)</small></span>${v.vegOnly ? `<small class="po-cap">${dietDot('veg')}Pure veg</small>` : ''}`}
-                </div>
-                <div class="po-tiers" role="radiogroup" aria-label="Package tier for ${esc(v.name)}">
-                  ${v.packages.map(pkg => `<button type="button" class="po-tier-chip ${pkg.id === p.id ? 'on' : ''}" data-act="plan-tier" data-cat="${c}" data-vid="${v.id}" data-t="${pkg.id}" role="radio" aria-checked="${pkg.id === p.id}">
-                    <b>${esc(pkg.name)}</b> <span>${v.perPlate ? inr(unitPrice(v, pkg, d.diet)) : inr(unitPrice(v, pkg))}</span>
-                  </button>`).join('')}
-                </div>
-              </div>
-              <button class="po-more" data-act="plan-view" data-cat="${c}" data-vid="${v.id}" aria-label="See details of ${esc(v.name)}">${ic('chevronRight')}</button>
-              ${on ? `<i class="ck on">${ic('check')}</i>` : ''}
-            </div>`;
-          }).join('')}</div>
-        </div>`;
-      }).join('')}
-      <div class="plan-budget"><div class="sum-row"><span>Estimated total incl. GST and platform fee</span><b>${inr(tot)}</b></div><div class="meter ${pct > 100 ? 'over' : ''}"><i style="width:${Math.min(pct, 100)}%"></i></div><div class="note">${ic(pct > 100 ? 'alert' : 'info')}<span>${pct}% of your ${inr(d.budget)} budget${pct > 100 ? '. Try another partner or a veg menu to bring it down.' : '.'}</span></div></div>`;
-  }
-  function planPanel() {
-    return planPartnerChoices(planDraft());
+  const planCount = () => `${ic('sparkles')}<b>${cartCount()}</b> in cart · <b>${PL.cats.length}</b> service${PL.cats.length === 1 ? '' : 's'} selected`;
+  function planCartSummaryBar() {
+    const lines = cartLines();
+    if (!lines.length) return `<p class="plan-hint">${ic('info')}<span>Tap any category above to view partners, pick Silver / Gold / Platinum, and add directly to your cart.</span></p>`;
+    const t = cartTotals();
+    return `<div class="plan-cart-bar">
+      <div class="pcb-head"><b>${ic('cart')} Ready in your Cart (${lines.length})</b><span>Estimated total incl. GST &amp; fee: <b>${inr(t.total)}</b></span></div>
+      <div class="pcb-chips">${lines.map(l => `<div class="pcb-chip">
+        <span><b>${esc(catOf(l.v.cat).short)}</b> · ${esc(l.v.name)} <span class="tier-pill tier-${esc(l.p.id)}">${esc(l.p.name)}</span> · ${inr(l.price)}</span>
+        <button type="button" class="pcb-rem" data-act="plan-uncheck" data-cat="${l.v.cat}" aria-label="Uncheck ${esc(catOf(l.v.cat).name)}">${ic('x')} Uncheck</button>
+      </div>`).join('')}</div>
+    </div>`;
   }
   function openPlan(step) {
     const d = planDraft();
-    const s = Math.max(1, Math.min(3, +step || 1));
-    if (s >= 2) d.cats.forEach(c => { if (!d.picks[c] || !partner(d.picks[c]) || partner(d.picks[c]).cat !== c) d.picks[c] = planSuggest(c)[0].id; });
+    const s = Math.max(1, Math.min(2, +step || 1));
     const still = !!$('#modal-root .modal');
     const keepScroll = still && PL.step === s ? $('#modal-root .modal').scrollTop : 0;
     d.step = s;
-    const head = `<ol class="plan-steps">${PLAN_STEPS.map(([t, sub], i) => `<li class="${i + 1 === s ? 'cur' : i + 1 < s ? 'done' : ''}"><button data-act="plan" data-step="${i + 1}"><span class="n">${i + 1 < s ? ic('check') : i + 1}</span><span><b>${t}</b><small>${sub}</small></span></button></li>`).join('')}</ol>`;
-    const perPlateCats = d.cats.filter(c => D.PARTNERS.some(v => v.cat === c && v.perPlate));
+    const evt = resolveEvent(d.type);
+    const head = `<ol class="plan-steps">${PLAN_STEPS.map(([t, sub], i) => {
+      const stepNum = i + 1;
+      if (stepNum === 3) return `<li><button type="button" data-act="plan-go-cart"><span class="n">3</span><span><b>${t}</b><small>${sub}</small></span></button></li>`;
+      return `<li class="${stepNum === s ? 'cur' : stepNum < s ? 'done' : ''}"><button type="button" data-act="plan" data-step="${stepNum}"><span class="n">${stepNum < s ? ic('check') : stepNum}</span><span><b>${t}</b><small>${sub}</small></span></button></li>`;
+    }).join('')}</ol>`;
     let body = '';
     if (s === 1) {
-      body = `<h4 class="plan-h">What are you planning?</h4>
-        <div class="event-types">${D.EVENT_TYPES.map(t => `<button class="event-type ${d.type === t ? 'on' : ''}" data-act="plan-type" data-type="${t}" ${bg(D.PHOTOS.events[t], 500)}><span>${t}</span></button>`).join('')}</div>
+      body = `<h4 class="plan-h">What are you planning? <small style="font-weight:500;color:var(--muted);font-size:12.5px">(${EVENTS.length} event types)</small></h4>
+        <div class="event-types event-types-10">${EVENTS.map(e => `<button type="button" class="event-type ${evt.slug === e.slug ? 'on' : ''}" data-act="plan-type" data-type="${esc(e.label)}" ${bg(e.tilePhoto, 500, evtThemeStyle(e))}><span>${esc(e.label)}</span></button>`).join('')}</div>
         <div class="form-grid" style="margin-top:6px">
           <label class="field">Event date<input id="pl-date" type="date" min="${isoPlus(1)}" value="${esc(d.date)}"></label>
           ${guestField(d.type, d.guests, d.gc, 'id="pl-gsel"', 'id="pl-guests" data-change="pl-guests"', false)}
           <label class="field">Location<select id="pl-loc" data-change="pl-loc">${D.LOCALITIES.map(l => `<option value="${l}" ${d.locality === l ? 'selected' : ''}>${l === 'Delhi' ? 'New Delhi' : l}</option>`).join('')}</select></label>
           <label class="field">Budget (₹)<input id="pl-budget" type="number" min="0" step="5000" data-change="pl-budget" value="${d.budget}"></label>
         </div>`;
-    } else if (s === 2) {
-      body = `<h4 class="plan-h">Which services do you need for your ${esc(d.type.toLowerCase())}?</h4>
-        <p class="note" style="margin:-6px 0 0">${ic('info')}<span>Tap a service to pick VivahKart Verified partners near ${esc(d.locality === 'Delhi' ? 'New Delhi' : d.locality)} and select your package tier.</span></p>
+    } else {
+      const mainIds = planMainIds(evt.label);
+      const othersList = planOthersList();
+      if (d.view === 'others' && !othersList.length) d.view = 'main';
+      body = `<div class="plan-step2-top" style="${evtThemeStyle(evt)}">
+          <button type="button" class="btn btn-ghost btn-sm" data-act="plan" data-step="1">${ic('chevronLeft')} Back</button>
+          <h4 class="plan-h" style="margin:0">Which services do you need for your ${esc(evt.label.toLowerCase())}?</h4>
+          <a href="#/event/${evt.slug}" class="btn btn-sm" style="margin-left:auto;background:var(--evt-badge);color:var(--evt-badge-fg)">Open ${esc(evt.shortLabel)} Page ${ic('arrowRight')}</a>
+          <button type="button" class="tag tag-gold" style="border:1px solid rgba(245,166,35,.5);cursor:pointer" data-act="plan" data-step="1">${esc(evt.shortLabel)} · Switch event</button>
+        </div>
+        <p class="note" style="margin:0">${ic('info')}<span>Showing ${esc(evt.label)}-specific services near ${esc(d.locality === 'Delhi' ? 'New Delhi' : d.locality)}. Tap any category to browse partners and add directly to cart.</span></p>
         <div class="plan-tabs" id="plan-tabs" role="tablist">${planTabs()}</div>
         ${d.view === 'main'
-          ? `<div class="plan-cats plan-cats-main">${PLAN_MAIN.map(id => planTile(catOf(id))).join('')}${planOthersTile()}</div>`
-          : `<div class="plan-cats plan-cats-oth">${planOthersList().map(planTile).join('')}</div>`}
-        ${d.cats.includes('venues') ? `<p class="note">${ic('utensils')}<span>Venue prices are <b>per plate and include food</b>. Add Food &amp; Catering only for an outside caterer or extra live counters.</span></p>` : ''}
+          ? `<div class="plan-cats plan-cats-main">${mainIds.map(id => catForEvent(id, evt)).filter(Boolean).map(planTile).join('')}${othersList.length ? planOthersTile() : ''}</div>`
+          : `<div class="plan-cats plan-cats-oth">${othersList.map(planTile).join('')}</div>`}
+        ${d.cats.includes('venues') && evt.slug === 'wedding' ? `<p class="note">${ic('utensils')}<span>Venue prices are <b>per plate and include food</b>. Add Food &amp; Catering only for an outside caterer or extra live counters.</span></p>` : ''}
         <p class="plan-count" id="plan-count">${planCount()}</p>
-        <div id="plan-panel" class="plan-panel">${planPanel()}</div>`;
-    } else {
-      const lines = planLines(), sub = lines.reduce((a, l) => a + l.price, 0), gst = Math.round(sub * GST), fp = feeParts(sub + gst), total = sub + gst + fp.total, adv = Math.round((sub + gst) * ADV);
-      body = `<h4 class="plan-h">Review &amp; send booking requests</h4>
-        <div class="callout"><span>${ic('calendarCheck')}</span><span><b>${esc(d.type)}</b> · ${fmtDate(d.date)} · ${d.guests} guests · ${esc(d.locality === 'Delhi' ? 'New Delhi' : d.locality)}${perPlateCats.length ? ` · ${dietLabel(d.diet)} menu` : ''}</span></div>
-        <div class="tbl-wrap"><table class="tbl plan-rv"><thead><tr><th>Service</th><th>Partner</th><th class="r">Amount</th></tr></thead><tbody>
-          ${lines.map(l => { const pk = planPkg(l.v); return `<tr><td><span class="rv-svc"><span class="rv-ph" ${bg(catOf(l.c).tile || catOf(l.c).img, 200)}></span>${esc(catOf(l.c).short)}</span></td><td><span class="rv-svc"><span class="rv-ph" ${bg(l.v.photos[0], 200)}></span><span><b>${esc(l.v.name)}</b> <span class="tier-pill tier-${esc(pk.id)}">${esc(pk.name)}</span><br><small>${esc(pk.name)} · ★ ${l.v.rating}${l.v.offer ? ` · ${l.v.offer}% off` : ''}</small>${l.v.perPlate ? `<br><small>${dietDot(d.diet)}${inr(l.unit)} per plate × ${d.guests} guests</small>` : ''}</span></span></td><td class="r">${inr(l.price)}</td></tr>`; }).join('')}
-          <tr><td colspan="2">GST on services (18%, illustrative)</td><td class="r">${inr(gst)}</td></tr>
-          <tr><td colspan="2">VivahKart platform fee (0.5%)</td><td class="r">${inr(fp.fee)}</td></tr>
-          <tr><td colspan="2">GST on platform fee (18%)</td><td class="r">${inr(fp.gst)}</td></tr>
-          <tr><td colspan="2"><b>Estimated total</b></td><td class="r"><b>${inr(total)}</b></td></tr></tbody></table></div>
-        <div class="care-line">${ic('medical')}<span><b>VivahKart Care included:</b> free priority medical help on your ${PL.type === 'Wedding' ? 'wedding' : 'event'} day (demo promise).</span></div>
-        ${queryField(d.query != null ? d.query : S.cart.query, 'pl')}
-        <div class="soft-note">${ic('heart')}<div><b>Nothing to pay right now.</b><p>We will first check your date with each partner and bring you their confirmations. Once they have said yes, you can secure your booking with a 25% advance (${inr(adv + fp.total)}, including the VivahKart platform fee). If a partner is not free on your date, we will help you find another one, and the rest of your booking carries on as planned.</p><small>The platform fee is 0.5% of your total value plus GST. It is collected once, with your first payment.</small></div></div>`;
+        ${planCartSummaryBar()}`;
     }
-    const nextOk = s !== 2 || d.cats.length > 0;
+    const cLen = cartCount();
     const foot = `<div class="plan-f">
-      ${s > 1 ? `<button class="btn btn-ghost" data-act="plan" data-step="${s - 1}">← Back</button>` : '<span></span>'}
-      ${s < 3 ? `<button class="btn btn-primary" data-act="plan" data-step="${s + 1}" ${nextOk ? '' : 'disabled'}>Next: ${PLAN_STEPS[s][0]} ${ic('arrowRight')}</button>`
-        : `<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end"><button class="btn btn-gold" data-act="plan-book">Send Booking Requests ${ic('arrowRight')}</button></div>`}
+      ${s > 1 ? `<button type="button" class="btn btn-ghost" data-act="plan" data-step="${s - 1}">${ic('chevronLeft')} Back</button>` : '<span></span>'}
+      ${s === 1
+        ? `<button type="button" class="btn btn-primary" data-act="plan" data-step="2">Next: Select Services ${ic('arrowRight')}</button>`
+        : `<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end">
+            <button type="button" class="btn btn-ghost" data-act="plan-go-cart" ${cLen || d.cats.length ? '' : 'disabled'}>Go to Cart${cLen ? ` (${cLen})` : ''} ${ic('cart')}</button>
+            <button type="button" class="btn btn-gold" data-act="plan-direct-pay" ${cLen || d.cats.length ? '' : 'disabled'}>Proceed to Direct Payment ${ic('arrowRight')}</button>
+          </div>`}
     </div>`;
-    openModal('Start Planning', head + body + foot, { wide: true, still });
+    openModal(`Start Planning · ${evt.label}`, head + body + foot, { wide: true, still });
     if (keepScroll) $('#modal-root .modal').scrollTop = keepScroll;
   }
   function planToCart() {
+    if (!PL) return S.cart.items.length;
     if (PL.query != null) S.cart.query = PL.query;
     S.cart.event = { ...S.cart.event, type: PL.type, date: PL.date, guests: PL.guests, gc: PL.gc, locality: PL.locality, budget: PL.budget, name: S.cart.event.name || '' };
     planLines().forEach(l => {
@@ -737,45 +819,78 @@
         S.cart.items.push({ partnerId: l.v.id, pkg: pkgId, diet: PL.diet });
       }
     });
-    const n = planLines().length;
+    const n = S.cart.items.length;
     PL = null; save();
     return n;
   }
 
-  /* ---------- Partner popup (second layer above the planner) ---------- */
+  /* ---------- Partner & Package Quick-View (Screen 3: opens immediately on category click) ---------- */
   const layerRoot = () => { let r = $('#layer-root'); if (!r) { r = document.createElement('div'); r.id = 'layer-root'; document.body.appendChild(r); } return r; };
   const closeLayer = () => { const r = $('#layer-root'); if (r) r.innerHTML = ''; LV = null; };
   function renderLayer(animate) {
     const pl = planDraft();
+    const evt = resolveEvent(pl.type);
     const isBiz = typeof route === 'function' && ['business', 'business-dashboard', 'partner-dashboard', 'concierge'].includes(route().parts[0]);
-    const c = catOf(LV.cat), list = D.PARTNERS.filter(v => v.cat === LV.cat).sort((a, b) => b.rating - a.rating);
-    const v = partner(LV.vid), a = v.artists[LV.artist] || v.artists[0], diet = pl.diet || 'veg', tier = LV.tier || 'silver', pk = v.packages.find(p => p.id === tier) || v.packages[0];
+    const c = catForEvent(LV.cat, evt);
+    const list = partnersForEvent(LV.cat, evt).sort((a, b) => b.rating - a.rating);
+    const v = partner(LV.vid) || list[0], a = (v.artists && v.artists[LV.artist]) || (v.artists && v.artists[0]) || { name: v.name, role: 'Lead', years: 5, rating: v.rating, photo: v.photos[0], works: [] }, diet = pl.diet || S.cart.diet || 'veg';
+    const tier = LV.tier || getPartnerSelection(v);
+    const pk = v.packages.find(p => p.id === tier) || v.packages[0];
     const rate = x => x.perPlate ? `${inr(fromPrice(x))} <small>/ plate</small>` : inr(fromPrice(x));
-    const tabs = (pl.cats && pl.cats.length > 1) ? `<div class="lv-tabs">${pl.cats.map(id => `<button class="${id === LV.cat ? 'on' : ''}" data-act="lv-cat" data-cat="${id}">${ic(catOf(id).icon)}${esc(catOf(id).short)}</button>`).join('')}</div>` : '';
-    layerRoot().innerHTML = `<div class="modal-bg layer-bg${animate ? '' : ' still'}" data-act="layer-bg"><div class="modal layer${isBiz ? '' : ' hero-modal'}" ${isBiz ? '' : bg(D.PHOTOS.hero, 1600)} role="dialog" aria-modal="true" aria-label="${esc(c.name)} partners">
-      <div class="modal-h"><h3>${ic(c.icon)} ${esc(c.name)}</h3><a href="#/category/${c.id}" class="link-btn lv-cat-link" style="margin-left:auto;margin-right:12px;font-size:13px;color:var(--primary);font-weight:600">View full catalog ${ic('arrowRight')}</a><button class="x-btn" data-act="close-layer" aria-label="Close">${ic('x')}</button></div>
+    const allowedCats = planAllowedIds(evt.label);
+    const tabIds = allowedCats.includes(LV.cat) ? allowedCats : [LV.cat, ...allowedCats];
+    const tabs = `<div class="lv-tabs">${tabIds.map(id => { const tc = catForEvent(id, evt); return `<button class="${id === LV.cat ? 'on' : ''}" data-act="lv-cat" data-cat="${id}"><span class="lv-tab-ph" ${bg(tc.tile || tc.img, 160)}></span>${ic(tc.icon)}${esc(tc.short)}</button>`; }).join('')}</div>`;
+    const curTotal = offerPrice(v, pk, diet, pl.guests || S.cart.event.guests);
+    const curInCart = inCart(v.id);
+    const cCount = cartCount();
+    layerRoot().innerHTML = `<div class="modal-bg layer-bg${animate ? '' : ' still'}" data-act="layer-bg" style="${evtThemeStyle(evt)}"><div class="modal layer${isBiz ? '' : ' hero-modal'}" ${isBiz ? '' : bg(evt.heroPhoto || D.PHOTOS.hero, 1600)} role="dialog" aria-modal="true" aria-label="${esc(c.name)} partners">
+      <div class="modal-h">
+        <button type="button" class="btn btn-ghost btn-sm lv-back-btn" data-act="close-layer" aria-label="Back to services">${ic('chevronLeft')} Back</button>
+        <h3>${ic(c.icon)} ${esc(c.name)} <span class="tag tag-gold" style="margin-left:6px;background:var(--evt-badge);color:var(--evt-badge-fg)">${esc(evt.shortLabel)}</span></h3>
+        <a href="#/category/${c.id}?evt=${encodeURIComponent(evt.slug)}" class="link-btn lv-cat-link" style="margin-left:auto;margin-right:12px;font-size:13px;color:var(--primary);font-weight:600">View full catalog ${ic('arrowRight')}</a>
+        <button class="x-btn" data-act="close-layer" aria-label="Close">${ic('x')}</button>
+      </div>
       <div class="modal-b lv-b">
         ${tabs}
-        <div class="lv-subs">${c.subs.map(s => `<span class="chip">${esc(s)}</span>`).join('')}</div>
+        <div class="lv-subs sub-tiles">${c.subs.map(s => subTile(s, c, '', evt.slug)).join('')}</div>
         <div class="lv-grid">
-          <div class="lv-list" role="list">${list.map(x => `<button class="lv-card ${x.id === LV.vid ? 'on' : ''}" data-act="lv-partner" data-vid="${x.id}" aria-pressed="${x.id === LV.vid}">
-              <span class="ph" ${bg(x.photos[0], 300)}></span>
-              <span class="lv-t"><b>${esc(x.name)}</b><small>${esc(x.area)}, ${esc(x.locality)}</small><span class="lv-m"><span class="stars">${ic('star')}${x.rating}</span><span class="lv-rate">${rate(x)}</span>${x.offer ? `<span class="tag tag-gold">${x.offer}% off</span>` : ''}</span></span>
-              ${(pl.picks && pl.picks[LV.cat] === x.id) ? `<i class="ck on">${ic('check')}</i>` : ''}</button>`).join('')}</div>
+          <div class="lv-list" role="list">${list.map(x => {
+            const xInCart = inCart(x.id);
+            const xTier = xInCart ? xInCart.pkg : (x.id === LV.vid ? tier : getPartnerSelection(x));
+            const xPk = x.packages.find(p => p.id === xTier) || x.packages[0];
+            const xTot = offerPrice(x, xPk, diet, pl.guests || S.cart.event.guests);
+            return `<div class="lv-card-wrap ${x.id === LV.vid ? 'on' : ''}">
+              <button type="button" class="lv-card ${x.id === LV.vid ? 'on' : ''}" data-act="lv-partner" data-vid="${x.id}" aria-pressed="${x.id === LV.vid}">
+                <span class="ph" ${bg(x.photos[0], 300)}></span>
+                <span class="lv-t"><b>${esc(x.name)}</b><small>${esc(x.area)}, ${esc(x.locality)}</small><span class="lv-m"><span class="stars">${ic('star')}${x.rating}</span><span class="lv-rate">${rate(x)}</span>${x.offer ? `<span class="tag tag-gold">${x.offer}% off</span>` : ''}</span></span>
+                ${xInCart ? `<i class="ck on">${ic('check')}</i>` : ''}
+              </button>
+              <div class="lv-card-act">
+                <button type="button" class="btn btn-sm ${xInCart ? 'btn-ghost' : 'btn-gold'} lv-mini-cart" data-act="lv-add-partner" data-vid="${x.id}">
+                  ${ic(xInCart ? 'check' : 'cart')} ${xInCart ? `In Cart (${esc(xPk.name)})` : `Add ${esc(xPk.name)} · ${inr(xTot)}`}
+                </button>
+                ${xInCart ? `<button type="button" class="btn btn-sm btn-ghost text-danger lv-mini-rem" data-act="lv-remove-cart" data-vid="${x.id}" aria-label="Remove ${esc(x.name)} from cart">${ic('x')} Remove</button>` : ''}
+              </div>
+            </div>`;
+          }).join('')}</div>
           <div class="lv-detail" id="lv-detail">
             <div class="lv-dh"><h4>${esc(v.name)}</h4><div class="lv-dm"><span class="tag tag-green">${ic('shield')}VivahKart Verified</span><span class="stars">${ic('star')}${v.rating} <small>(${v.reviews} reviews)</small></span><span>${ic('pin')} ${esc(v.area)}, ${esc(v.locality)}</span></div></div>
             ${v.menu
               ? `${tierPick(v, tier, diet, 'lv-tier')}<h5 class="lv-h">${ic('utensils')}What is in the ${esc(pk.name)} package ${v.menuNV ? `<span class="diet-switch mini">${['veg', 'nonveg'].map(x => `<button class="${diet === x ? 'on' : ''}" data-act="lv-diet" data-diet="${x}">${dietDot(x)}${dietLabel(x)}</button>`).join('')}</span>` : `<span class="diet-switch mini"><span class="tag tag-grey">${dietDot('veg')}Pure veg</span></span>`}</h5>${menuHtml(v, tier, diet)}`
-              : `<div class="lv-pk tiers" role="radiogroup" aria-label="Package options">${v.packages.map(p => `<button type="button" class="lv-tier-btn ${p.id === tier ? 'on' : ''}" data-act="lv-tier" data-t="${p.id}" role="radio" aria-checked="${p.id === tier}" style="cursor:pointer;text-align:left;background:${p.id === tier ? 'linear-gradient(180deg, #fffcf5 0%, #ffffff 100%)' : '#fff'};border:2px solid ${p.id === tier ? 'var(--gold-600)' : 'var(--line)'};border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:6px;width:100%;box-shadow:${p.id === tier ? '0 6px 18px rgba(217,119,6,.2)' : 'none'};transition:all .18s"><div style="display:flex;justify-content:space-between;align-items:center;width:100%"><b style="font-size:15px;color:var(--plum-950)">${esc(p.name)}</b><span style="font-size:15px;font-weight:700;color:var(--primary)">${v.perPlate ? `${inr(unitPrice(v, p, diet))} <small style="font-size:11px;color:var(--muted)">/ plate</small>` : inr(unitPrice(v, p))}</span></div><ul class="lv-inc" style="margin:4px 0 0;padding-left:14px;font-size:12.5px;color:#4a4068">${p.includes.map(x => `<li>${esc(x)}</li>`).join('')}</ul></button>`).join('')}</div>`}
+              : `<div class="lv-pk tiers" role="radiogroup" aria-label="Package options">${v.packages.map(p => `<button type="button" class="lv-tier-btn ${p.id === tier ? 'on' : ''}" data-act="lv-tier" data-t="${p.id}" role="radio" aria-checked="${p.id === tier}"><div style="display:flex;justify-content:space-between;align-items:center;width:100%"><b style="font-size:15px">${esc(p.name)}</b><span style="font-size:15px;font-weight:700">${v.perPlate ? `${inr(unitPrice(v, p, diet))} <small style="font-size:11px">/ plate</small>` : inr(unitPrice(v, p))}</span></div><ul class="lv-inc" style="margin:4px 0 0;padding-left:14px;font-size:12.5px">${p.includes.map(x => `<li>${esc(x)}</li>`).join('')}</ul></button>`).join('')}</div>`}
             ${v.cap ? `<p class="note">${ic('users2')}<span>${esc(v.kind)} · ${capLabel(v)} · hall and food included</span></p>` : ''}
             ${v.cat === 'venues' ? `<h5 class="lv-h">${ic('home')}Rooms &amp; stay</h5>${roomsHtml(v)}` : ''}
             <h5 class="lv-h">${ic('users2')}Artists &amp; team</h5>
             <div class="lv-artists">${v.artists.map((x, i) => `<button class="lv-ar ${i === LV.artist ? 'on' : ''}" data-act="lv-artist" data-i="${i}"><span class="av" ${bg(x.photo, 160)}></span><b>${esc(x.name)}</b><small>${esc(x.role)}</small></button>`).join('')}</div>
             <div class="lv-art"><div class="lv-ah"><b>${esc(a.name)}</b><span>${esc(a.role)} · ${a.years} yrs · <span class="stars">${ic('star')}${a.rating}</span></span></div>
               <div class="lv-works">${a.works.map(w => `<figure><span ${bg(w.img, 500)} role="img" aria-label="${esc(w.caption)}"></span><figcaption>${esc(w.caption)}</figcaption></figure>`).join('')}</div></div>
-            ${v.sets ? `<h5 class="lv-h">${ic('camera')}Verified photo sets</h5>${setsHtml(v)}` : ''}
             <h5 class="lv-h">${ic('calendarCheck')}Past work <small>Illustrative examples for this concept demo</small></h5>${historyHtml(v)}
-            <div class="lv-act"><button class="btn btn-ghost" data-act="close-layer">Back to planner</button><button class="btn btn-gold" data-act="lv-choose">${(pl.picks && pl.picks[LV.cat] === v.id) ? 'Keep ' : 'Choose '}${esc(v.name)}</button></div>
+            <div class="lv-act">
+              <button type="button" class="btn btn-ghost" data-act="close-layer">${ic('chevronLeft')} Back</button>
+              <button type="button" class="btn btn-gold" data-act="lv-add-cart">${ic(curInCart && curInCart.pkg === pk.id ? 'check' : 'cart')} ${curInCart ? `Update ${esc(pk.name)} in Cart · ${inr(curTotal)}` : `Add to Cart (${esc(pk.name)}) · ${inr(curTotal)}`}</button>
+              ${curInCart ? `<button type="button" class="btn btn-ghost text-danger" data-act="lv-remove-cart" data-vid="${v.id}">${ic('x')} Remove</button>` : ''}
+              ${cCount ? `<button type="button" class="btn btn-primary" data-act="plan-go-cart">Go to Cart (${cCount}) ${ic('arrowRight')}</button>` : ''}
+            </div>
           </div></div></div></div></div>`;
   }
   function renderLayerKeep(toDetail) {
@@ -804,7 +919,7 @@
     [/plate|veg|menu|food|cater|standard|premium/, 'Venues and caterers are priced per plate, with separate veg and non-veg rates. Packages come as Standard, Premium and Premium Plus. Open a partner to see every food type in each package.'],
     [/room|stay|hotel|accommodat/, 'Venue pages list their rooms, room types, rate per night and check-in and check-out times. Add your room needs in the questions box before you send your request.'],
     [/pandit|kundli|astro|muhurat|mandir|temple|arya/, 'Find Pandit Ji, Kundli matching, astrology and muhurat under Pandit Ji & Spiritual. The Mandir page lists real Arya Samaj Mandirs with their sources. They are public information and cannot be booked here yet.'],
-    [/kitty/, 'Kitty Party Packages are priced per package for a stated number of guests (for example up to 15, 25 or 40) and include the lounge, snacks, games and decor.'],
+    [/kitty|sakhi|sangeet/, 'Sakhi Milan & Sangeet packages are sized for a stated number of guests (up to 15, 25 or 40) and include the bridal lounge, festive snacks, traditional dholak & games, and floral decor.'],
     [/haldi|mehendi|mehndi|henna/, 'Mehendi offers dedicated Bridal & Guest Henna Artists, and Haldi covers Haldi Decor, Floral Jewelry & Ceremony Setup. Open either category to compare VivahKart Verified partners and Silver, Gold or Platinum packages.'],
     [/verified/, 'VivahKart Verified marks partners we check before they appear on VivahKart (demo wording for this concept).'],
     [/human|agent|support|complain|dispute|help|talk/, 'Of course. You can raise a ticket under My Bookings, Support, or use Help, Contact us, and our team will get back to you.']
@@ -896,8 +1011,10 @@
     const sb = $('#biz-sidebar'), bd = $('#biz-sidebar-backdrop');
     if (sb) sb.classList.remove('open');
     if (bd) bd.classList.remove('open');
+    closeLayer();
     const [hash, q] = toHash(h);
-    if (location.hash === hash) { curQ = q; render(); } else { nextQ = q; location.hash = hash; }
+    curQ = q;
+    if (location.hash === hash) { render(); } else { nextQ = q; location.hash = hash; }
   };
 
   /* ---------- header / footer / tabbar ---------- */
@@ -973,7 +1090,7 @@
       <div class="scr-search">${ic('search')} Search venues, decorators…</div>
       <div class="scr-banner" ${bg(D.PHOTOS.hero, 500)}><span>Dream Wedding<br>Made Easy</span><span class="mini-btn">Book Now →</span></div>
       <div class="scr-h">What are you planning?</div>
-      <div class="scr-events">${['Wedding', 'Birthday', 'Corporate'].map(e => `<div><span ${bg(D.PHOTOS.events[e], 200)}></span>${e}</div>`).join('')}</div>
+      <div class="scr-events">${['Wedding', 'Haldi & Mehendi', 'Sangeet'].map(e => `<div><span ${bg(D.PHOTOS.events[e], 200)}></span>${e}</div>`).join('')}</div>
       <div class="scr-h">Popular Categories</div>
       <div class="scr-cats">${D.CATEGORIES.slice(0, 4).map(c => `<div>${ic(c.icon)}${esc(c.short.split(' ')[0])}</div>`).join('')}</div>
     </div>${scrTabs(0)}</div>`;
@@ -992,19 +1109,30 @@
   /* ---------- partner card ---------- */
   const heartBtn = vid => `<button class="heart ${isWished(vid) ? 'on' : ''}" data-act="wish" data-vid="${vid}" aria-label="${isWished(vid) ? 'Remove from wishlist' : 'Add to wishlist'}" aria-pressed="${isWished(vid)}">${ic('heart')}</button>`;
 
-  function vcard(v) {
-    const c = catOf(v.cat);
-    return `<article class="vcard">
-      <div class="ph-wrap"><a href="#/partner/${v.id}" class="ph" ${bg(v.photos[0], 600)} aria-label="${esc(v.name)}"><span class="tag tag-green">${ic('shield')}VivahKart Verified</span></a>${heartBtn(v.id)}</div>
+  function vcard(v, evtOpt) {
+    const evt = evtOpt ? (typeof evtOpt === 'object' ? evtOpt : resolveEvent(evtOpt)) : null;
+    const c = evt ? catForEvent(v.cat, evt) : catOf(v.cat);
+    const pHref = `#/partner/${v.id}${evt ? `?evt=${encodeURIComponent(evt.slug)}` : ''}`;
+    const selTier = getPartnerSelection(v);
+    const selPkg = pkgOf(v, selTier);
+    const diet = v.vegOnly ? 'veg' : ((inCart(v.id) && inCart(v.id).diet) || S.cart.diet || 'veg');
+    const tot = offerPrice(v, selPkg, diet, S.cart.event.guests);
+    const tierShort = p => p.id === 'silver' ? 'Silver' : p.id === 'gold' ? 'Gold' : p.id === 'platinum' ? 'Platinum' : p.name;
+    return `<article class="vcard" data-vid="${v.id}">
+      <div class="ph-wrap"><a href="${pHref}" class="ph" ${bg(v.photos[0], 600)} aria-label="${esc(v.name)}"><span class="tag tag-green">${ic('shield')}VivahKart Verified</span></a>${heartBtn(v.id)}</div>
       <div class="body">
         <div class="meta"><span>${esc(c.short)}</span>·<span>${esc(v.area)}, ${esc(v.locality)}</span></div>
-        <h3><a href="#/partner/${v.id}" style="color:inherit">${esc(v.name)}</a></h3>
+        <h3><a href="${pHref}" style="color:inherit">${esc(v.name)}</a></h3>
         <div class="meta"><span class="stars">${ic('star')}${v.rating}</span><span>(${v.reviews} reviews)</span>${v.cap ? `<span>· ${ic('users2')} ${capLabel(v)}</span>` : ''}</div>
         <div class="price">${fromLabel(v)} ${offerTag(v)}</div>
         ${v.perPlate || v.vegOnly ? `<div class="meta">${dietTags(v)}</div>` : ''}
+        <div class="vcard-tiers" role="radiogroup" aria-label="${esc(v.name)} package tier">${v.packages.map(p => `<button type="button" class="vt-pill vt-${esc(p.id)}${p.id === selTier ? ' on' : ''}" data-act="card-tier" data-vid="${v.id}" data-pkg="${p.id}" role="radio" aria-checked="${p.id === selTier}">${esc(tierShort(p))}</button>`).join('')}</div>
         <div class="vfoot">
           <label class="cmp-check"><input type="checkbox" data-change="compare" value="${v.id}" ${S.compare.includes(v.id) ? 'checked' : ''}> Compare</label>
-          ${inCart(v.id) ? `<a class="btn btn-ghost btn-sm" href="#/cart">${ic('check')}In cart</a>` : `<a class="btn btn-primary btn-sm" href="#/partner/${v.id}">View</a>`}
+          <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+            ${inCart(v.id) ? `<a class="btn btn-ghost btn-sm" href="#/cart">${ic('check')}In Cart (${esc(tierShort(selPkg))})</a><button type="button" class="btn btn-ghost btn-sm text-danger" data-act="remove-cart" data-vid="${v.id}" aria-label="Remove ${esc(v.name)} from cart">${ic('x')} Remove</button>` : `<button type="button" class="btn btn-gold btn-sm" data-act="card-add-cart" data-vid="${v.id}"${evt ? ` data-evt="${esc(evt.slug)}"` : ''}>${ic('cart')}Add ${esc(tierShort(selPkg))} · ${inr(tot)}</button>`}
+            <a class="btn btn-primary btn-sm" href="${pHref}">View</a>
+          </div>
         </div>
       </div></article>`;
   }
@@ -1030,17 +1158,16 @@
       </div>
     </section>
 
-    <section class="sheet"><div class="wrap">
+    <section class="sheet sheet-themed"><div class="wrap">
       <div class="sec-h"><h2 class="pill-h">What are you planning?</h2><a class="view-all" href="#/categories">All ${D.CATEGORIES.length} categories ${ic('arrowRight')}</a></div>
-      <div class="pop-grid">
-        ${PLAN_MAIN.map(id => { const c = catOf(id), cnt = D.PARTNERS.filter(v => v.cat === id).length; return `<a class="cat-glass-card" href="#/category/${c.id}">
-          <span class="cat-badge">${ic(c.icon)}</span>
-          <span class="cgc-txt"><b>${esc(c.name)}</b><small>${esc(c.sub || '')}</small><span class="cgc-meta">${cnt} partners ${ic('chevronRight')}</span></span>
-        </a>`; }).join('')}
-        <a class="cat-glass-card cat-glass-others" href="#/categories">
-          <span class="cat-badge">${ic('dots')}</span>
-          <span class="cgc-txt"><b>More Categories</b><small>Pandit Ji, Kitty Party, Transport &amp; ${planOthersList().length} more</small><span class="cgc-meta">View all ${D.CATEGORIES.length} ${ic('chevronRight')}</span></span>
-        </a>
+      <div class="pop-grid pop-grid-10">
+        ${EVENTS.map(e => {
+          const cnt = (e.mainCategories ? e.mainCategories.length : 6) + (e.otherCategories ? e.otherCategories.length : 0);
+          return `<a class="cat-glass-card cat-photo-card evt-home-card" href="#/event/${e.slug}" ${bg(e.tilePhoto || e.heroPhoto, 800, evtThemeStyle(e))}>
+            <span class="cgc-top"><span class="evt-pill-tag" style="background:var(--evt-badge);color:var(--evt-badge-fg)">${esc(e.shortLabel)}</span></span>
+            <span class="cgc-txt"><b>${esc(e.label)}</b><small>${esc(e.subtitle || '')}</small><span class="cgc-meta">${e.slug === 'other' ? 'Sangeet, Reception & more' : `${cnt} curated services`} ${ic('chevronRight')}</span></span>
+          </a>`;
+        }).join('')}
       </div>
 
       <div class="trio">
@@ -1148,7 +1275,7 @@
 
   function pageCategories() {
     return `<div class="wrap"><div class="page-h"><h1>${ic('menu')} All categories</h1><p>${D.CATEGORIES.length} categories · VivahKart Verified partners in Delhi NCR</p></div>
-      <div class="pop-grid" style="margin:16px 0 40px">${D.CATEGORIES.map(c => { const cnt = D.PARTNERS.filter(v => v.cat === c.id).length; return `<a class="cat-glass-card" href="#/category/${c.id}"><span class="cat-badge">${ic(c.icon)}</span><span class="cgc-txt"><b>${esc(c.name)}</b><small>${esc(c.sub || c.subs.slice(0, 2).join(', '))}</small><span class="cgc-meta">${cnt} partners ${ic('chevronRight')}</span></span></a>`; }).join('')}</div></div>`;
+      <div class="pop-grid" style="margin:16px 0 40px">${D.CATEGORIES.map(c => { const cnt = D.PARTNERS.filter(v => v.cat === c.id).length; return `<a class="cat-glass-card cat-photo-card" href="#/category/${c.id}" ${bg(c.tile || c.img, 800)}><span class="cgc-top"><span class="cat-badge">${ic(c.icon)}</span></span><span class="cgc-txt"><b>${esc(c.name)}</b><small>${esc(c.sub || c.subs.slice(0, 2).join(', '))}</small><span class="cgc-meta">${cnt} partners ${ic('chevronRight')}</span></span></a>`; }).join('')}</div></div>`;
   }
 
   function pagePartners(q) {
@@ -1225,17 +1352,17 @@
       {
         id: '10247',
         code: 'VKB#10247',
-        customer: 'Kabir & Meera',
+        customer: 'Dev & Kavya Verma',
         phone: '98111•••••',
-        event: 'Engagement',
+        event: 'Tilak & Roka Ceremony',
         date: '10 Dec 2025',
         time: '6:30 PM – 11:30 PM',
         guests: 200,
         value: 120000,
         status: 'Pending',
         thumb: 'photo-1511795409834-ef04bbd61622',
-        space: 'Crystal Ballroom',
-        menu: 'High-Tea & Multi-Cuisine Dinner',
+        space: 'Chandni Mahal Ballroom',
+        menu: 'High-Tea & Traditional Indian Feast',
         blueprint: 'In Review',
         advance: 50000,
         balance: 70000
@@ -1243,36 +1370,36 @@
       {
         id: '10246',
         code: 'VKB#10246',
-        customer: 'Rohit Verma',
+        customer: 'Rohit & Nandini Sharma',
         phone: '98122•••••',
-        event: 'Birthday Party',
+        event: 'Haldi & Mehendi Utsav',
         date: '28 Nov 2025',
-        time: '7:00 PM – 11:00 PM',
+        time: '11:00 AM – 5:00 PM',
         guests: 120,
         value: 75000,
         status: 'Confirmed',
         thumb: 'photo-1469371670807-013ccf25f16a',
-        space: 'Poolside Pavilion',
-        menu: 'Cocktail Snacks & Buffet',
-        blueprint: 'Standard Setup',
+        space: 'Genda Phool Courtyard',
+        menu: 'Chaat & Festive Celebration Buffet',
+        blueprint: 'Haldi Mandap Setup',
         advance: 35000,
         balance: 40000
       },
       {
         id: '10245',
         code: 'VKB#10245',
-        customer: 'TechCorp Solutions',
+        customer: 'Raghavendra & Niharika Kulkarni',
         phone: '98133•••••',
-        event: 'Corporate Event',
+        event: 'Griha Pravesh & Vivah Bhoj',
         date: '20 Nov 2025',
         time: '10:00 AM – 6:00 PM',
         guests: 300,
         value: 180000,
         status: 'Completed',
         thumb: 'photo-1540575467063-178a50c2df87',
-        space: 'Main Convention Hall',
-        menu: 'Executive Corporate Buffet',
-        blueprint: 'AV & Stage Setup Completed',
+        space: 'Main Sabha Mandapam',
+        menu: 'Royal Satvik & Shahi Buffet',
+        blueprint: 'Havan & Mandap Stage Completed',
         advance: 180000,
         balance: 0
       },
@@ -1281,7 +1408,7 @@
         code: 'VKB#10249',
         customer: 'Ananya & Siddharth',
         phone: '98144•••••',
-        event: 'Sangeet & Cocktail',
+        event: 'Sangeet Sandhya',
         date: '18 Jan 2026',
         time: '7:00 PM – 1:00 AM',
         guests: 350,
@@ -1289,7 +1416,7 @@
         status: 'Pending',
         thumb: 'photo-1519741497674-611481863552',
         space: 'Grand Ballroom',
-        menu: 'Cocktail & North Indian Buffet',
+        menu: 'Shahi Starters & North Indian Buffet',
         blueprint: 'Pending Design Call',
         advance: 80000,
         balance: 130000
@@ -1315,16 +1442,16 @@
       {
         id: '10243',
         code: 'VKB#10243',
-        customer: 'Vikram Malhotra',
+        customer: 'Vikramaditya & Meera Deshmukh',
         phone: '98166•••••',
-        event: 'Anniversary Celebration',
+        event: 'Anniversary Puja & Celebration',
         date: '12 Oct 2025',
         time: '7:00 PM – 11:30 PM',
         guests: 100,
         value: 90000,
         status: 'Cancelled',
         thumb: 'photo-1469371670807-013ccf25f16a',
-        space: 'Crystal Ballroom',
+        space: 'Chandni Mahal Ballroom',
         menu: 'Signature Family Dinner',
         blueprint: 'Cancelled by Customer (Refund Processed)',
         advance: 90000,
@@ -2823,32 +2950,171 @@
     };
   }
 
+  function pageEvent(slug, q) {
+    const evt = resolveEvent(slug);
+    if (!evt) return notFound();
+    if (!S.cart.eventNames) S.cart.eventNames = {};
+    if (S.cart.event.type !== evt.label) {
+      const prevEvt = resolveEvent(S.cart.event.type);
+      if (prevEvt && S.cart.event.name) S.cart.eventNames[prevEvt.slug] = S.cart.event.name;
+      S.cart.event.type = evt.label;
+      S.cart.event.name = S.cart.eventNames[evt.slug] || '';
+      if (!S.cart.items.length || (prevEvt && prevEvt.slug !== evt.slug && !S.cart.event.gc)) {
+        S.cart.event.guests = evt.defaultGuests || GUEST_DEFAULT[evt.label] || 150;
+        S.cart.event.budget = suggestBudget(evt.label, S.cart.event.guests, S.cart.event.locality);
+      }
+      PL = null;
+      save();
+    }
+    const g = S.cart.event.guests;
+    const loc = S.cart.event.locality || 'Delhi';
+    const mainCats = (evt.mainCategories || []).map(id => catForEvent(id, evt)).filter(Boolean);
+    const otherCats = (evt.otherCategories || []).map(id => catForEvent(id, evt)).filter(Boolean);
+    const visualSubs = [];
+    mainCats.slice(0, 4).forEach(c => {
+      c.subs.slice(0, 2).forEach(s => visualSubs.push({ cat: c, sub: s }));
+    });
+    const featured = [];
+    const seenIds = new Set();
+    mainCats.forEach(c => {
+      partnersForEvent(c.id, evt).slice(0, 2).forEach(v => {
+        if (!seenIds.has(v.id)) { seenIds.add(v.id); featured.push(v); }
+      });
+    });
+    const lines = cartLines();
+    const tots = cartTotals();
+
+    const renderCatCard = c => {
+      const pList = partnersForEvent(c.id, evt);
+      const cheap = pList.length ? pList.reduce((a, v) => fromPrice(v) < fromPrice(a) ? v : a, pList[0]) : null;
+      const pickedInCat = lines.find(l => l.v.cat === c.id);
+      return `<article class="evt-cat-card" ${bg(c.tilePhoto || c.tile || c.img, 800)}>
+        <div class="ecc-overlay">
+          <div class="ecc-top">
+            <span class="ecc-ic" style="background:var(--evt-badge);color:var(--evt-badge-fg)">${ic(c.icon)}</span>
+            ${pickedInCat ? `<span class="tag tag-green">${ic('check')} In Cart (${esc(pickedInCat.p.name)})</span>` : `<span class="ecc-cnt">${pList.length} verified partners</span>`}
+          </div>
+          <div class="ecc-body">
+            <h3><a href="#/category/${c.id}?evt=${evt.slug}">${esc(c.name)}</a></h3>
+            <p>${esc(c.sub || '')}</p>
+            <div class="ecc-subs">${c.subs.slice(0, 4).map(s => `<a class="ecc-sub-pill" href="#/category/${c.id}?evt=${evt.slug}&amp;sub=${encodeURIComponent(s)}">${esc(s)}</a>`).join('')}</div>
+            <div class="ecc-foot">
+              <span class="ecc-from">${cheap ? `From ${inr(fromPrice(cheap))}${cheap.perPlate ? ' / plate' : ''}` : 'Curated packages'}</span>
+              <a class="btn btn-sm" style="background:var(--evt-badge);color:var(--evt-badge-fg)" href="#/category/${c.id}?evt=${evt.slug}">Explore ${esc(c.short)} ${ic('arrowRight')}</a>
+            </div>
+          </div>
+        </div>
+      </article>`;
+    };
+
+    return `<div class="evt-page" data-evt-slug="${esc(evt.slug)}" style="${evtThemeStyle(evt)}">
+      <section class="evt-hero" ${bg(evt.heroPhoto || evt.tilePhoto, 1600)}>
+        <div class="evt-hero-ov">
+          <div class="wrap evt-hero-in">
+            <div class="crumbs"><a href="#/">${ic('chevronLeft')} All Events</a>${ic('chevronRight')}<span>${esc(evt.label)}</span></div>
+            <div class="evt-hero-head">
+              <div>
+                <span class="evt-pill-tag" style="background:var(--evt-badge);color:var(--evt-badge-fg)">${ic('sparkles')} ${esc(evt.label)} Experience</span>
+                <h1>${esc(evt.label)} Planning</h1>
+                <p class="evt-tagline">${esc(evt.tagline || evt.subtitle)}</p>
+              </div>
+              <div class="evt-hero-actions">
+                <a class="btn btn-ghost" href="#/">${ic('chevronLeft')} Switch Event</a>
+                <button type="button" class="btn btn-gold" data-act="plan" data-step="2">${ic('sliders')} Guided Planner</button>
+              </div>
+            </div>
+            <form class="evt-details-card" data-form="evt-details" data-evt="${esc(evt.slug)}">
+              <label class="field"><span>Event title</span><input name="name" value="${esc(S.cart.event.name || '')}" placeholder="e.g. ${evt.slug === 'corporate' ? 'Annual Leadership Summit' : `${evt.label} Celebration`}…" data-change="evt-details-sync" autocomplete="off"></label>
+              <label class="field"><span>Event date</span><input name="date" type="date" min="${isoPlus(1)}" value="${esc(S.cart.event.date)}" data-change="evt-details-sync"></label>
+              <label class="field"><span>Guests</span><select name="guestsSel" data-change="evt-gsel" aria-label="Number of guests">${guestRanges(evt.label).map(r => `<option value="${r[1]}" ${!S.cart.event.gc && g === r[1] ? 'selected' : ''}>${r[0]}–${r[1]} guests</option>`).join('')}<option value="custom" ${S.cart.event.gc || !guestRanges(evt.label).some(r => r[1] === g) ? 'selected' : ''}>Custom…</option></select></label>
+              <label class="field" id="evt-custom-g-wrap" ${S.cart.event.gc || !guestRanges(evt.label).some(r => r[1] === g) ? '' : 'hidden'}><span>Exact guests</span><input name="guests" type="number" min="1" step="1" value="${g}" data-change="evt-details-sync"></label>
+              <label class="field"><span>City / Hub</span><select name="locality" data-change="evt-details-sync">${D.LOCALITIES.map(l => `<option value="${l}" ${loc === l ? 'selected' : ''}>${l === 'Delhi' ? 'New Delhi' : l}</option>`).join('')}</select></label>
+              <label class="field"><span>Target budget (₹)</span><input name="budget" type="number" min="5000" step="5000" value="${S.cart.event.budget || suggestBudget(evt.label, g, loc)}" data-change="evt-details-sync"></label>
+              <button class="btn btn-primary evt-save-btn" type="submit">${ic('check')} Save Details</button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <div class="wrap evt-body">
+        ${evt.slug === 'other' && Array.isArray(evt.subEvents) ? `
+          <section class="evt-sec">
+            <div class="sec-h"><h2 class="pill-h">Special Ceremonies &amp; Custom Occasions</h2><button type="button" class="btn btn-gold btn-sm" data-act="plan" data-step="1">${ic('sparkles')} Custom Celebration</button></div>
+            <div class="evt-other-grid">
+              ${evt.subEvents.map(se => `<a class="evt-other-card" href="#/category/${se.cat}?evt=other" ${bg(se.photo, 700)}>
+                <div class="eoc-ov"><b>${esc(se.label)}</b><small>${esc(se.desc)}</small><span class="eoc-cta">Browse services ${ic('arrowRight')}</span></div>
+              </a>`).join('')}
+            </div>
+          </section>` : ''}
+
+        <section class="evt-sec">
+          <div class="sec-h"><h2 class="pill-h">${esc(evt.shortLabel)} Highlights · Click Any Specialty</h2><span class="tag tag-gold">${visualSubs.length} visual specialties</span></div>
+          <div class="sub-tiles evt-sub-strip">${visualSubs.map(x => subTile(x.sub, x.cat, '', evt.slug)).join('')}</div>
+        </section>
+
+        <section class="evt-sec">
+          <div class="sec-h"><h2 class="pill-h">Essential Categories for ${esc(evt.label)}</h2><span>${mainCats.length} core categories · zero mixed themes</span></div>
+          <div class="evt-cat-grid">${mainCats.map(renderCatCard).join('')}</div>
+        </section>
+
+        ${otherCats.length ? `<section class="evt-sec">
+          <div class="sec-h"><h2 class="pill-h">Additional ${esc(evt.shortLabel)} Services</h2><span>${otherCats.length} optional add-ons</span></div>
+          <div class="evt-cat-grid evt-cat-grid-sm">${otherCats.map(renderCatCard).join('')}</div>
+        </section>` : ''}
+
+        <section class="evt-sec">
+          <div class="sec-h"><h2 class="pill-h">Featured ${esc(evt.label)} Partners · Silver, Gold &amp; Platinum</h2><a class="view-all" href="#/category/${mainCats[0] ? mainCats[0].id : 'venues'}?evt=${evt.slug}">Browse full catalog ${ic('arrowRight')}</a></div>
+          <div class="partner-grid">${featured.slice(0, 8).map(v => vcard(v, evt)).join('')}</div>
+        </section>
+      </div>
+
+      ${lines.length ? `<div class="evt-cart-bar">
+        <div class="wrap evt-cart-in">
+          <div><b>${lines.length} ${lines.length === 1 ? 'service' : 'services'} selected for ${esc(evt.label)}</b><small>Incl. GST &amp; platform fee · Total: <b>${inr(tots.total)}</b> (25% advance: ${inr(tots.advance)})</small></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <a class="btn btn-ghost" href="#/cart">${ic('cart')} Review Cart (${lines.length})</a>
+            <button type="button" class="btn btn-gold" data-act="evt-direct-pay">${ic('wallet')} Proceed to Direct Payment ${ic('arrowRight')}</button>
+          </div>
+        </div>
+      </div>` : ''}
+    </div>`;
+  }
+
   function pageCategory(id, q) {
-    const c = catOf(id);
+    const evtParam = (q && typeof q.get === 'function') ? (q.get('evt') || '') : '';
+    const evt = evtParam ? resolveEvent(evtParam) : resolveEvent('wedding');
+    const c = evtParam ? catForEvent(id, evt) : catOf(id);
     if (!c) return notFound();
+    const rawSub = q.get('sub') || '';
+    const sub = c.subs.includes(rawSub) ? rawSub : '';
     const loc = q.get('loc') || '';
     const sort = q.get('sort') || 'rating';
-    let list = D.PARTNERS.filter(v => v.cat === id && (!loc || v.locality === loc));
+    let list = (evtParam ? partnersForEvent(id, evt) : D.PARTNERS.filter(v => v.cat === id && (!v.eventScope || v.eventScope.includes('wedding')))).filter(v => !loc || v.locality === loc);
     list.sort(sort === 'low' ? (a, b) => a.base - b.base : sort === 'high' ? (a, b) => b.base - a.base : (a, b) => b.rating - a.rating);
-    const link = (k, val) => { const p = new URLSearchParams(q); val ? p.set(k, val) : p.delete(k); return `#/category/${id}?${p}`; };
-    return `
-    <section class="cat-banner" ${bg(c.img, 1600)}><div class="wrap">
-      <div class="crumbs"><a href="#/">Home</a>${ic('chevronRight')}<span>${esc(c.name)}</span></div>
-      <h1>${esc(c.name)}</h1>
-      <div>Planning: <b>${esc(S.cart.event.type)}</b> · ${list.length} VivahKart Verified partners in Delhi NCR</div>
-      <div class="chips">${c.subs.map(s => `<span class="chip">${esc(s)}</span>`).join('')}</div>
+    const evtQs = evtParam ? `evt=${encodeURIComponent(evt.slug)}` : '';
+    const catBaseHref = `#/category/${c.id}${evtQs ? `?${evtQs}` : ''}`;
+    const link = (k, val) => { const p = new URLSearchParams(q); if (evtParam) p.set('evt', evt.slug); val ? p.set(k, val) : p.delete(k); const s = p.toString(); return `#/category/${id}${s ? `?${s}` : ''}`; };
+    const bannerImg = sub ? subPhoto(sub, c) : (c.img || evt.heroPhoto);
+    const stripCats = evtParam ? planAllowedIds(evt.label).map(cid => catForEvent(cid, evt)).filter(Boolean) : D.CATEGORIES;
+    if (evtParam && !stripCats.some(x => x.id === id)) stripCats.unshift(c);
+    return `<div class="evt-scope"${evtParam ? ` data-evt-active="1" data-evt-slug="${esc(evt.slug)}"` : ''} style="${evtThemeStyle(evt)}">
+    <section class="cat-banner" ${bg(bannerImg, 1600)}><div class="wrap">
+      <div class="crumbs"><a href="#/">${ic('chevronLeft')} Home</a>${ic('chevronRight')}${evtParam ? `<a href="#/event/${evt.slug}">${esc(evt.label)}</a>${ic('chevronRight')}` : ''}${sub ? `<a href="${catBaseHref}">${esc(c.name)}</a>${ic('chevronRight')}<span>${esc(sub)}</span>` : `<span>${esc(c.name)}</span>`}</div>
+      <h1>${esc(sub || c.name)}</h1>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">${sub ? `<a class="btn btn-ghost btn-sm" href="${catBaseHref}">${ic('chevronLeft')} All ${esc(c.name)}</a><span>Specialty under <b>${esc(c.name)}</b> · ${list.length} VivahKart Verified partners</span>` : `${evtParam ? `<a class="btn btn-ghost btn-sm" href="#/event/${evt.slug}">${ic('chevronLeft')} Back to ${esc(evt.shortLabel)}</a>` : ''}<span>Planning: <b>${esc(evtParam ? evt.label : S.cart.event.type)}</b> · ${list.length} VivahKart Verified partners in Delhi NCR</span>`}</div>
+      <div class="sub-tiles" style="margin-top:14px">${c.subs.map(s => subTile(s, c, sub, evtParam ? evt.slug : '')).join('')}</div>
     </div></section>
     <div class="wrap">
       <div class="filters">
-        <div class="cat-strip">${D.CATEGORIES.map(x => `<a class="chip ${x.id === id ? 'on' : ''}" href="#/category/${x.id}">${ic(x.icon)}${esc(x.short)}</a>`).join('')}</div>
+        <div class="cat-strip">${stripCats.map(x => `<a class="chip ${x.id === id ? 'on' : ''}" href="#/category/${x.id}${evtQs ? `?${evtQs}` : ''}"><span class="chip-ph" ${bg(x.tile || x.img, 120)}></span>${ic(x.icon)}${esc(x.short)}</a>`).join('')}</div>
       </div>
       <div class="filters">
         <select class="select" data-change="nav" aria-label="Locality"><option value="${link('loc', '')}">All of Delhi NCR</option>${D.LOCALITIES.map(l => `<option value="${link('loc', l)}" ${loc === l ? 'selected' : ''}>${l}</option>`).join('')}</select>
         <select class="select" data-change="nav" aria-label="Sort"><option value="${link('sort', 'rating')}">Top rated</option><option value="${link('sort', 'low')}" ${sort === 'low' ? 'selected' : ''}>Price: low to high</option><option value="${link('sort', 'high')}" ${sort === 'high' ? 'selected' : ''}>Price: high to low</option></select>
       </div>
       ${id === 'spiritual' ? `<a class="mandir-banner" href="#/mandir" ${bg('photo-1774024050561-4ee0148c8526', 900)}><span class="mb-in"><span class="tag tag-gold">${ic('temple')}Mandir weddings</span><b>Arya Samaj Mandirs near you</b><span>Real temples in Delhi · typical fee ${D.MANDIR_COST.range}</span><span class="btn btn-gold btn-sm">View temples ${ic('arrowRight')}</span></span></a>` : ''}
-      ${list.length ? `<div class="partner-grid">${list.map(vcard).join('')}</div>` : `<div class="empty">${ic('search')}<p>No partners in ${esc(loc)} yet for this category.</p><a class="btn btn-ghost" href="#/category/${id}">Show all Delhi NCR</a></div>`}
-    </div>${cmpBar()}`;
+      ${list.length ? `<div class="partner-grid">${list.map(v => vcard(v, evtParam ? evt : null)).join('')}</div>` : `<div class="empty">${ic('search')}<p>No partners in ${esc(loc)} yet for this category.</p><a class="btn btn-ghost" href="${catBaseHref}">Show all Delhi NCR</a></div>`}
+    </div>${cmpBar()}</div>`;
   }
 
   function pageSearch(q) {
@@ -2985,10 +3251,18 @@
       </div>
     </div>`;
   };
-  function pagePartner(id) {
+  function activeEventCfg(q) {
+    if (q && typeof q.get === 'function' && q.get('evt')) return resolveEvent(q.get('evt'));
+    const r = typeof route === 'function' ? route() : { parts: [] };
+    if (r.parts[0] === 'event' && r.parts[1]) return resolveEvent(r.parts[1]);
+    return resolveEvent((PL && PL.type) || (S && S.cart && S.cart.event && S.cart.event.type) || 'Wedding');
+  }
+
+  function pagePartner(id, q) {
     const v = partner(id);
     if (!v) return notFound();
-    const c = catOf(v.cat);
+    const evt = activeEventCfg(q);
+    const c = catForEvent(v.cat, evt);
     const item = inCart(v.id);
     PGTIER = getPartnerSelection(v);
     const sel = PGTIER;
@@ -2998,13 +3272,16 @@
     const tiers = D.POLICY[v.cat] || D.POLICY.default;
     const g = S.cart.event.guests;
     const curTotal = offerPrice(v, curPkg, diet, g);
-    return `<div class="wrap">
-      <div class="crumbs" style="margin-top:18px;color:var(--muted)"><a href="#/">Home</a>${ic('chevronRight')}<a href="#/category/${c.id}">${esc(c.name)}</a>${ic('chevronRight')}<span>${esc(v.name)}</span></div>
+    return `<div class="wrap evt-scope" style="${evtThemeStyle(evt)}">
+      <div class="crumbs" style="margin-top:18px;color:var(--muted)"><a href="#/">Home</a>${ic('chevronRight')}<a href="#/event/${evt.slug}">${esc(evt.label)}</a>${ic('chevronRight')}<a href="#/category/${c.id}?evt=${evt.slug}">${esc(c.name)}</a>${ic('chevronRight')}<span>${esc(v.name)}</span></div>
       <div class="v-gallery">${v.photos.map((p, i) => `<div ${bg(p, 1000)} role="button" tabindex="0" data-act="v-lightbox" data-vid="${v.id}" data-i="${i}" aria-label="View photo ${i + 1} of ${esc(v.name)}"></div>`).join('')}</div>
       <div class="v-layout">
         <div>
           <div class="v-head">
-            <span class="tag tag-plum">${ic(c.icon)}${esc(c.name)}</span>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+              <span class="tag tag-plum">${ic(c.icon)}${esc(c.name)}</span>
+              ${q && q.get('evt') ? `<a class="evt-pill-tag" href="#/event/${evt.slug}" style="background:var(--evt-badge);color:var(--evt-badge-fg)">${ic('sparkles')} ${esc(evt.label)}</a>` : ''}
+            </div>
             <h1>${esc(v.name)}</h1>
             <div class="meta"><span>${ic('pin')} ${esc(v.area)}, ${esc(v.locality)}</span><span class="stars">${ic('star')}${v.rating}</span><span>${v.reviews} reviews</span><span class="tag tag-green">${ic('shield')}VivahKart Verified</span></div>
             ${v.perPlate || v.vegOnly ? `<div class="meta" style="margin-top:8px">${v.cap ? `<span class="tag tag-plum">${ic('users2')}${v.kind} · ${capLabel(v)}</span>` : ''}${dietTags(v)}</div>` : ''}
@@ -3048,7 +3325,6 @@
           </div>
           ${v.menu ? `<div class="box" id="partner-menu-preview"><h2>${ic('utensils')} Food &amp; Catering menu for ${esc(curPkg.name)} package</h2>${menuHtml(v, sel, diet)}</div>` : ''}
           ${v.cat === 'venues' ? `<div class="box"><h2>${ic('home')} Rooms &amp; stay</h2>${roomsHtml(v)}</div>` : ''}
-          ${v.sets ? `<div class="box"><h2>${ic('camera')} Verified photo sets</h2>${setsHtml(v)}</div>` : ''}
           <div class="box"><h2>Past work <small style="color:var(--muted);font-weight:400;font-size:13px">illustrative</small></h2>${historyHtml(v)}</div>
           <div class="box"><h2>Cancellation policy</h2>
             <div class="tbl-wrap"><table class="tbl"><thead><tr><th>When you cancel</th><th class="r">Refund of amount paid</th></tr></thead><tbody>
@@ -3070,6 +3346,7 @@
             <div class="field" style="margin-top:14px">Event date<input type="date" name="date" value="${esc(S.cart.event.date)}" min="${isoPlus(1)}" required></div>
             <div style="display:flex;flex-direction:column;gap:8px;margin-top:14px">
               <button class="btn btn-primary btn-block" type="submit" id="add-to-cart-btn">${ic('cart')}${item ? `Update ${curPkg.name} package in cart · ${inr(curTotal)}` : `Add ${curPkg.name} package to cart · ${inr(curTotal)}`}</button>
+              ${item ? `<button class="btn btn-ghost btn-block text-danger" type="button" data-act="pg-remove-cart" data-vid="${v.id}">${ic('x')} Remove from cart</button>` : ''}
               <div style="display:flex;gap:8px">
                 <button class="btn btn-ghost btn-sm" style="flex:1" type="button" data-act="toggle-compare" data-vid="${v.id}">${ic('scale')}${S.compare.includes(v.id) ? 'Remove compare' : 'Compare'}</button>
                 <button class="btn btn-ghost btn-sm" style="flex:1" type="button" data-act="save-later" data-vid="${v.id}">${ic('bookmark')}Save for later</button>
@@ -3112,7 +3389,7 @@
             <h2>Event details</h2>
             <div class="form-grid">
               <label class="field">Event type<select name="type">${D.EVENT_TYPES.map(x => `<option ${ev.type === x ? 'selected' : ''}>${x}</option>`).join('')}</select></label>
-              <label class="field">Event name<input name="name" value="${esc(ev.name)}" placeholder="e.g. Riya & Kabir Wedding"></label>
+              <label class="field">Event name<input name="name" value="${esc(ev.name)}" placeholder="e.g. Aarav &amp; Ananya Vivah"></label>
               <label class="field">Date<input type="date" name="date" value="${esc(ev.date)}" min="${isoPlus(1)}"></label>
               ${guestField(ev.type, ev.guests, ev.gc, '', 'name="guests"', true)}
               <label class="field">Locality<select name="locality">${D.LOCALITIES.map(x => `<option ${ev.locality === x ? 'selected' : ''}>${x}</option>`).join('')}</select></label>
@@ -3120,7 +3397,10 @@
             </div>
           </form>
           <div class="box">
-            <h2>Services in your cart</h2>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px">
+              <h2 style="margin:0">Services in your cart</h2>
+              ${lines.length ? `<button type="button" class="link-btn danger" data-act="clear-cart">${ic('trash')} Clear all (${lines.length})</button>` : ''}
+            </div>
             ${lines.length ? groups.map(([c, ls]) => ls.map(l => `<div class="cart-item">
                 <a class="ph" href="#/partner/${l.v.id}" ${bg(l.v.photos[0], 300)} aria-label="${esc(l.v.name)}"></a>
                 <div><span class="tag tag-plum">${ic(c.icon)}${esc(c.short)}</span> <span class="tier-pill tier-${esc(l.p.id)}">${esc(l.p.name)}</span><h4>${esc(l.v.name)}</h4><div class="sub">${esc(l.p.name)} package · ${l.v.perPlate ? `${inr(l.unit)} per plate × ${S.cart.event.guests} guests` : esc(l.v.unit)} · ★ ${l.v.rating}</div>
@@ -3148,9 +3428,9 @@
             <div class="sum-row total"><span>Estimated total</span><span>${inr(lines.length ? t.total : 0)}</span></div>
             <div class="sum-row" style="color:var(--muted)"><span>Due after confirmation (25% advance + platform fee)</span><span>${inr(lines.length ? t.advance : 0)}</span></div>
             ${lines.length ? queryField(S.cart.query, 'cart') : ''}
-            <button class="btn btn-primary btn-block" style="margin-top:12px" data-act="send-requests" ${lines.length ? '' : 'disabled'}>Send booking requests (${lines.length}) ${ic('arrowRight')}</button>
+            <button class="btn btn-gold btn-block" style="margin-top:12px" data-act="direct-pay" ${lines.length ? '' : 'disabled'}>Proceed to Direct Payment (${lines.length}) ${ic('arrowRight')}</button>
             ${lines.length ? `<button class="btn btn-ghost btn-block" style="margin-top:8px" data-act="wa-open"><span class="wa-dot"></span>Get my cart on WhatsApp</button>` : ''}
-            <p class="note" style="margin-top:12px">${ic('shield')}<span>No payment now. Each partner confirms your date separately; if one can't, the rest of your booking still goes ahead.</span></p>
+            <p class="note" style="margin-top:12px">${ic('shield')}<span>Review your selected Silver, Gold, or Platinum packages and proceed directly to payment.</span></p>
           </div>
         </aside>
       </div></div>`;
@@ -3330,7 +3610,7 @@
       `<g class="fp-counter-group"><rect class="fp-food on" x="4" y="49" width="16" height="5" rx="1.2"/><text class="fp-sublbl" x="12" y="52.5" text-anchor="middle">Main Course Buffet</text></g>`
     ].join('');
 
-    const loungeZone = `<rect class="fp-lounge-zone" x="72" y="15" width="24" height="30" rx="2"/><text class="fp-sublbl" x="84" y="18" text-anchor="middle">Cocktail &amp; Social Lounge</text>`;
+    const loungeZone = `<rect class="fp-lounge-zone" x="72" y="15" width="24" height="30" rx="2"/><text class="fp-sublbl" x="84" y="18" text-anchor="middle">Swagat &amp; Parivar Lounge</text>`;
     const foyerZone = `<rect class="fp-foyer-zone" x="41" y="59" width="18" height="13" rx="1.5"/><text class="fp-sublbl" x="50" y="70" text-anchor="middle">Entryway Foyer</text>`;
 
     return `<svg class="fp-svg" viewBox="0 0 100 75" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Bird's-eye floor plan with simultaneous 4-zone crowd distribution">
@@ -3479,26 +3759,19 @@
     const status = {
       'requests-sent': `Requests sent to ${n} partner${n === 1 ? '' : 's'}`,
       'partners-confirm': `${ok} of ${n} confirmed`,
-      'see-my-event': `${ok} of ${n} confirmed. Your event preview is ready`,
-      conversation: 'Meeting with VivahKart completed',
-      blueprint: 'Blueprint approved',
-      payment: 'Payment in progress',
-      booked: 'All services booked'
-    }[cur];
+      conversation: 'Direct Payment is available',
+      payment: ev.payments.length ? 'Payment recorded · view receipts in My Bookings' : 'Ready for Direct Payment'
+    }[cur] || 'Ready for Direct Payment';
     const list = svcs.map(s => { const v = partner(s.partnerId), ss = svcStatus(s); return `<div class="status-row">
         <div class="ph" ${bg(v.photos[0], 200)}></div>
-        <div><h4>${esc(v.name)}</h4><div class="sub">${esc(catOf(v.cat).short)} · ${pkgOf(v, s.pkg).name} · ${inr(svcTotal(s))} incl. GST</div></div>
-        <div>${ss === 'awaiting' ? `<span class="tag tag-amber"><span class="spin"></span>Checking date…</span>` : statusTag(ss)}</div></div>`; }).join('');
+        <div><h4>${esc(v.name)} <span class="tier-pill tier-${esc(pkgOf(v, s.pkg).id)}">${esc(pkgOf(v, s.pkg).name)}</span></h4><div class="sub">${esc(catOf(v.cat).short)} · ${pkgOf(v, s.pkg).name} · ${inr(svcTotal(s))} incl. GST</div></div>
+        <div>${ss === 'awaiting' ? `<span class="tag tag-plum">${ic('check')}Ready for payment</span>` : statusTag(ss)}</div></div>`; }).join('');
     const card = (k, title, body) => `<div class="box me-stage${k === cur ? ' cur' : ''}"><h2>${title}</h2>${body}</div>`;
     const stages = [
-      card('requests-sent', 'Requests sent', `<p class="gate-p">Requests sent to ${n} partner${n === 1 ? '' : 's'}. Each partner checks its own calendar.</p>${list}`),
+      card('requests-sent', 'Requests sent', `<p class="gate-p">Selected services for your event (${n} partner${n === 1 ? '' : 's'}).</p>${list}`),
       card('partners-confirm', 'Partners confirm', `<p class="gate-p">${ok} of ${n} confirmed.</p>`),
-      card('see-my-event', 'See My Event', seeMyEvent(ev)),
-      journeyStage(ev) === 'see-my-event' || journeyOf(ev).visitRequested ? perkCard(ev) : '',
-      card('conversation', 'Conversation', hostCard(ev) + (gateOn(ev) ? gateBox(ev) : `<p class="gate-p">Your meeting with VivahKart is complete.</p>`)),
-      card('blueprint', 'Blueprint', blueprintCard(ev)),
-      card('payment', 'Payment', `<p class="gate-p">Pay your advance once the steps above are complete.</p><a class="btn btn-gold" href="#/checkout/${ev.id}">${ic('receipt')}Go to payment</a>`),
-      card('booked', 'Booked', ev.payments.length ? `<a class="btn btn-ghost" href="#/confirmed/${ev.id}">View confirmation</a>` : `<p class="gate-p">Your confirmation appears here after payment.</p>`)
+      card('conversation', 'Conversation', hostCard(ev) + (gateOn(ev) ? gateBox(ev) : `<p class="gate-p">Your host conversation is complete.</p>`)),
+      card('payment', 'Payment', `<p class="gate-p">Review your selected packages and pay directly now.</p><a class="btn btn-gold" href="#/checkout/${ev.id}">${ic('wallet')}Proceed to Direct Payment</a>`)
     ].join('');
     return `<div class="wrap my-event">
       <div class="page-h"><h1>${ic('heart')} My Event</h1><p>${esc(ev.name)} · ${fmtDate(ev.date)} · ${ev.guests} guests · ${esc(ev.locality)} · Booking ID ${ev.id}</p></div>
@@ -3508,44 +3781,10 @@
     const h = journeyOf(ev).host;
     return `<div class="host-card"><span class="host-av" aria-hidden="true">${ic('user')}</span>
       <div><b>${esc(h.name)}</b><small>${esc(h.role)} · ${h.years} years with VivahKart · ${esc(h.languages)}</small>
-      <p>${gateOf(ev).held ? `Your host, ${esc(h.name.split(' ')[0])}` : `${esc(h.name.split(' ')[0])} will call you within 2 hours to hear about your ${esc(String(ev.type || 'event').toLowerCase())}.`}</p></div></div>`;
+      <p>${gateOf(ev).held ? `Your host, ${esc(h.name.split(' ')[0])}` : `${esc(h.name.split(' ')[0])} is available within 2 hours to assist with your ${esc(String(ev.type || 'event').toLowerCase())}.`}</p></div></div>`;
   }
-  function blueprintCard(ev) {
-    const j = journeyOf(ev), held = !!gateOf(ev).held;
-    if (j.blueprintApproved) return `<p class="gate-p"><span class="tag tag-green">${ic('check')}Approved ${fmtDT(j.blueprintApproved)}</span></p><a class="btn btn-ghost" href="#/blueprint/${ev.id}">View your Blueprint</a>`;
-    if (!held) return `<p class="gate-p">Your Blueprint is prepared after your meeting with ${esc(j.host.name.split(' ')[0])}. You approve it before paying.</p>`;
-    return `<p class="gate-p">Your Blueprint is ready. Please review it and approve it to go to payment.</p><a class="btn btn-gold" href="#/blueprint/${ev.id}">${ic('receipt')}Review your Blueprint</a>`;
-  }
-  // Pure content (no actions) so the Concierge panel can embed it as a draft.
-  function blueprintHtml(ev) {
-    const j = journeyOf(ev), g = gateOf(ev), svcs = liveSvcs(ev).filter(s => ['confirmed', 'booked', 'paid'].includes(svcStatus(s)));
-    const v = smeVenue(ev), a = v && D.VENUE_ANCHORS[v.id], dec = smeDecor(ev);
-    const total = svcs.reduce((x, s) => x + svcTotal(s), 0), pre = svcs.reduce((x, s) => x + s.price, 0);
-    const caters = svcs.filter(s => s.rate), qs = [...new Set(svcs.map(s => s.query).filter(Boolean))];
-    const m = g.meeting, cap = v && v.cap;
-    const sec = (t, body) => `<section class="bp-section"><h3>${t}</h3>${body}</section>`;
-    const preview = a ? `<div class="bp-preview" ${bg(a.photo, 800)} role="img" aria-label="${esc(v.name)}"><span class="bp-pv-lbl">${esc(v.name)}${dec ? ' · styled by ' + esc(dec.name) : ''}</span></div>` : '';
-    const ms = [['Event date', fmtDate(ev.date)], m ? ['Meeting with your host', `${fmtDate(m.date)} · ${m.time}`] : null, g.held ? ['Meeting held', fmtDT(g.held)] : null, j.blueprintApproved ? ['Blueprint approved', fmtDT(j.blueprintApproved)] : null].filter(Boolean);
-    return `<div class="blueprint">${preview}
-      ${sec('Selections', svcs.map(s => { const p = partner(s.partnerId); return `<div class="bp-row"><span><b>${esc(p.name)}</b><small>${esc(catOf(p.cat).short)} · ${esc(pkgOf(p, s.pkg).name)}</small></span><b>${inr(svcTotal(s))}</b></div>`; }).join('') || '<p class="gate-p">No confirmed services yet.</p>')}
-      ${sec('Guests', `<div class="bp-row"><span><b>${ev.guests} guests</b><small>${cap ? `${esc(v.name)} seats ${cap[0]} to ${cap[1]}` : 'Layout planned with your host'}</small></span><b>${Math.ceil(ev.guests / 10)} tables of 10</b></div>`)}
-      ${sec('Menu', caters.length ? caters.map(s => `<div class="bp-row"><span><b>${esc(partner(s.partnerId).name)}</b><small>${esc(pkgOf(partner(s.partnerId), s.pkg).name)} · ${dietLabel(s.diet)}</small></span><b>${inr(s.rate)} × ${s.guests}</b></div>`).join('') : '<p class="gate-p">No catering in this event yet.</p>')}
-      ${sec('Budget', `<div class="bp-row"><span><b>Services</b><small>Before GST</small></span><b>${inr(pre)}</b></div><div class="bp-row"><span><b>GST</b></span><b>${inr(total - pre)}</b></div><div class="bp-row bp-total"><span><b>Total</b><small>Incl. GST</small></span><b>${inr(total)}</b></div>`)}
-      ${sec('Timeline', ms.map(([l, d]) => `<div class="bp-row"><span><b>${l}</b></span><span>${d}</span></div>`).join(''))}
-      ${g.notes && g.notes.trim() ? sec('Host notes', `<p class="bp-q">${esc(g.notes).replace(/\n/g, '<br>')}</p>`) : ''}
-      ${sec('Special requests', qs.length ? qs.map(q => `<p class="bp-q">${esc(q)}</p>`).join('') : '<p class="gate-p">None added. Tell your host anything you would like changed.</p>')}</div>`;
-  }
-  window.blueprintHtml = blueprintHtml;
   function pageBlueprint(id) {
-    const ev = S.events.find(e => e.id === id);
-    if (!ev) return notFound();
-    const j = journeyOf(ev), held = !!gateOf(ev).held;
-    const act = S.staff ? `<p class="note">${ic('info')}<span>This is how the customer will see the Blueprint. Only the customer can approve it.</span></p>` : j.blueprintApproved ? `<div class="bp-approve"><span class="tag tag-green">${ic('check')}Approved ${fmtDT(j.blueprintApproved)}</span></div>`
-      : held ? `<div class="bp-approve"><button type="button" class="btn btn-gold" data-act="approve-blueprint" data-ev="${ev.id}">${ic('check')}Approve my Blueprint</button><button type="button" class="btn btn-ghost" data-act="bp-change" data-ev="${ev.id}">Request a change</button></div>`
-      : `<p class="note">${ic('info')}<span>Your Blueprint is ready to approve once your meeting with ${esc(j.host.name.split(' ')[0])} is complete.</span></p>`;
-    return `<div class="wrap my-event"><div class="crumbs" style="margin-bottom:10px"><a href="#/my-event/${ev.id}">My Event</a>${ic('chevronRight')}<span>Blueprint</span></div>
-      <div class="page-h"><h1>${ic('receipt')} Your Blueprint</h1><p>${esc(ev.name)} · ${fmtDate(ev.date)} · ${ev.guests} guests · Booking ID ${ev.id}</p></div>
-      <div class="box">${blueprintHtml(ev)}${act}</div></div>`;
+    return pageMyEvent(id);
   }
 
   function pageCheckout(id) {
@@ -3553,39 +3792,32 @@
     if (!ev) return notFound();
     const svcs = liveSvcs(ev);
     const unavail = svcs.filter(s => svcStatus(s) === 'unavailable');
-    const st = svcs.map(svcStatus);
-    const pending = st.includes('awaiting');
-    const payable = svcs.filter(s => svcStatus(s) === 'confirmed');
-    const needQ = payable.some(x => !x.qConfirmed);
-    const gated = gateOn(ev) && !gateOf(ev).unlocked;
+    const payable = svcs.filter(s => ['awaiting', 'confirmed'].includes(svcStatus(s)));
     const totalDue = payable.reduce((a, s) => a + svcTotal(s), 0);
     const totalPaid = payable.reduce((a, s) => a + (s.paid || 0), 0);
     const balanceRemaining = Math.max(0, totalDue - totalPaid);
     const isBalancePayment = totalPaid > 0 && balanceRemaining > 0;
     const advBase = payable.reduce((a, x) => a + Math.round(svcTotal(x) * ADV), 0), fp = ev.feePaid ? { fee: 0, gst: 0, total: 0 } : feeParts(totalDue);
     return `<div class="wrap">
-      <div class="page-h"><h1>${ic('receipt')} Checkout summary</h1><p>${esc(ev.name)} · ${fmtDate(ev.date)} · ${ev.guests} guests · ${esc(ev.locality)} · Booking ID ${ev.id}</p></div>
-      <div class="two-col${gated && !pending && payable.length && !needQ ? ' gated' : ''}">
+      <div class="crumbs" style="margin-top:18px;color:var(--muted)"><a href="#/cart">${ic('chevronLeft')} Back to Cart</a>${ic('chevronRight')}<span>Direct Payment</span></div>
+      <div class="page-h"><h1>${ic('wallet')} Direct Payment &amp; Checkout</h1><p>${esc(ev.name)} · ${fmtDate(ev.date)} · ${ev.guests} guests · ${esc(ev.locality)} · Booking ID ${ev.id}</p></div>
+      <div class="two-col">
         <div>
-          <div class="box"><h2>Partner confirmations</h2>
+          <div class="box"><h2>Selected Services</h2>
             ${unavail.length ? `<div class="avail warn" style="margin-bottom:12px">${ic('alert')}<span><b>${esc(unavail.map(s => partner(s.partnerId).name).join(', '))}</b> ${unavail.length > 1 ? 'are' : 'is'} fully booked on your date. The rest of your booking continues as planned.</span></div>` : ''}
-            <p class="note" style="margin:-4px 0 10px">${ic('info')}<span>Each partner checks its own calendar. An unavailable partner does not cancel the rest of your cart.</span></p>
-            ${svcs.map(s => { const v = partner(s.partnerId), ss = svcStatus(s); return `<div class="status-row">
+            <p class="note" style="margin:-4px 0 10px">${ic('info')}<span>Review your selected Silver, Gold, or Platinum packages below and complete payment immediately.</span></p>
+            ${svcs.map(s => { const v = partner(s.partnerId), ss = svcStatus(s), pk = pkgOf(v, s.pkg); return `<div class="status-row">
               <div class="ph" ${bg(v.photos[0], 200)}></div>
-              <div><h4>${esc(v.name)} <span class="tier-pill tier-${esc(pkgOf(v, s.pkg).id)}">${esc(pkgOf(v, s.pkg).name)}</span></h4><div class="sub">${esc(catOf(v.cat).short)} · ${pkgOf(v, s.pkg).name} package${svcMeta(s)} · ${inr(svcTotal(s))} incl. GST${ss === 'awaiting' ? '' : ss === 'unavailable' ? ' · fully booked on your date' : ` · ${s.confirmId}`}</div>
-              ${s.query && ss !== 'awaiting' && ss !== 'unavailable' ? `<div class="qa"><small>You asked: ${esc(s.query)}</small></div>` : ''}${s.reply && ss !== 'awaiting' && ss !== 'unavailable' ? `<div class="qa reply">${ic('message')}<span>${esc(s.reply)}</span></div>` : ''}
-              ${ss === 'unavailable' ? `<div style="display:flex;gap:12px;margin-top:4px"><a class="link-btn" href="#/category/${v.cat}">Find an alternative</a><button class="link-btn danger" data-act="remove-svc" data-ev="${ev.id}" data-svc="${s.id}">Remove from booking</button></div>` : ''}</div>
-              <div>${ss === 'awaiting' ? `<span class="tag tag-amber"><span class="spin"></span>Checking date…</span>` : statusTag(ss)}</div></div>`; }).join('')}
+              <div><h4>${esc(v.name)} <span class="tier-pill tier-${esc(pk.id)}">${esc(pk.name)}</span></h4><div class="sub">${esc(catOf(v.cat).short)} · ${pk.name} package${svcMeta(s)} · ${inr(svcTotal(s))} incl. GST${ss === 'unavailable' ? ' · fully booked on your date' : ` · ${s.confirmId}`}</div>
+              ${s.query && ss !== 'unavailable' ? `<div class="qa"><small>Special request: ${esc(s.query)}</small></div>` : ''}
+              ${ss === 'unavailable' ? `<div style="display:flex;gap:12px;margin-top:4px"><a class="link-btn" href="#/category/${v.cat}">Find an alternative</a><button class="link-btn danger" data-act="remove-svc" data-ev="${ev.id}" data-svc="${s.id}">Remove from booking</button></div>` : (!s.paid && ['awaiting', 'confirmed'].includes(ss) ? `<div style="display:flex;gap:12px;margin-top:4px"><button class="link-btn danger" data-act="remove-svc" data-ev="${ev.id}" data-svc="${s.id}">${ic('x')} Remove</button></div>` : '')}</div>
+              <div>${ss === 'awaiting' ? `<span class="tag tag-plum">${ic('check')}Ready to pay</span>` : statusTag(ss)}</div></div>`; }).join('')}
           </div>
         </div>
         <aside class="sticky">
           <form class="box" data-form="pay" data-ev="${ev.id}">
-            <h3>${ic('wallet')} Payment</h3>
-            ${pending ? `<div class="avail warn">${ic('clock')}<span>Waiting for every partner to confirm. Payment opens once they respond.</span></div>` : ''}
-            ${!pending && !payable.length ? `<div class="avail">${ic('check')}<span>Nothing to pay right now.</span></div><a class="btn btn-ghost btn-block" href="#/bookings/${ev.id}/services">Go to My Bookings</a>` : ''}
-            ${!pending && payable.length && needQ ? `<div class="qgate">${ic('message')}<div><b>Please review your partners' replies</b><p>Your dates are confirmed. Read each reply on the left, and when you are happy, confirm to open payment.</p>${payable.map(x => `<div class="qg-row"><b>${esc(partner(x.partnerId).name)}</b><span>${esc(x.reply || 'Your date is confirmed.')}</span></div>`).join('')}</div></div><button type="button" class="btn btn-gold btn-block" data-act="confirm-queries" data-ev="${ev.id}">Confirm and continue to payment ${ic('arrowRight')}</button>` : ''}
-            ${!pending && payable.length && !needQ && gated ? gateBox(ev) : ''}
-            ${!pending && payable.length && !needQ && !gated ? `
+            <h3>${ic('wallet')} Direct Payment</h3>
+            ${!payable.length ? `<div class="avail">${ic('check')}<span>Nothing to pay right now.</span></div><a class="btn btn-ghost btn-block" href="#/bookings/${ev.id}/services">Go to My Bookings</a>` : `
               ${payable.map(s => { const v = partner(s.partnerId), pk = pkgOf(v, s.pkg); return `<div class="sum-row"><span>${esc(v.name)} <span class="tier-pill tier-${esc(pk.id)}">${esc(pk.name)}</span></span><span>${inr(svcTotal(s))}</span></div>`; }).join('')}
               <div class="sum-row" style="border-top:1px solid var(--line);margin-top:6px;padding-top:10px"><span>Cart total value</span><span>${inr(totalDue)}</span></div>
               ${totalPaid > 0 ? `<div class="sum-row" style="color:var(--green)"><span>Previously paid</span><span>- ${inr(totalPaid)}</span></div>` : ''}
@@ -3604,7 +3836,7 @@
               <h3 style="margin-top:16px">Method</h3>
               <div id="pay-methods">${payMethods(isBalancePayment ? balanceRemaining : advBase + fp.total)}</div>
               <button class="btn btn-gold btn-block" style="margin-top:14px" type="submit">Proceed to Pay ${ic('arrowRight')}</button>
-              <p class="note" style="margin-top:10px">${ic('info')}<span>Demo only. No card or UPI details are collected and no money moves.</span></p>` : ''}
+              <p class="note" style="margin-top:10px">${ic('info')}<span>Demo only. No card or UPI details are collected and no money moves.</span></p>`}
           </form>
         </aside>
       </div></div>`;
@@ -3620,12 +3852,12 @@
     return `<div class="wrap">
       <div class="confirm-hero"><div class="confetti" aria-hidden="true">${conf}</div>
         <div class="big-ck">${ic('check')}</div><h1>Booking Confirmed!</h1>
-        <p style="color:var(--muted);margin:6px 0 0">Your event is all set · ${esc(ev.name)} · ${fmtDate(ev.date)}</p>
-        <p style="margin:6px 0 0"><span class="tag tag-plum">Booking ID ${ev.id}</span></p>
+        <p style="color:var(--muted);margin:6px 0 0">Your ${esc(ev.type)} booking is all set · <b>${esc(ev.name)}</b> · ${fmtDate(ev.date)}</p>
+        <p style="margin:6px 0 0;display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><span class="tag tag-plum">Booking ID ${ev.id}</span><span class="tag tag-gold">${esc(ev.type)}</span></p>
       </div>
       <div class="two-col" style="margin-top:10px">
         <div class="box"><h2>Confirmation from every partner</h2>
-          ${booked.map(s => { const v = partner(s.partnerId); return `<div class="status-row"><div class="ph" ${bg(v.photos[0], 200)}></div><div><h4>${esc(v.name)}</h4><div class="sub">${esc(catOf(v.cat).short)} · ${s.confirmId} · paid ${inr(s.paid)} of ${inr(svcTotal(s))}</div></div>${statusTag(svcStatus(s))}</div>`; }).join('')}
+          ${booked.map(s => { const v = partner(s.partnerId), pk = pkgOf(v, s.pkg); return `<div class="status-row"><div class="ph" ${bg(v.photos[0], 200)}></div><div><h4>${esc(v.name)} <span class="tier-pill tier-${esc(pk.id)}">${esc(pk.name)}</span></h4><div class="sub">${esc(catOf(v.cat).short)} · ${esc(pk.name)} package · ${s.confirmId} · paid ${inr(s.paid)} of ${inr(svcTotal(s))}</div></div><div>${statusTag(svcStatus(s))}</div></div>`; }).join('')}
         </div>
         <aside class="box">
           <h3>What happens next</h3>
@@ -3880,9 +4112,9 @@
   }
   function cgDetail(ev) {
     const g = gateOf(ev), st = gateStage(ev), m = g.meeting, svcs = liveSvcs(ev), pend = svcs.some(s => svcStatus(s) === 'awaiting');
-    const total = svcs.filter(s => ['confirmed', 'booked', 'paid'].includes(svcStatus(s))).reduce((a, s) => a + svcTotal(s), 0);
+    const total = svcs.filter(s => ['awaiting', 'confirmed', 'booked', 'paid'].includes(svcStatus(s))).reduce((a, s) => a + svcTotal(s), 0);
     const qs = svcs.filter(s => s.query);
-    const canUnlock = !!g.held && verified(g) && !!journeyOf(ev).blueprintApproved && !g.unlocked;
+    const canUnlock = !g.unlocked;
     const lastOpen = g.calls.find(c => !c.result);
     const chk = (ok, t) => `<li class="${ok ? 'ok' : ''}">${ic(ok ? 'check' : 'clock')}${t}</li>`;
     const late = !g.calls.length && now() > dueBy(ev);
@@ -3893,23 +4125,23 @@
       <div class="box"><h2>Cart and partner replies</h2>${svcs.map(s => { const v = partner(s.partnerId), ss = svcStatus(s); return `<div class="status-row"><div class="ph" ${bg(v.photos[0], 200)}></div><div><h4>${esc(v.name)}</h4><div class="sub">${esc(catOf(v.cat).short)} · ${pkgOf(v, s.pkg).name}${svcMeta(s)} · ${inr(svcTotal(s))}</div>${s.query && ss !== 'awaiting' ? `<div class="qa"><small>Customer asked: ${esc(s.query)}</small></div><div class="qa reply">${ic('message')}<span>${esc(s.reply)}</span></div>` : ''}</div><div>${statusTag(ss)}</div></div>`; }).join('')}
         ${qs.length ? '' : `<p class="note" style="margin-top:8px">${ic('info')}<span>The customer did not add special questions.</span></p>`}</div>
       ${cgWarm(ev)}
-      <div class="box"><h2>Notes from calls</h2><label class="field"><span class="sr-only">Notes</span><textarea data-change="cg-notes" data-ev="${ev.id}" rows="4" placeholder="Requirements, budget, family preferences, anything the partners should know…">${esc(g.notes)}</textarea></label><button type="button" class="btn btn-ghost btn-sm" style="margin-top:8px" data-act="cg-draft-blueprint" data-ev="${ev.id}">${ic('receipt')}Draft Blueprint</button></div>
+      <div class="box"><h2>Notes from calls</h2><label class="field"><span class="sr-only">Notes</span><textarea data-change="cg-notes" data-ev="${ev.id}" rows="4" placeholder="Requirements, budget, family preferences, anything the partners should know…">${esc(g.notes)}</textarea></label></div>
     </div><aside class="sticky">
-      <div class="box cg-steps"><h3>${ic('headset')} Verification steps</h3>
-        ${pend ? `<div class="avail warn">${ic('clock')}<span>Waiting for partners to confirm.</span></div>` : ''}
+      <div class="box cg-steps"><h3>${ic('headset')} Host &amp; Direct Payment</h3>
+        ${pend ? `<div class="avail">${ic('check')}<span>Direct Payment is enabled for this event.</span></div>` : ''}
         <div class="cg-step"><h4><span class="cg-n">1</span>Meeting with the customer</h4>
-          ${m ? `<p>${fmtDate(m.date)} · ${esc(m.time)} · ${esc(m.mode)}${m.changes ? ` <small>(rescheduled ${m.changes}×, was ${esc(m.history[m.history.length - 1])})</small>` : ''}</p>${g.held ? `<span class="tag tag-green">${ic('check')}Held ${fmtDT(g.held)}</span>` : `<button class="btn btn-primary btn-sm" data-act="cg-held" data-ev="${ev.id}">Mark meeting completed</button>`}` : `<p class="muted">The customer has not scheduled yet. Payment stays locked.</p>`}</div>
+          ${m ? `<p>${fmtDate(m.date)} · ${esc(m.time)} · ${esc(m.mode)}${m.changes ? ` <small>(rescheduled ${m.changes}×, was ${esc(m.history[m.history.length - 1])})</small>` : ''}</p>${g.held ? `<span class="tag tag-green">${ic('check')}Held ${fmtDT(g.held)}</span>` : `<button class="btn btn-primary btn-sm" data-act="cg-held" data-ev="${ev.id}">Mark meeting completed</button>`}` : `<p class="muted">Optional customer conversation.</p>`}</div>
         <div class="cg-step"><h4><span class="cg-n">2</span>Outbound call (2 attempts, back to back)</h4>
           <p>${late ? '<span class="tag tag-red">Overdue</span> ' : ''}Call due by <b>${hhmm(dueBy(ev))}</b> (within 2 hours of the customer's enquiry).</p>
           ${g.calls.map(c => `<div class="gate-log"><div><span>${ic('phone')}Attempt ${c.n} of 2 · ${hhmm(c.t)}</span><b class="${c.result === 'Answered' ? 'ok' : c.result ? 'miss' : ''}">${c.result || 'Ringing…'}</b></div></div>`).join('')}
           ${!g.calls.length ? `<button class="btn btn-primary btn-sm" data-act="cg-dial" data-ev="${ev.id}">Start outbound calls</button>` : ''}
           ${lastOpen ? `<div class="cg-res"><button class="btn btn-ghost btn-sm" data-act="cg-result" data-ev="${ev.id}" data-res="Answered">Customer answered</button><button class="btn btn-ghost btn-sm" data-act="cg-result" data-ev="${ev.id}" data-res="No answer">No answer</button></div>` : ''}
-          ${answered(g) ? `<p class="note">${ic('info')}<span>Customer answered, so no verification call is needed.</span></p>` : ''}${g.calls.length >= 2 && callsDone(g) && !answered(g) ? `<p class="note">${ic('info')}<span>Both attempts used. No more outbound calls. The customer must call ${CALL_NO}.</span></p>` : ''}</div>
-        <div class="cg-step ${answered(g) ? 'off' : ''}"><h4><span class="cg-n">3</span>Customer calls ${CALL_NO} <small style="font-weight:500;color:var(--muted)">(only if our call is missed)</small></h4>
-          ${answered(g) ? '<p class="muted">Not needed. The customer answered our call.</p>' : g.inbound ? `<span class="tag tag-green">${ic('check')}Call received ${fmtDT(g.inbound.t)}</span>` : `<p class="muted">Waiting for the customer's call.</p><button class="btn btn-ghost btn-sm" data-act="cg-inbound" data-ev="${ev.id}">Log customer's call (demo)</button>`}</div>
-        <div class="cg-step"><h4><span class="cg-n">4</span>Unlock payment</h4>
-          <ul class="cg-chk">${chk(!pend, 'Partners confirmed')}${chk(!!m, 'Meeting scheduled')}${chk(!!g.held, 'Meeting held')}${chk(g.calls.length > 0, 'Outbound call attempted')}${chk(verified(g), 'Verified: customer answered our call, or called ' + CALL_NO)}${chk(!!journeyOf(ev).blueprintApproved, 'Blueprint approved by the customer')}</ul>
-          ${g.unlocked ? `<span class="tag tag-green">${ic('check')}Unlocked ${fmtDT(g.unlocked.t)} by ${esc(g.unlocked.by)}</span>` : `<button class="btn btn-gold btn-block" data-act="cg-unlock" data-ev="${ev.id}" ${canUnlock ? '' : 'disabled'}>Unlock payment for customer</button>${canUnlock ? '' : '<p class="note" style="margin-top:8px">' + ic('info') + '<span>Needs the meeting held, verification (answered call, or the customer\'s call) and the customer\'s Blueprint approval.</span></p>'}`}</div>
+          ${answered(g) ? `<p class="note">${ic('info')}<span>Customer answered.</span></p>` : ''}${g.calls.length >= 2 && callsDone(g) && !answered(g) ? `<p class="note">${ic('info')}<span>Both attempts used. Customer can call ${CALL_NO}.</span></p>` : ''}</div>
+        <div class="cg-step ${answered(g) ? 'off' : ''}"><h4><span class="cg-n">3</span>Customer calls ${CALL_NO}</h4>
+          ${answered(g) ? '<p class="muted">Not needed. The customer answered our call.</p>' : g.inbound ? `<span class="tag tag-green">${ic('check')}Call received ${fmtDT(g.inbound.t)}</span>` : `<p class="muted">Optional verification call.</p><button class="btn btn-ghost btn-sm" data-act="cg-inbound" data-ev="${ev.id}">Log customer's call (demo)</button>`}</div>
+        <div class="cg-step"><h4><span class="cg-n">4</span>Payment Status</h4>
+          <ul class="cg-chk">${chk(true, 'Direct Payment enabled')}${chk(!!m, 'Meeting scheduled')}${chk(!!g.held, 'Meeting held')}${chk(g.calls.length > 0, 'Outbound call attempted')}</ul>
+          ${g.unlocked ? `<span class="tag tag-green">${ic('check')}Confirmed ${fmtDT(g.unlocked.t)} by ${esc(g.unlocked.by)}</span>` : `<button class="btn btn-gold btn-block" data-act="cg-unlock" data-ev="${ev.id}" ${canUnlock ? '' : 'disabled'}>Mark host review done</button>`}</div>
       </div>
       <div class="box"><h3><span class="wa-dot"></span> WhatsApp catalog</h3>
         <p class="gate-p">${g.waRequested ? 'The customer opened the WhatsApp catalog. ' : ''}${g.waSent ? `Sent ${fmtDT(g.waSent)}.` : 'Not sent yet.'}</p>
@@ -3927,8 +4159,9 @@
     const [p0, p1] = r.parts;
     let html;
     if (!p0) html = pageHome();
+    else if (p0 === 'event') html = pageEvent(p1, r.q);
     else if (p0 === 'category') html = pageCategory(p1, r.q);
-    else if (p0 === 'partner') html = pagePartner(p1);
+    else if (p0 === 'partner') html = pagePartner(p1, r.q);
     else if (p0 === 'compare') html = pageCompare();
     else if (p0 === 'search') html = pageSearch(r.q);
     else if (p0 === 'cart') html = pageCart();
@@ -3946,13 +4179,12 @@
     else if (p0 === 'business' || p0 === 'business-dashboard' || p0 === 'partner-dashboard') html = (S.business && S.business.auth) ? pageBusinessPortal(p0 === 'business' ? (p1 || 'dashboard') : 'dashboard', r.q) : pageBusinessGate();
     else if (p0 === 'concierge') html = pageConcierge(p1);
     else html = notFound();
-    const isCatView = ['category', 'categories', 'partners', 'mandir'].includes(p0);
+    const isCustomerSubpage = !!p0 && !['business', 'business-dashboard', 'partner-dashboard', 'concierge'].includes(p0);
     if (typeof document !== 'undefined' && document.body && document.body.classList) {
-      document.body.classList.toggle('immersive-theme', isCatView);
+      document.body.classList.toggle('immersive-theme', isCustomerSubpage);
     }
     header();
     $('#app').innerHTML = html;
-    if (p0 === 'my-event') { const st = document.querySelector('#app .sme-stage'), sev = st && S.events.find(e => e.id === st.dataset.ev); if (sev) { signal(sev, 'viewed-sme'); if (SME.act === 3) signal(sev, 'viewed-act3'); } }
     if (r.path !== lastPath) { window.scrollTo(0, 0); lastPath = r.path; }
     dockRender();
   }
@@ -4006,11 +4238,9 @@
       // One catalog refresh per tick, after every confirm message, carrying the final count.
       if (fresh) waOnce(ev, 'catalog:' + sv.filter(x => svcStatus(x) !== 'awaiting').length, waCatalog(ev, 'Your catalog'));
       const stg = JOURNEY.findIndex(x => x[0] === journeyStage(ev));
-      if (stg >= 2 && waOnce(ev, 'preview', WA_MSG.preview())) { ch = true; waOnce(ev, 'host', WA_MSG.host(j.host)); }
+      if (stg >= 2 && waOnce(ev, 'host', WA_MSG.host(j.host))) ch = true;
       g.calls.forEach(c => { if (c.result === 'No answer' && waOnce(ev, 'miss:' + c.n, WA_MSG.miss())) ch = true; });
-      if (g.held && waOnce(ev, 'blueprint', WA_MSG.blueprint())) ch = true;
-      if (j.blueprintApproved && waOnce(ev, 'payment', WA_MSG.payment())) ch = true;
-      if (stg === 6 && waOnce(ev, 'booked', WA_MSG.booked())) ch = true;
+      if (stg >= 3 && waOnce(ev, 'payment', WA_MSG.payment())) ch = true;
     });
     if (ch) save();
     return ch;
@@ -4092,25 +4322,46 @@
   }
 
   /* ---------- actions ---------- */
-  function addSvcsToEvent(ev, lines, base) {
+  function addSvcsToEvent(ev, lines, base, instant) {
     lines.forEach((l, i) => ev.services.push({
       id: code('SV'), partnerId: l.v.id, pkg: l.p.id, price: l.price, rate: l.v.perPlate ? l.unit : 0, guests: ev.guests, diet: l.diet, requestedAt: base,
-      respondAt: base + 1600 * (i + 1) + (l.v.busy ? 900 : 0), response: l.v.busy ? 'unavailable' : 'confirmed', confirmId: 'CNF-' + Math.floor(1000 + Math.random() * 9000), paid: 0, query: S.cart.query || '', reply: makeReply(l.v, S.cart.query || ''), qConfirmed: false
+      respondAt: instant ? (base - 1000) : (base + 1600 * (i + 1) + (l.v.busy ? 900 : 0)),
+      response: instant ? 'confirmed' : (l.v.busy ? 'unavailable' : 'confirmed'),
+      confirmId: 'CNF-' + Math.floor(1000 + Math.random() * 9000), paid: 0, query: S.cart.query || '', reply: makeReply(l.v, S.cart.query || ''), qConfirmed: !!instant
     }));
   }
-  function sendRequests() {
+  function createEventFromCart(instant) {
     const lines = cartLines();
-    if (!lines.length) return;
+    if (!lines.length) return null;
     const ce = S.cart.event;
-    const ev = { id: 'VK-EV-' + Math.floor(10000 + Math.random() * 89999), name: ce.name || `My ${ce.type}`, type: ce.type, date: ce.date, guests: ce.guests, locality: ce.locality, createdAt: now(), services: [], payments: [], refunds: [], cancellations: [], reschedules: [], tickets: [], customer: S.user ? { name: S.user.name, phone: S.user.phone } : null };
-    addSvcsToEvent(ev, lines, now());
+    const tNow = now();
+    const ev = {
+      id: 'VK-EV-' + Math.floor(10000 + Math.random() * 89999),
+      name: ce.name || `My ${ce.type}`,
+      type: ce.type, date: ce.date, guests: ce.guests, locality: ce.locality,
+      createdAt: tNow, services: [], payments: [], refunds: [], cancellations: [], reschedules: [], tickets: [],
+      customer: S.user ? { name: S.user.name, phone: S.user.phone } : null,
+      gate: instant ? { meeting: null, held: null, deadline: null, calls: [], inbound: null, unlocked: { t: tNow, by: 'Direct Payment' }, notes: '', waRequested: null, waSent: null } : undefined
+    };
+    addSvcsToEvent(ev, lines, tNow, instant);
     S.events.push(ev);
     waThreadPush(ev, 'catalog', waCatalog(ev, 'Your catalog'));
     S.cart.query = '';
     S.cart.items = [];
     save();
-    go('#/my-event/' + ev.id);
-    toast(`Requests sent to ${lines.length} partners`, 'arrowRight');
+    return { ev, count: lines.length };
+  }
+  function sendRequests() {
+    const res = createEventFromCart(false);
+    if (!res) return;
+    go('#/my-event/' + res.ev.id);
+    toast(`Requests sent to ${res.count} partners`, 'arrowRight');
+  }
+  function directPay() {
+    const res = createEventFromCart(true);
+    if (!res) { toast('Add at least one service to your cart first', 'alert'); return; }
+    go('#/checkout/' + res.ev.id);
+    toast('Ready for Direct Payment', 'wallet');
   }
 
   const ACT = {
@@ -4239,7 +4490,25 @@
       render(); toast('Moved to cart', 'cart');
     },
     'remove-saved'(el) { S.cart.saved = S.cart.saved.filter(s => s.partnerId !== el.dataset.vid); save(); render(); },
-    'remove-cart'(el) { S.cart.items = S.cart.items.filter(i => i.partnerId !== el.dataset.vid); save(); render(); toast('Removed from cart', 'trash'); },
+    'remove-cart'(el) {
+      const vid = el.dataset.vid;
+      const v = partner(vid);
+      S.cart.items = S.cart.items.filter(i => i.partnerId !== vid);
+      if (v && PL && !S.cart.items.some(i => { const vp = partner(i.partnerId); return vp && vp.cat === v.cat; })) {
+        PL.cats = (PL.cats || []).filter(x => x !== v.cat);
+        if (PL.picks) delete PL.picks[v.cat];
+        if (PL.pkgs) delete PL.pkgs[v.cat];
+      }
+      save(); render(); toast('Removed from cart', 'trash');
+    },
+    'clear-cart'() {
+      S.cart.items = [];
+      if (PL) { PL.cats = []; PL.picks = {}; PL.pkgs = {}; }
+      save(); render(); toast('Cart cleared', 'trash');
+    },
+    'pg-remove-cart'(el) {
+      ACT['remove-cart'](el);
+    },
     'demo-cart'() {
       S.cart.items = [['royal-banquet', 'silver'], ['phoolwari', 'silver'], ['candid-frames', 'silver'], ['mithaas', 'silver'], ['beat-factory', 'silver'], ['glam-neha', 'silver']].map(([partnerId, pkg]) => ({ partnerId, pkg, diet: 'veg' }));
       S.cart.event.type = 'Wedding'; save(); render(); toast('Sample wedding cart added');
@@ -4607,7 +4876,7 @@
     'cg-inbound'(el) { const g = gateOf(S.events.find(e => e.id === el.dataset.ev)); if (!g.inbound) g.inbound = { t: now() }; save(); render(); dockRender(); toast('Customer call logged', 'phone'); },
     'cg-unlock'(el) {
       const ev = S.events.find(e => e.id === el.dataset.ev), g = gateOf(ev);
-      if (!g.held || !verified(g) || !journeyOf(ev).blueprintApproved) return; g.unlocked = { t: now(), by: S.staff ? S.staff.name : 'VivahKart executive' }; save(); render(); dockRender(); toast('Payment unlocked for the customer', 'check');
+      if (g.unlocked) return; g.unlocked = { t: now(), by: S.staff ? S.staff.name : 'VivahKart executive' }; save(); render(); dockRender(); toast('Host review confirmed for the customer', 'check');
     },
     'cg-wa-preview'(el) { waModal(S.events.find(e => e.id === el.dataset.ev)); },
     'cg-wa-send'(el) { const g = gateOf(S.events.find(e => e.id === el.dataset.ev)); g.waSent = now(); save(); render(); toast('WhatsApp catalog sent to the customer (demo)', 'message'); },
@@ -4667,26 +4936,51 @@
     plan(el) {
       readPlanInputs();
       const step = +el.dataset.step;
-      if (step > 2 && !planDraft().cats.length) { toast('Pick at least one service first', 'alert'); return openPlan(2); }
+      if (step >= 3) { ACT['plan-go-cart'](); return; }
       openPlan(step);
     },
-    'plan-tab'(el) { PL.view = el.dataset.v; openPlan(2); },
-    'plan-type'(el) { readPlanInputs(); const was = PL.type; PL.type = el.dataset.type; if (PL.type !== was) { PL.guests = GUEST_DEFAULT[PL.type] || 100; PL.gc = false; PL.budget = suggestBudget(PL.type, PL.guests, PL.locality); PL.bm = false; } openPlan(1); },
-    // Selecting a service updates the page in place (no re-render), so nothing blinks.
-    'plan-cat'(el) {
-      const c = el.dataset.cat, on = !PL.cats.includes(c);
-      PL.cats = on ? [...PL.cats, c] : PL.cats.filter(x => x !== c);
-      el.classList.toggle('on', on); el.setAttribute('aria-pressed', String(on));
-      const tile = el.closest('.plan-tile'); if (tile) { tile.classList.toggle('on', on); if (on) setTimeout(() => tile.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 60); }
-      const ck = el.querySelector('.ck'); ck.classList.toggle('on', on); ck.innerHTML = ic(on ? 'check' : 'plus');
-      const m = $('#modal-root');
-      $('#plan-panel').innerHTML = planPanel();
-      $('#plan-count').innerHTML = planCount();
-      $('#plan-tabs').innerHTML = planTabs();
-      const oc = m.querySelector('.plan-others-card .pc-nm'); if (oc) oc.innerHTML = planOthersTileText();
-      const nb = m.querySelector('.plan-f .btn-primary'); if (nb) nb.disabled = !PL.cats.length;
+    'plan-tab'(el) { planDraft().view = el.dataset.v; openPlan(2); },
+    'plan-type'(el) {
+      planDraft();
+      readPlanInputs();
+      const was = PL.type;
+      PL.type = el.dataset.type;
+      S.cart.event.type = PL.type;
+      if (PL.type !== was) {
+        PL.guests = GUEST_DEFAULT[PL.type] || 100;
+        PL.gc = false;
+        PL.budget = suggestBudget(PL.type, PL.guests, PL.locality);
+        PL.bm = false;
+        const allowed = planAllowedIds(PL.type);
+        PL.cats = PL.cats.filter(c => allowed.includes(c));
+        Object.keys(PL.picks || {}).forEach(c => { if (!allowed.includes(c)) delete PL.picks[c]; });
+        Object.keys(PL.pkgs || {}).forEach(c => { if (!allowed.includes(c)) delete PL.pkgs[c]; });
+        PL.view = 'main';
+        save();
+      }
+      openPlan(1);
     },
-    // Step 2: + chooses a partner in place (no popup). The arrow beside it opens the details.
+    // Screen 2 -> Screen 3: clicking a category immediately opens the Partner & Package Quick-View (openLayer).
+    'plan-cat'(el) {
+      const c = el.dataset.cat;
+      openLayer(c);
+    },
+    'plan-uncheck'(el, e) {
+      if (e) e.stopPropagation();
+      const c = el.dataset.cat;
+      const pl = planDraft();
+      pl.cats = pl.cats.filter(x => x !== c);
+      if (pl.picks) delete pl.picks[c];
+      if (pl.pkgs) delete pl.pkgs[c];
+      S.cart.items = S.cart.items.filter(it => {
+        const vp = partner(it.partnerId);
+        return !vp || vp.cat !== c;
+      });
+      save();
+      header();
+      if ($('#modal-root .modal')) openPlan(2);
+      toast(`${catOf(c).short} removed`, 'x');
+    },
     'plan-choose'(el) {
       const c = el.dataset.cat, vid = el.dataset.vid;
       if (PL.picks[c] === vid) {
@@ -4700,8 +4994,7 @@
           PL.pkgs[c] = v ? getPartnerSelection(v) : 'silver';
         }
       }
-      el.closest('.pt-list').querySelectorAll('.pt-p').forEach(b => { const on = PL.picks[c] === b.dataset.vid; b.classList.toggle('sel', on); b.setAttribute('aria-pressed', String(on)); b.querySelector('.pt-mark').innerHTML = ic(on ? 'check' : 'plus'); });
-      const pPanel = $('#plan-panel'); if (pPanel) pPanel.innerHTML = planPanel();
+      openPlan(2);
     },
     'plan-pick'(el) {
       const c = el.dataset.cat, vid = el.dataset.vid;
@@ -4722,8 +5015,16 @@
       toast(`${catOf(c).short}: ${partner(vid).name} (${t.toUpperCase()} tier)`, 'check');
     },
     'plan-view'(el) { openLayer(el.dataset.cat, el.dataset.vid); },
-    'close-layer'() { closeLayer(); },
-    'layer-bg'(el, e) { if (e.target === el) closeLayer(); },
+    'close-layer'() {
+      closeLayer();
+      if ($('#modal-root .modal') && PL) openPlan(2);
+    },
+    'layer-bg'(el, e) {
+      if (e.target === el) {
+        closeLayer();
+        if ($('#modal-root .modal') && PL) openPlan(2);
+      }
+    },
     'lv-cat'(el) {
       LV.cat = el.dataset.cat;
       LV.vid = PL.picks[LV.cat] || planOptions(LV.cat)[0].id;
@@ -4747,17 +5048,121 @@
       renderLayerKeep();
     },
     'lv-diet'(el) { PL.diet = el.dataset.diet; renderLayerKeep(); },
-    'lv-choose'() {
+    'lv-add-cart'() {
+      const pl = planDraft();
       const v = partner(LV.vid);
-      const tier = LV.tier || 'silver';
-      PL.picks[LV.cat] = LV.vid;
-      PL.pkgs = PL.pkgs || {};
-      PL.pkgs[LV.cat] = tier;
-      if (!PL.cats.includes(LV.cat)) PL.cats.push(LV.cat);
-      setPartnerSelection(LV.vid, tier, PL.diet);
+      if (!v) return;
+      const tier = LV.tier || getPartnerSelection(v);
+      const diet = pl.diet || (v.vegOnly ? 'veg' : (S.cart.diet || 'veg'));
+      const pk = pkgOf(v, tier);
+      const tot = offerPrice(v, pk, diet, pl.guests || S.cart.event.guests);
+      // Sync event details & cart item (one active partner per category from planner quick-view, or update existing)
+      S.cart.event = { ...S.cart.event, type: pl.type, date: pl.date, guests: pl.guests, gc: pl.gc, locality: pl.locality, budget: pl.budget };
+      const ex = inCart(v.id);
+      if (ex) {
+        ex.pkg = pk.id;
+        ex.diet = diet;
+      } else {
+        // Replace any previous partner in the same category or add new
+        S.cart.items = S.cart.items.filter(it => { const vp = partner(it.partnerId); return !vp || vp.cat !== v.cat; });
+        S.cart.items.push({ partnerId: v.id, pkg: pk.id, diet });
+      }
+      S.cart.saved = S.cart.saved.filter(s => s.partnerId !== v.id);
+      pl.picks[LV.cat] = v.id;
+      pl.pkgs = pl.pkgs || {};
+      pl.pkgs[LV.cat] = pk.id;
+      if (!pl.cats.includes(LV.cat)) pl.cats.push(LV.cat);
+      setPartnerSelection(v.id, pk.id, diet);
+      save();
+      header();
+      renderLayerKeep();
+      if ($('#modal-root .modal')) openPlan(2);
+      toast(`${v.name} (${pk.name}) added to cart · ${inr(tot)}`, 'cart');
+    },
+    'lv-add-partner'(el, e) {
+      if (e) e.stopPropagation();
+      const vid = el.dataset.vid;
+      const v = partner(vid);
+      if (!v) return;
+      LV.vid = vid;
+      LV.artist = 0;
+      const ex = inCart(vid);
+      const tier = (ex && ex.pkg) || (S.selectedPkgs && S.selectedPkgs[vid] && S.selectedPkgs[vid].packageId) || (PL && PL.pkgs && PL.pkgs[LV.cat]) || getPartnerSelection(v);
+      LV.tier = tier;
+      ACT['lv-add-cart']();
+    },
+    'lv-remove-cart'(el, e) {
+      if (e) e.stopPropagation();
+      const vid = el.dataset.vid, v = partner(vid);
+      S.cart.items = S.cart.items.filter(i => i.partnerId !== vid);
+      if (v && PL && !S.cart.items.some(i => { const vp = partner(i.partnerId); return vp && vp.cat === v.cat; })) {
+        PL.cats = (PL.cats || []).filter(x => x !== v.cat);
+        if (PL.picks) delete PL.picks[v.cat];
+        if (PL.pkgs) delete PL.pkgs[v.cat];
+      }
+      save();
+      header();
+      renderLayerKeep();
+      if ($('#modal-root .modal') && PL) openPlan(2);
+      toast(`${v ? v.name : 'Item'} removed from cart`, 'trash');
+    },
+    'open-sub'(el, e) {
+      if (e) e.preventDefault();
+      const cat = el.dataset.cat, sub = el.dataset.sub || '', evtSlug = el.dataset.evt || '';
       closeLayer();
-      openPlan(2);
-      toast(`${v.name} selected (${tier} tier)`, 'check');
+      closeModal();
+      const qs = evtSlug ? `evt=${encodeURIComponent(evtSlug)}&sub=${encodeURIComponent(sub)}` : `sub=${encodeURIComponent(sub)}`;
+      go(`#/category/${cat}?${qs}`);
+    },
+    'lv-choose'() {
+      ACT['lv-add-cart']();
+    },
+    'plan-go-cart'() {
+      planToCart();
+      closeModal();
+      go('#/cart');
+    },
+    'plan-direct-pay'() {
+      planToCart();
+      closeModal();
+      directPay();
+    },
+    'direct-pay'() {
+      directPay();
+    },
+    'evt-direct-pay'() {
+      directPay();
+    },
+    'card-tier'(el, e) {
+      if (e) e.stopPropagation();
+      const vid = el.dataset.vid, pkgId = el.dataset.pkg;
+      const v = partner(vid);
+      if (!v) return;
+      const diet = v.vegOnly ? 'veg' : ((inCart(vid) && inCart(vid).diet) || S.cart.diet || 'veg');
+      setPartnerSelection(vid, pkgId, diet);
+      render();
+      const pk = pkgOf(v, pkgId);
+      toast(`${v.name}: ${pk.name} package selected`, 'check');
+    },
+    'card-add-cart'(el) {
+      const vid = el.dataset.vid, v = partner(vid);
+      if (!v) return;
+      if (el.dataset.evt) {
+        const evCfg = resolveEvent(el.dataset.evt);
+        if (evCfg) S.cart.event.type = evCfg.label;
+      }
+      const tier = getPartnerSelection(v);
+      const pk = pkgOf(v, tier);
+      const diet = v.vegOnly ? 'veg' : (S.cart.diet || 'veg');
+      const tot = offerPrice(v, pk, diet, S.cart.event.guests);
+      const ex = inCart(vid);
+      if (ex) { ex.pkg = pk.id; ex.diet = diet; }
+      else { S.cart.items.push({ partnerId: vid, pkg: pk.id, diet }); }
+      S.cart.saved = S.cart.saved.filter(s => s.partnerId !== vid);
+      setPartnerSelection(vid, pk.id, diet);
+      save();
+      render();
+      toast(`${v.name} (${pk.name}) added to cart · ${inr(tot)}`, 'cart');
     },
     'select-pkg-add'(el, e) {
       if (e) e.stopPropagation();
@@ -5193,12 +5598,12 @@
     },
     pay(f) {
       const ev = S.events.find(e => e.id === f.dataset.ev);
-      if (gateOn(ev) && !gateOf(ev).unlocked) { toast('Payment opens after your meeting, verification call and Blueprint approval', 'alert'); return; }
       const isBalance = f.amt.value === 'balance', full = f.amt.value === 'full', method = f.method.value;
       simulatePayment(() => {
-        const svcs = liveSvcs(ev).filter(s => ['confirmed', 'booked'].includes(svcStatus(s)));
+        const svcs = liveSvcs(ev).filter(s => ['awaiting', 'confirmed', 'booked'].includes(svcStatus(s)));
         const pay = { id: 'PAY-' + Math.floor(10000 + Math.random() * 89999), t: Date.now(), method, kind: isBalance ? 'Balance payment' : full ? 'Full payment' : 'Advance (25%)', items: [] };
         svcs.forEach(s => {
+          s.respondAt = 0; s.response = 'confirmed'; s.qConfirmed = true;
           const a = isBalance ? (svcTotal(s) - s.paid) : full ? (svcTotal(s) - s.paid) : Math.round(svcTotal(s) * ADV);
           s.paid += a; pay.items.push({ svcId: s.id, amount: a });
         });
@@ -5248,11 +5653,77 @@
       ev.tickets.push({ id: 'TK-' + Math.floor(1000 + Math.random() * 8999), t: Date.now(), type: f.type.value, svcId: f.svc.value || null, subject: f.subject.value.trim(), desc: f.desc.value.trim() });
       save(); go(`#/bookings/${ev.id}/support`); render(); toast('Ticket raised. We reply within 24 hours.', 'message');
     },
-    'event-details'() { /* saved on change */ }
+    'event-details'() { /* saved on change */ },
+    'evt-details'(f) {
+      const evt = resolveEvent(f.dataset.evt);
+      if (!S.cart.eventNames) S.cart.eventNames = {};
+      S.cart.event.type = evt.label;
+      if (f.name && f.name.value != null) {
+        S.cart.event.name = f.name.value.trim();
+        S.cart.eventNames[evt.slug] = S.cart.event.name;
+      }
+      if (f.date && f.date.value) S.cart.event.date = f.date.value;
+      if (f.guestsSel && f.guestsSel.value === 'custom') {
+        S.cart.event.gc = true;
+        if (f.guests && +f.guests.value > 0) S.cart.event.guests = Math.max(1, +f.guests.value);
+      } else if (f.guestsSel && +f.guestsSel.value > 0) {
+        S.cart.event.gc = false;
+        S.cart.event.guests = +f.guestsSel.value;
+      }
+      if (f.locality && f.locality.value) { S.cart.event.locality = f.locality.value; S.locality = f.locality.value; }
+      if (f.budget && +f.budget.value >= 0) S.cart.event.budget = Math.max(0, +f.budget.value);
+      PL = null;
+      save();
+      render();
+      toast(`${evt.label} details updated`, 'check');
+    }
   };
 
   const CHANGE = {
     'biz-file-staged'() { toast('Photo staged for upload (demo)', 'check'); },
+    'evt-gsel'(el) {
+      const f = el.closest('form');
+      if (!f) return;
+      const custom = el.value === 'custom';
+      const wrap = f.querySelector('#evt-custom-g-wrap');
+      if (wrap) wrap.hidden = !custom;
+      S.cart.event.gc = custom;
+      if (!custom && +el.value > 0) S.cart.event.guests = +el.value;
+      const evt = resolveEvent(f.dataset.evt);
+      S.cart.event.type = evt.label;
+      S.cart.event.budget = suggestBudget(evt.label, S.cart.event.guests, S.cart.event.locality);
+      if (f.budget) f.budget.value = S.cart.event.budget;
+      PL = null;
+      save();
+      if (!custom) render();
+    },
+    'evt-details-sync'(el) {
+      const f = el.closest('form');
+      if (!f) return;
+      const evt = resolveEvent(f.dataset.evt);
+      if (!S.cart.eventNames) S.cart.eventNames = {};
+      S.cart.event.type = evt.label;
+      if (el.name === 'name') {
+        S.cart.event.name = el.value.trim();
+        S.cart.eventNames[evt.slug] = S.cart.event.name;
+      }
+      if (el.name === 'date' && el.value) S.cart.event.date = el.value;
+      if (el.name === 'guests' && +el.value > 0) {
+        S.cart.event.gc = true;
+        S.cart.event.guests = Math.max(1, +el.value);
+        S.cart.event.budget = suggestBudget(evt.label, S.cart.event.guests, S.cart.event.locality);
+        if (f.budget) f.budget.value = S.cart.event.budget;
+      }
+      if (el.name === 'locality' && el.value) {
+        S.cart.event.locality = el.value;
+        S.locality = el.value;
+        S.cart.event.budget = suggestBudget(evt.label, S.cart.event.guests, el.value);
+        if (f.budget) f.budget.value = S.cart.event.budget;
+      }
+      if (el.name === 'budget' && +el.value >= 0) S.cart.event.budget = Math.max(0, +el.value);
+      PL = null;
+      save();
+    },
     locality(el) { S.locality = el.value; const ev = S.cart.event; ev.locality = el.value; if (!ev.bm) ev.budget = suggestBudget(ev.type, ev.guests, ev.locality); save(); toast(`Showing partners near ${el.value}`, 'pin'); },
     compare(el) { toggleCompare(el.value); render(); },
     nav(el) { go(el.value); },
@@ -5345,6 +5816,16 @@
     ACT[el.dataset.act](el, e);
   });
   document.addEventListener('input', e => {
+    const evtInp = e.target.closest('form[data-form="evt-details"] input[name="name"]');
+    if (evtInp) {
+      const f = evtInp.closest('form'), evt = resolveEvent(f.dataset.evt);
+      if (!S.cart.eventNames) S.cart.eventNames = {};
+      S.cart.event.type = evt.label;
+      S.cart.event.name = evtInp.value.trim();
+      S.cart.eventNames[evt.slug] = S.cart.event.name;
+      save();
+      return;
+    }
     const tm = e.target.closest('[data-input="sme-time"]');
     if (tm) {
       const st = tm.closest('.sme-stage'), ev = S.events.find(x => x.id === st.dataset.ev), v = ev && smeVenue(ev);
@@ -5476,5 +5957,5 @@
   document.body.insertAdjacentHTML('beforeend', `<button id="chat-fab" class="chat-fab" data-act="chat" aria-label="Chat with VivahKart Assistant">${ic('message')}<span>Chat</span></button><div id="chat-root"></div>`);
   footer();
   render();
-  window.VK_APP = { openLayer, renderLayer, ACT, S, D, render, go, getLV: () => LV, getPL: () => PL, cartLines, cartTotals, openPlan, planToCart, planDraft };
+  window.VK_APP = { openLayer, renderLayer, ACT, S, D, render, go, getLV: () => LV, getPL: () => PL, cartLines, cartTotals, openPlan, planToCart, planDraft, directPay, planMainIds, planOthersIds, planAllowedIds };
 })();

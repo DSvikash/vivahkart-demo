@@ -1,0 +1,347 @@
+{
+  "id": "corporate",
+  "slug": "corporate",
+  "label": "Corporate",
+  "shortLabel": "Corporate",
+  "subtitle": "Conferences, Offsites, Townhalls & Executive Galas",
+  "tagline": "Modern auditoriums, executive boardrooms, stage AV production, and corporate hospitality.",
+  "locked": false,
+  "sortOrder": 4,
+  "tilePhoto": "photo-1511578314322-379afb476865",
+  "heroPhoto": "photo-1769798643237-8642a3fbe5bc",
+  "defaultGuests": 150,
+  "perGuestBudget": 3200,
+  "guestRanges": [[30, 80], [80, 150], [150, 300], [300, 800]],
+  "theme": {
+    "primary": "#0F172A",
+    "secondary": "#1E40AF",
+    "accent": "#38BDF8",
+    "heroGradient": "linear-gradient(135deg, rgba(15,23,42,.90), rgba(30,64,175,.80))",
+    "cardOverlay": "linear-gradient(180deg, rgba(15,23,42,.10) 0%, rgba(15,23,42,.90) 100%)",
+    "surfaceTint": "rgba(239,246,255,.94)",
+    "badgeBg": "#0284C7",
+    "badgeText": "#FFFFFF"
+  },
+  "mainCategories": ["venues", "catering", "decor", "entertainment", "photo", "planner"],
+  "otherCategories": ["invites", "transport", "furniture", "sports"],
+  "categoryOverrides": {
+    "venues": {
+      "name": "Conference Venues & Boardrooms",
+      "short": "Conference Venues",
+      "sub": "Convention Halls, Executive Boardrooms & Summit Auditoriums",
+      "tilePhoto": "photo-1511578314322-379afb476865",
+      "heroPhoto": "corp-boardroom",
+      "subs": [
+        { "name": "Conference & convention halls", "photo": "photo-1511578314322-379afb476865" },
+        { "name": "Executive boardrooms", "photo": "corp-boardroom" },
+        { "name": "Summit auditoriums", "photo": "photo-1769798643237-8642a3fbe5bc" },
+        { "name": "Business hotel ballrooms", "photo": "photo-1542665952-14513db15293" }
+      ]
+    },
+    "catering": {
+      "name": "Executive Catering & Hi-Tea",
+      "short": "Corp. Catering",
+      "sub": "Business Buffets, Espresso Stations & Gala Dinners",
+      "tilePhoto": "corp-catering",
+      "heroPhoto": "corp-catering",
+      "subs": [
+        { "name": "Business lunch buffets", "photo": "corp-catering" },
+        { "name": "Coffee & hi-tea stations", "photo": "food-welcome-drinks" },
+        { "name": "Gala cocktail dinners", "photo": "food-main-course" },
+        { "name": "Delegate snack hampers", "photo": "food-starters" }
+      ]
+    },
+    "decor": {
+      "name": "Stage, Expo Booths & Branding",
+      "short": "Stage & Branding",
+      "sub": "Keynote Backdrops, Modular Booths & Executive Lighting",
+      "tilePhoto": "photo-1769798643237-8642a3fbe5bc",
+      "heroPhoto": "photo-1511578314322-379afb476865",
+      "subs": [
+        { "name": "Keynote stage & LED walls", "photo": "corp-keynote-stage" },
+        { "name": "Brand signage & expo booths", "photo": "corp-boardroom" },
+        { "name": "Executive ambient lighting", "photo": "photo-1470225620780-dba8ba36b745" }
+      ]
+    },
+    "entertainment": {
+      "name": "AV Production, Emcees & Keynotes",
+      "short": "AV & Emcees",
+      "sub": "Line-Array Sound, Projection, Bilingual Hosts & Acoustic Sets",
+      "tilePhoto": "photo-1470225620780-dba8ba36b745",
+      "heroPhoto": "photo-1571266028243-d220c6a7edbf",
+      "subs": [
+        { "name": "AV & stage sound engineering", "photo": "photo-1470225620780-dba8ba36b745" },
+        { "name": "Corporate emcees & moderators", "photo": "corp-emcee-stage" },
+        { "name": "Evening acoustic & jazz bands", "photo": "photo-1533174072545-7a4b6ad7a6c3" }
+      ]
+    },
+    "photo": {
+      "name": "Corporate Photography & Live Stream",
+      "short": "Corp. Media",
+      "sub": "Summit Coverage, Multi-Cam Webcasts & Aftermovies",
+      "tilePhoto": "photo-1769798643237-8642a3fbe5bc",
+      "heroPhoto": "photo-1511578314322-379afb476865",
+      "subs": [
+        { "name": "Conference event photography", "photo": "photo-1511578314322-379afb476865" },
+        { "name": "Multi-cam live streaming", "photo": "photo-1769798643237-8642a3fbe5bc" },
+        { "name": "Executive highlight films", "photo": "corp-boardroom" }
+      ]
+    },
+    "planner": {
+      "name": "Corporate Event Management",
+      "short": "Summit Ops",
+      "sub": "Turnkey Townhalls, Offsites & Delegate Desk Check-Ins",
+      "tilePhoto": "corp-boardroom",
+      "heroPhoto": "photo-1511578314322-379afb476865",
+      "subs": [
+        { "name": "Conference & summit ops", "photo": "photo-1511578314322-379afb476865" },
+        { "name": "Registration & badge desks", "photo": "corp-boardroom" },
+        { "name": "Team offsite logistics", "photo": "photo-1769798643237-8642a3fbe5bc" }
+      ]
+    },
+    "invites": {
+      "name": "Delegate Passes & Corporate Gifting",
+      "short": "Corp. Gifting",
+      "sub": "VIP Welcome Kits, Tech Hampers & Event Badges",
+      "tilePhoto": "corp-boardroom",
+      "heroPhoto": "corp-boardroom",
+      "subs": [
+        { "name": "Executive gift hampers", "photo": "food-mithai" },
+        { "name": "Digital delegate passes", "photo": "photo-1511578314322-379afb476865" }
+      ]
+    },
+    "transport": {
+      "name": "Executive Fleet & Airport Transfers",
+      "short": "Corp. Fleet",
+      "sub": "Sedans, Executive Vans & Delegate Shuttles",
+      "tilePhoto": "photo-1507309270028-9121e9937409",
+      "heroPhoto": "photo-1507309270028-9121e9937409",
+      "subs": [
+        { "name": "Executive airport transfers", "photo": "photo-1570907870057-e1e338bc0665" },
+        { "name": "Delegate shuttle coaches", "photo": "photo-1507309270028-9121e9937409" }
+      ]
+    },
+    "furniture": {
+      "name": "Conference Seating, Stages & Power",
+      "short": "AV & Rentals",
+      "sub": "Modular Risers, Executive Chairs & Silent DG Power",
+      "tilePhoto": "photo-1759124650320-d629a3d73d9f",
+      "heroPhoto": "corp-boardroom",
+      "subs": [
+        { "name": "Theater & roundtable seating", "photo": "corp-boardroom" },
+        { "name": "Generators & lighting", "photo": "photo-1727931301188-55b23fa9672e" }
+      ]
+    },
+    "sports": {
+      "name": "Team-Building & Corporate Tournaments",
+      "short": "Team Offsites",
+      "sub": "Floodlit Cricket Turfs, Box Leagues & Offsite Games",
+      "tilePhoto": "photo-1512719994953-eabf50895df7",
+      "heroPhoto": "photo-1675693303492-9a5bc898bf94",
+      "subs": [
+        { "name": "Cricket & turf grounds", "photo": "photo-1512719994953-eabf50895df7" },
+        { "name": "Team-building tournaments", "photo": "photo-1769798643237-8642a3fbe5bc" }
+      ]
+    }
+  },
+  "partners": [
+    {
+      "id": "corp-meridian-hall",
+      "cat": "venues",
+      "name": "Meridian Executive Convention Centre",
+      "area": "Cyber City",
+      "locality": "Gurugram",
+      "rating": 4.8,
+      "reviews": 146,
+      "basePrice": 180000,
+      "unit": "per day",
+      "photos": ["photo-1511578314322-379afb476865", "corp-boardroom", "photo-1769798643237-8642a3fbe5bc"],
+      "includes": ["Pillarless 400-seat auditorium", "2 breakout executive boardrooms", "Dedicated 1 Gbps conference Wi-Fi", "Reception concierge & parking"],
+      "packages": [
+        { "id": "silver", "name": "Silver", "price": 180000, "desc": "Half-day hall rental (up to 150 delegates) + wireless mics" },
+        { "id": "gold", "name": "Gold", "price": 290000, "desc": "Full-day auditorium (up to 300 delegates), breakout suite + coffee lounge" },
+        { "id": "platinum", "name": "Platinum", "price": 460000, "desc": "Full summit wing (up to 600 delegates), 4K LED wall + gala evening access" }
+      ]
+    },
+    {
+      "id": "corp-boardroom-hub",
+      "cat": "venues",
+      "name": "Apex Connaught Boardrooms & Auditorium",
+      "area": "Connaught Place",
+      "locality": "Delhi",
+      "rating": 4.7,
+      "reviews": 92,
+      "basePrice": 95000,
+      "unit": "per day",
+      "photos": ["corp-boardroom", "photo-1511578314322-379afb476865", "photo-1542665952-14513db15293"],
+      "includes": ["Glass-walled executive boardrooms", "Plug-and-play dual 4K screens", "Hybrid townhall audio system", "Express registration desk"],
+      "packages": [
+        { "id": "silver", "name": "Silver", "price": 95000, "desc": "Up to 60 guests, boardroom wing + AV projection" },
+        { "id": "gold", "name": "Gold", "price": 155000, "desc": "Up to 150 guests, townhall theater + all-day espresso bar" },
+        { "id": "platinum", "name": "Platinum", "price": 245000, "desc": "Up to 250 guests, full executive floor + hybrid studio uplink" }
+      ]
+    },
+    {
+      "id": "corp-boardroom-bites",
+      "cat": "catering",
+      "name": "Boardroom Bites Corporate Hospitality",
+      "area": "Okhla & Aerocity",
+      "locality": "Delhi",
+      "rating": 4.7,
+      "reviews": 134,
+      "basePrice": 105000,
+      "unit": "per event",
+      "photos": ["corp-catering", "food-main-course", "food-welcome-drinks"],
+      "includes": ["Uniformed hospitality stewards", "Morning espresso & tea service", "Global & Indian corporate buffet", "Dietary & vegan labelling"],
+      "packages": [
+        { "id": "silver", "name": "Silver", "price": 105000, "desc": "Up to 100 delegates: welcome coffee + executive lunch buffet" },
+        { "id": "gold", "name": "Gold", "price": 175000, "desc": "Up to 150 delegates: AM/PM artisan breaks + gourmet lunch" },
+        { "id": "platinum", "name": "Platinum", "price": 275000, "desc": "Up to 300 delegates: full-day culinary stations + evening networking gala" }
+      ]
+    },
+    {
+      "id": "corp-summit-stage",
+      "cat": "decor",
+      "name": "SummitStage Branding & Expo Design",
+      "area": "Sector 62",
+      "locality": "Noida",
+      "rating": 4.8,
+      "reviews": 79,
+      "basePrice": 68000,
+      "unit": "per event",
+      "photos": ["photo-1769798643237-8642a3fbe5bc", "photo-1511578314322-379afb476865", "corp-boardroom"],
+      "includes": ["Modular conference stage backdrop", "Sponsor branding pillars", "Registration kiosks & wayfinding", "Clean setup & overnight teardown"],
+      "packages": [
+        { "id": "silver", "name": "Silver", "price": 68000, "desc": "Keynote backdrop fascia, podium wrap & 4 sponsor standees" },
+        { "id": "gold", "name": "Gold", "price": 125000, "desc": "Seamless curved stage wall, 6 expo booths & registration arch" },
+        { "id": "platinum", "name": "Platinum", "price": 220000, "desc": "Architectural summit stage, interactive digital signage & full hall lighting" }
+      ]
+    },
+    {
+      "id": "corp-av-nexus",
+      "cat": "entertainment",
+      "name": "Vanguard AV & Sound Production",
+      "area": "Udyog Vihar",
+      "locality": "Gurugram",
+      "rating": 4.8,
+      "reviews": 115,
+      "basePrice": 45000,
+      "unit": "per day",
+      "photos": ["photo-1470225620780-dba8ba36b745", "photo-1769798643237-8642a3fbe5bc", "photo-1511578314322-379afb476865"],
+      "includes": ["Line-array conference audio", "Wireless lapel & handheld mics", "4K stage switching console", "On-site certified sound engineer"],
+      "packages": [
+        { "id": "silver", "name": "Silver", "price": 45000, "desc": "2-screen projection, 6 wireless mics & PA audio up to 150 pax" },
+        { "id": "gold", "name": "Gold", "price": 92000, "desc": "16ft P2.6 LED video wall, intelligent stage wash & emcee console" },
+        { "id": "platinum", "name": "Platinum", "price": 165000, "desc": "Widescreen 32ft LED wall, concert line-array audio & live acoustic gala band" }
+      ]
+    },
+    {
+      "id": "corp-prolens-media",
+      "cat": "photo",
+      "name": "ProLens Corporate Media & Webcast",
+      "area": "Vasant Kunj",
+      "locality": "Delhi",
+      "rating": 4.7,
+      "reviews": 84,
+      "basePrice": 38000,
+      "unit": "per day",
+      "photos": ["photo-1511578314322-379afb476865", "photo-1769798643237-8642a3fbe5bc", "corp-boardroom"],
+      "includes": ["Keynote & panel photography", "Same-day press selection", "Full HD conference aftermovie", "Backup cloud archive"],
+      "packages": [
+        { "id": "silver", "name": "Silver", "price": 38000, "desc": "2 photographers, full-day summit coverage & 48h gallery delivery" },
+        { "id": "gold", "name": "Gold", "price": 72000, "desc": "2 photo + 2 cinema crew, executive bytes & crisp highlight reel" },
+        { "id": "platinum", "name": "Platinum", "price": 128000, "desc": "3-camera switched YouTube/Zoom webcast + PR photography & same-day reel" }
+      ]
+    },
+    {
+      "id": "corp-nexus-ops",
+      "cat": "planner",
+      "name": "Nexus Summit Architects",
+      "area": "Cyber Hub",
+      "locality": "Gurugram",
+      "rating": 4.9,
+      "reviews": 67,
+      "basePrice": 85000,
+      "unit": "per conference",
+      "photos": ["corp-boardroom", "photo-1511578314322-379afb476865", "photo-1769798643237-8642a3fbe5bc"],
+      "includes": ["End-to-end run-of-show management", "QR badge delegate check-in desk", "Speaker hospitality crew", "Vendor & safety compliance"],
+      "packages": [
+        { "id": "silver", "name": "Silver", "price": 85000, "desc": "Day-of show caller + 3 registration coordinators" },
+        { "id": "gold", "name": "Gold", "price": 145000, "desc": "Full agenda curation, stage cueing + 6 operations stewards" },
+        { "id": "platinum", "name": "Platinum", "price": 240000, "desc": "Turnkey multi-track summit production, VIP concierge & post-event ROI report" }
+      ]
+    },
+    {
+      "id": "corp-swag-studio",
+      "cat": "invites",
+      "name": "CrestMark Delegate Kits & Gifting",
+      "area": "Sector 18",
+      "locality": "Noida",
+      "rating": 4.6,
+      "reviews": 53,
+      "basePrice": 32000,
+      "unit": "100 kits",
+      "photos": ["corp-boardroom", "photo-1511578314322-379afb476865", "food-mithai"],
+      "includes": ["Custom logo-debossed notebooks", "Lanyards & QR passes", "Insulated tumblers", "Eco kraft packaging"],
+      "packages": [
+        { "id": "silver", "name": "Silver", "price": 32000, "desc": "100 printed QR badge lanyards, pen & hardbound diary kits" },
+        { "id": "gold", "name": "Gold", "price": 62000, "desc": "100 executive tote kits with tumbler, notebook & artisan snack tin" },
+        { "id": "platinum", "name": "Platinum", "price": 115000, "desc": "100 flagship leadership hampers with powerbank, steel flask & box sleeve" }
+      ]
+    },
+    {
+      "id": "corp-fleet-pro",
+      "cat": "transport",
+      "name": "Executive Mobility Delhi NCR",
+      "area": "Aerocity",
+      "locality": "Delhi",
+      "rating": 4.7,
+      "reviews": 61,
+      "basePrice": 28000,
+      "unit": "per fleet day",
+      "photos": ["photo-1570907870057-e1e338bc0665", "photo-1507309270028-9121e9937409", "photo-1777227953254-9f543992f739"],
+      "includes": ["Chauffeur-driven sedans & shuttles", "Airport meet-and-greet signage", "GPS flight tracking", "Water & Wi-Fi onboard"],
+      "packages": [
+        { "id": "silver", "name": "Silver", "price": 28000, "desc": "2 executive sedans (12 hrs / 120 km) for speakers & leadership" },
+        { "id": "gold", "name": "Gold", "price": 56000, "desc": "4 luxury sedans + 1 Urbania shuttle coach for delegates" },
+        { "id": "platinum", "name": "Platinum", "price": 105000, "desc": "Dedicated 8-car VIP fleet + 2 AC Volvo coaches with dispatch desk" }
+      ]
+    },
+    {
+      "id": "corp-rentals-pro",
+      "cat": "furniture",
+      "name": "Metro Stage Risers & Silent Power",
+      "area": "Okhla Phase 2",
+      "locality": "Delhi",
+      "rating": 4.5,
+      "reviews": 44,
+      "basePrice": 24000,
+      "unit": "per event",
+      "photos": ["photo-1759124650320-d629a3d73d9f", "photo-1727931301188-55b23fa9672e", "corp-boardroom"],
+      "includes": ["Modular carpeted stage risers", "Ergonomic seminar chairs", "Silent DG backup generator", "Safety cabling ramps"],
+      "packages": [
+        { "id": "silver", "name": "Silver", "price": 24000, "desc": "100 seminar chairs, speaker podium & stage riser" },
+        { "id": "gold", "name": "Gold", "price": 48000, "desc": "250 banquet rounds/chairs, velvet lounge clusters & LED uplights" },
+        { "id": "platinum", "name": "Platinum", "price": 88000, "desc": "Complete 500-pax auditorium setup + dual 125 kVA silent backup" }
+      ]
+    },
+    {
+      "id": "corp-turf-league",
+      "cat": "sports",
+      "name": "CyberTurf Corporate Cricket Arena",
+      "area": "Cyber City",
+      "locality": "Gurugram",
+      "rating": 4.7,
+      "reviews": 58,
+      "basePrice": 30000,
+      "unit": "half-day league",
+      "photos": ["photo-1512719994953-eabf50895df7", "photo-1675693303492-9a5bc898bf94", "photo-1774600551165-547a9cc22264"],
+      "includes": ["FIFA/ICC grade floodlit turf", "Official umpires & digital scoreboard", "Hydration & energy counter", "Team jersey bibs & trophies"],
+      "packages": [
+        { "id": "silver", "name": "Silver", "price": 30000, "desc": "4-hour private turf booking (up to 40 staff) + match gear" },
+        { "id": "gold", "name": "Gold", "price": 55000, "desc": "Full 6-team knockout league with scorer, commentator & refreshments" },
+        { "id": "platinum", "name": "Platinum", "price": 95000, "desc": "Full-day corporate Olympics, drone highlights, live BBQ & awards stage" }
+      ]
+    }
+  ]
+}

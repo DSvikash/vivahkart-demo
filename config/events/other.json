@@ -1,0 +1,37 @@
+{
+  "id": "other",
+  "slug": "other",
+  "label": "Other / More Events",
+  "shortLabel": "More Events",
+  "subtitle": "Sangeet, Reception, Tilak, Griha Pravesh, Annaprashan & Custom",
+  "tagline": "Every family ritual, milestone gathering and bespoke celebration across Delhi NCR.",
+  "locked": false,
+  "sortOrder": 10,
+  "tilePhoto": "photo-1527529482837-4698179dc6ce",
+  "heroPhoto": "photo-1653821355736-0c2598d0a63e",
+  "defaultGuests": 150,
+  "perGuestBudget": 1800,
+  "guestRanges": [[25, 80], [80, 150], [150, 300], [300, 600]],
+  "theme": {
+    "primary": "#1E1B4B",
+    "secondary": "#4338CA",
+    "accent": "#F5A623",
+    "heroGradient": "linear-gradient(135deg, rgba(30,27,75,.88), rgba(67,56,202,.76))",
+    "cardOverlay": "linear-gradient(180deg, rgba(30,27,75,.08) 0%, rgba(30,27,75,.88) 100%)",
+    "surfaceTint": "rgba(238,242,255,.94)",
+    "badgeBg": "#F5A623",
+    "badgeText": "#1E1B4B"
+  },
+  "subEvents": [
+    { "label": "Sangeet Night", "cat": "entertainment", "photo": "photo-1758810409996-583f3bad7d51", "desc": "DJs, choreographers, sangeet stages & cocktail lounges" },
+    { "label": "Grand Reception", "cat": "venues", "photo": "photo-1527529482837-4698179dc6ce", "desc": "Ballrooms, royal dinners, chandeliers & live strings" },
+    { "label": "Tilak & Roka", "cat": "spiritual", "photo": "photo-1774024050561-4ee0148c8526", "desc": "Intimate family halls, shagun hampers & pandit rituals" },
+    { "label": "Griha Pravesh", "cat": "spiritual", "photo": "photo-1774024051976-7b5a15542a05", "desc": "Havan pandit ji, marigold torans & satvik home feast" },
+    { "label": "Annaprashan & Naming", "cat": "catering", "photo": "photo-1558301211-0d8c8ddee6ec", "desc": "Pooja rituals, festive cakes & traditional lunch" },
+    { "label": "Cricket & Turf Matches", "cat": "sports", "photo": "photo-1512719994953-eabf50895df7", "desc": "Family tournaments, floodlit turfs & team outings" }
+  ],
+  "mainCategories": ["venues", "decor", "catering", "entertainment", "photo", "spiritual"],
+  "otherCategories": ["planner", "invites", "transport", "furniture", "essentials", "sports", "beauty", "kitty"],
+  "categoryOverrides": {},
+  "partners": []
+}
