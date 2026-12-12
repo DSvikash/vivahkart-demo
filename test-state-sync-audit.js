@@ -370,9 +370,9 @@ assert.ok(!appContent.includes('Verified photo sets'), 'Customer partner page mu
 location.hash = `#/my-event/${evId}`;
 global.window.VK_APP.render();
 assert.ok(!appContent.includes('>Booked<'), 'My Event must NOT contain Booked stage or section');
-assert.ok(!appContent.includes('See My Event'), 'My Event must NOT contain See My Event section');
-assert.ok(!appContent.includes('1. Raw (Original Space)'), 'My Event must NOT contain 3-step Raw/Decoration/Guests UI');
-assert.ok(appContent.includes('with our concierge team'), 'My Event must show the concierge waiting state');
+assert.ok(appContent.includes('Open See My Event · 3-act visual preview'), 'My Event Stage 5 must offer the collapsible See My Event preview');
+assert.ok(/<ol class="st7">(.*?)<\/ol>/s.exec(appContent)[1].split('<li').length - 1 === 7, 'My Event must render 7 numbered stage cards');
+assert.ok(appContent.includes('Welcome Conversation') && appContent.includes('Concierge response due in'), 'My Event must show Stage 4 with the SLA badge');
 
 // Checkout is locked until the concierge unlocks payment
 location.hash = `#/checkout/${evId}`;
