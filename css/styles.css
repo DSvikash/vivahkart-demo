@@ -5045,7 +5045,7 @@ body:has(.evt-scope[data-evt-active="1"]) #site-footer {
 
 /* ===== Concierge journey v78: 7 customer stages, 5-step concierge pipeline, unlock gate ===== */
 .eyebrow { margin: 0 0 4px; font-size: 12.5px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--amber); }
-.me-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; margin: 6px 0 18px; }
+.me-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; padding: 26px 0 8px; margin-bottom: 10px; }
 .me-head h1 { font-family: var(--serif); font-size: clamp(28px, 4vw, 40px); margin: 0; color: var(--plum-900); }
 .me-meta { margin: 6px 0 0; color: var(--muted); }
 .me-clock { border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 10px 14px; background: var(--card); }
