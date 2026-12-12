@@ -776,7 +776,14 @@
     'Farm cottage': 'room-cottage'
   };
 
+  // 'demo' shows the demo OTP hint and the Seed Demo Booking button in the concierge console.
+  const APP_MODE = 'demo';
+  const buildWhatsAppLink = (phone, message) => `https://wa.me/${String(phone || '').replace(/\D/g, '')}?text=${encodeURIComponent(message || '')}`;
+  const SLOT_TIMES = ['10:00', '11:30', '15:00', '17:30'];
+  const getDemoDays = (from = new Date(), count = 14) => Array.from({ length: count }, (_, i) => { const x = new Date(from); x.setDate(x.getDate() + i + 1); return x.toISOString().slice(0, 10); });
+
   window.VK_DATA = {
+    APP_MODE, buildWhatsAppLink, SLOT_TIMES, getDemoDays,
     img, BRAND, PHOTOS, EVENTS, EVENT_CONFIGS, CATEGORIES, SUB_PHOTOS, MENU_PHOTOS, ROOM_PHOTOS, LOCALITIES, EVENT_TYPES, EVENT_CATEGORIES, PARTNERS, POLICY,
     MANDIRS, MANDIR_COST, MANDIR_CHECKED, VENUE_ANCHORS, DECOR_PROFILES,
     BUSINESS_LOGIN_BG, SEED_ROYAL_PHOTOS
