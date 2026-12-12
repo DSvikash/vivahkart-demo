@@ -109,6 +109,7 @@
     star: '<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>',
     x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
     shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="m9 12 2 2 4-4"/>',
+    lock: '<rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
     crown: '<path d="m2 4 3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"/>',
     heart: '<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>',
     receipt: '<path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 17.5v-11"/>',
@@ -3781,29 +3782,52 @@
   function pageMyEvent(id) {
     const ev = S.events.find(e => e.id === id);
     if (!ev) return notFound();
-    const svcs = liveSvcs(ev), n = svcs.length, ok = svcs.filter(s => ['confirmed', 'booked', 'paid'].includes(svcStatus(s))).length;
-    const cur = journeyStage(ev), ci = JOURNEY.findIndex(x => x[0] === cur);
-    const timeline = `<ol class="me-timeline">${JOURNEY.map(([k, l], i) => `<li class="${i < ci ? 'done' : i === ci ? 'cur' : ''}"><span class="me-dot">${i < ci ? ic('check') : i + 1}</span><span class="me-lbl">${l}</span></li>`).join('')}</ol>`;
-    const status = {
-      'requests-sent': `Requests sent to ${n} partner${n === 1 ? '' : 's'}`,
-      'partners-confirm': `${ok} of ${n} confirmed`,
-      conversation: 'Your booking is with our concierge team',
-      payment: ev.payments.length ? 'Payment recorded · view receipts in My Bookings' : 'Payment unlocked · pay your advance'
-    }[cur] || 'Your booking is with our concierge team';
-    const list = svcs.map(s => { const v = partner(s.partnerId), ss = svcStatus(s); return `<div class="status-row">
+    const svcs = liveSvcs(ev), sts = svcs.map(svcStatus), g = gateOf(ev), j = journeyOf(ev), flags = stageFlags(ev), cur = stageOf(ev);
+    const n = svcs.length, ok = sts.filter(x => ['confirmed', 'booked', 'paid'].includes(x)).length, paid = ev.payments.length > 0;
+    const days = Math.max(0, Math.ceil((new Date(ev.date) - now()) / DAY));
+    const demoClock = D.APP_MODE === 'demo' ? `<div class="me-clock" role="group" aria-label="Demo Mode clock"><b>Demo Mode clock</b><div><button type="button" class="btn btn-ghost btn-sm" data-act="clock-add" data-days="1">+1 day</button><button type="button" class="btn btn-ghost btn-sm" data-act="clock-add" data-days="7">+7 days</button></div></div>` : '';
+    const cards = `<ol class="me-stages" aria-label="Your event journey">${STAGES.map((l, i) => { const st = flags[i] ? 'done' : i + 1 === cur ? 'cur' : 'ahead'; return `<li class="me-sc ${st}"${st === 'cur' ? ' aria-current="step"' : ''}><span class="me-sn">${st === 'done' ? ic('check') : i + 1}</span><b>${l}</b><small>${st === 'done' ? 'Done' : st === 'cur' ? 'Current' : 'Ahead'}</small></li>`; }).join('')}</ol>`;
+    const sec = (k, eyebrow, title, body, side) => `<section class="box me-sec${k === cur ? ' cur' : ''}"><div class="me-sec-h"><div><p class="eyebrow">${eyebrow}</p><h2>${title}</h2></div>${side || ''}</div>${body}</section>`;
+    const list = svcs.map((s, i) => { const v = partner(s.partnerId), ss = sts[i]; return `<div class="status-row">
         <div class="ph" ${bg(v.photos[0], 200)}></div>
-        <div><h4>${esc(v.name)} <span class="tier-pill tier-${esc(pkgOf(v, s.pkg).id)}">${esc(pkgOf(v, s.pkg).name)}</span></h4><div class="sub">${esc(catOf(v.cat).short)} · ${pkgOf(v, s.pkg).name} · ${inr(svcTotal(s))} incl. GST</div></div>
-        <div>${ss === 'awaiting' ? `<span class="tag tag-plum">${ic('check')}Ready for payment</span>` : statusTag(ss)}</div></div>`; }).join('');
-    const card = (k, title, body) => `<div class="box me-stage${k === cur ? ' cur' : ''}"><h2>${title}</h2>${body}</div>`;
-    const stages = [
-      card('requests-sent', 'Requests sent', `<p class="gate-p">Selected services for your event (${n} partner${n === 1 ? '' : 's'}).</p>${list}`),
-      card('partners-confirm', 'Partners confirm', `<p class="gate-p">${ok} of ${n} confirmed.</p>`),
-      card('conversation', 'Concierge', hostCard(ev) + (gateOn(ev) ? gateBox(ev) : `<p class="gate-p">Your concierge review is complete.</p>`)),
-      card('payment', 'Payment', payOpen(ev) ? `<p class="gate-p">Review your selected packages and pay your advance.</p><a class="btn btn-gold" href="#/checkout/${ev.id}">${ic('wallet')}Proceed to payment</a>` : `<p class="gate-p">${ic('shield')} Payment opens once our concierge completes your review. You cannot pay before that.</p>`)
-    ].join('');
+        <div><h4>${esc(v.name)} <span class="tier-pill tier-${esc(pkgOf(v, s.pkg).id)}">${esc(pkgOf(v, s.pkg).name)}</span></h4><div class="sub">${esc(catOf(v.cat).short)} · ${inr(svcTotal(s))} incl. GST</div></div>
+        <div>${statusTag(ss)}</div></div>`; }).join('');
+    const respTag = flags[1] ? (sts.includes('unavailable') ? '<span class="tag tag-amber">Action needed</span>' : '<span class="tag tag-green">All responses resolved</span>') : `<span class="tag tag-plum">${ok} of ${n} replied</span>`;
+    const replies = svcs.filter((s, i) => sts[i] === 'confirmed' && s.query && s.reply).map(s => `<div class="qa"><small>${esc(partner(s.partnerId).name)} · you asked: ${esc(s.query)}</small></div><div class="qa reply">${ic('message')}<span>${esc(s.reply)}</span></div>`).join('');
+    const queryBody = !flags[1] ? '<p class="gate-p">Partner replies arrive here. You confirm them before anything else happens.</p>'
+      : flags[2] ? `<p class="gate-p">${ic('check')} Partner replies confirmed.</p>`
+      : `${replies || '<p class="gate-p">All partners have replied.</p>'}${sts.includes('unavailable') ? `<p class="note">${ic('alert')}<span>One or more partners are not available. Remove or replace them in My Bookings before you confirm.</span></p>` : `<button type="button" class="btn btn-gold" data-act="confirm-queries" data-ev="${ev.id}">Confirm and continue ${ic('chevronRight')}</button>`}`;
+    const minAt = new Date(now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+    const maxAt = ev.date ? ev.date + 'T23:59' : '';
+    const m = g.meeting;
+    const sched = g.held ? '' : `<form class="me-sched" data-form="meeting-inline" data-ev="${ev.id}"><h3>Schedule Welcome Conversation</h3>
+        <div class="me-sched-row"><label class="field"><span class="sr-only">Date and time</span><input type="datetime-local" name="at" required min="${minAt}" ${maxAt ? `max="${maxAt}"` : ''} value="${m && m.at ? esc(new Date(m.at - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16)) : ''}"></label>
+        <button class="btn btn-gold" type="submit">${ic('calendarCheck')}${m ? 'Reschedule' : 'Schedule'}</button></div>
+        <p class="muted">${m ? `Booked for ${fmtDate(m.date)} · ${esc(m.time)}. ` : ''}You or your concierge executive can choose the slot.</p></form>`;
+    const checks = `<ul class="unlock-checks">${unlockChecks(ev).map(([l, v]) => `<li class="${v ? 'ok' : ''}">${ic(v ? 'check' : 'clock')}${l}</li>`).join('')}</ul>`;
+    const concierge = paid || g.unlocked ? `<p class="gate-p">${ic('check')} Concierge review complete${g.unlocked ? ` · payment unlocked by ${esc(g.unlocked.by)}` : ''}.</p>`
+      : `<p class="muted">${esc(j.host.name)} · Your VivahKart Host</p>${pipeline(ev)}${sched}${checks}
+        <a class="callno" href="tel:${CALL_NO}">${ic('phone')}<span><small>Missed our call? Call VivahKart</small><b>${CALL_NO}</b></span></a>`;
+    const t = evTotals(ev), adv = Math.round(t * ADV), fp = feeParts(t);
+    const bp = bpOk(ev);
+    const blueprint = `<div class="bp-sum">${svcs.filter((x, i) => sts[i] !== 'unavailable').map(x => { const v = partner(x.partnerId); return `<div class="sum-row"><span>${esc(v.name)} <span class="tier-pill tier-${esc(pkgOf(v, x.pkg).id)}">${esc(pkgOf(v, x.pkg).name)}</span></span><span>${inr(svcTotal(x))}</span></div>`; }).join('')}
+      <div class="sum-row total"><span>Total incl. GST</span><span>${inr(t)}</span></div></div>
+      ${bp ? `<p class="tag tag-green">${ic('check')}Blueprint approved ${fmtDT(j.blueprintApproved)}</p>` : `<button type="button" class="btn btn-gold" data-act="approve-blueprint" data-ev="${ev.id}">${ic('check')}Approve Event Blueprint</button><p class="muted">Only you can approve your blueprint. Your concierge cannot approve it for you.</p>`}`;
+    const open = payOpen(ev);
+    const amounts = `<dl class="me-amts"><div><dt>25% advance + fee</dt><dd>${inr(adv + fp.total)}</dd></div><div><dt>Full total</dt><dd>${inr(t + fp.total)}</dd></div><div><dt>Blueprint</dt><dd>${bp ? 'Approved' : 'Not approved'}</dd></div></dl>`;
+    const waBox = g.waSent ? `<div class="wa-done">${ic('check')}<div><b>WhatsApp booking summary delivered</b><small>Sent automatically when payment was unlocked · demo only, no real message sent.</small></div><button type="button" class="btn btn-ghost btn-sm" data-act="wa-sent-view" data-ev="${ev.id}">View WhatsApp confirmation</button></div>` : '';
+    const payment = paid ? `<p class="gate-p">${ic('check')} Payment recorded. ${flags[6] ? 'Your event is confirmed.' : 'Balance payments are in My Bookings.'}</p><a class="btn btn-ghost" href="#/bookings">View receipts</a>${waBox}`
+      : open ? `<p class="gate-p">Payment unlocked by ${esc(g.unlocked ? g.unlocked.by : 'VivahKart')}. Choose the 25% advance or full payment.</p><a class="btn btn-gold" href="#/checkout/${ev.id}">Continue to payment ${ic('chevronRight')}</a>${amounts}${waBox}`
+      : `<p class="gate-p">Current concierge status: ${esc(GATE_TAG[gateStage(ev)][1])}. Payment remains locked.</p><button type="button" class="btn btn-gold" disabled>${ic('lock')}Payment locked</button>${amounts}`;
     return `<div class="wrap my-event">
-      <div class="page-h"><h1>${ic('heart')} My Event</h1><p>${esc(ev.name)} · ${fmtDate(ev.date)} · ${ev.guests} guests · ${esc(ev.locality)} · Booking ID ${ev.id}</p></div>
-      ${timeline}<p class="me-status"><b>${esc(status)}</b></p>${stages}</div>`;
+      <div class="me-head"><div><p class="eyebrow">${esc(ev.id)} · ${esc(ev.type || 'Event')}</p><h1>Namaste, ${esc(custName(ev) === 'Customer' && S.user ? S.user.name : custName(ev))}</h1>
+        <p class="me-meta">${fmtDate(ev.date)} · ${esc(ev.locality)} · ${ev.guests} guests · ${days} day${days === 1 ? '' : 's'} to go</p></div>${demoClock}</div>
+      ${cards}
+      ${sec(2, 'Stage 1 &amp; 2', 'Partner responses', list, respTag)}
+      ${sec(3, 'Stage 3 · Query gate', 'Ask before you confirm', queryBody)}
+      ${sec(4, 'Stage 4 · Concierge', 'Welcome Conversation &amp; verification', concierge, gateOn(ev) && !g.unlocked ? slaBadge(ev) : '')}
+      ${sec(5, 'Stage 5', 'Event Blueprint', blueprint)}
+      ${sec(6, 'Stage 6 &amp; 7', 'Payment &amp; confirmation', payment)}</div>`;
   }
   function hostCard(ev) {
     const h = journeyOf(ev).host;
@@ -4139,7 +4163,8 @@
       ${shown.length ? `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Customer</th><th>Event</th><th>Value</th><th>Status</th><th class="r"></th></tr></thead><tbody>${rows}</tbody></table></div>` : `<div class="empty" style="padding:26px">${ic('headset')}<p>No bookings in queue. ${D.APP_MODE === 'demo' ? 'Send a booking request from the customer side, or seed a demo booking.' : 'Customer booking requests appear here.'}</p>${evs.length ? '' : seedBtn}</div>`}</div>`;
     const count = k => evs.filter(ev => cgBucket(ev) === k).length;
     return `<div class="wrap">
-      <div class="page-h"><h1>${ic('headset')} VivahKart Concierge</h1><p>${esc(S.staff.name)} · Concierge executive ${D.APP_MODE === 'demo' ? '<span class="tag tag-amber">Demo</span>' : ''} <button class="link-btn" data-act="staff-logout">Log out</button> ${evs.length ? seedBtn : ''}</p></div>
+      <div class="page-h cg-top"><p class="eyebrow">Signed in as ${esc(S.staff.name)} ${D.APP_MODE === 'demo' ? '<span class="tag tag-amber">Demo</span>' : ''}</p><h1>Customer verification queue</h1><p>Two-hour response window from each booking request. <button class="link-btn" data-act="staff-logout">Log out</button> ${evs.length ? seedBtn : ''}</p>
+        ${evs.length ? `<label class="field cg-pick">Active customer<select data-change="cg-pick"><option value="_" ${open ? '' : 'selected'}>All customers (queue)</option>${evs.map(e => `<option value="${esc(e.id)}" ${open && open.id === e.id ? 'selected' : ''}>${esc(e.id)} · ${esc(custName(e))} · ${esc(GATE_TAG[gateStage(e)][1])}</option>`).join('')}</select></label>` : ''}</div>
       <div class="ev-stats pd-stats">
         <div><small>Pending blueprint</small><b>${count('blueprint')}</b></div><div><small>Ready to process</small><b>${count('ready')}</b></div>
         <div><small>Scheduled</small><b>${count('scheduled')}</b></div><div><small>Payment unlocked</small><b>${count('unlocked')}</b></div>
@@ -4160,44 +4185,46 @@
       <details class="box cg-prompts" open><summary>Conversation prompts</summary>${pr.map(p => `<label><input type="checkbox" data-change="cg-prompt" data-k="${ev.id}|${esc(p[0])}" ${CG_ASKED[ev.id + '|' + p[0]] ? 'checked' : ''}> <span>${esc(p[0])}</span></label>`).join('')}</details>`;
   }
   function cgDetail(ev) {
+    const hist = g => g.calls.map(c => `<li><b class="${c.result === 'Answered' ? 'ok' : 'miss'}">${esc(c.result || 'Ringing')}</b> · ${c.dir === 'in' ? 'Inbound' : 'Outbound'} · ${fmtDT(c.t)}${c.by ? ' · ' + esc(c.by) : ''}${c.note ? `<small>${esc(c.note)}</small>` : ''}</li>`).join('');
     const g = gateOf(ev), st = gateStage(ev), m = g.meeting, svcs = liveSvcs(ev), pend = svcs.some(s => svcStatus(s) === 'awaiting');
     const total = svcs.filter(s => ['awaiting', 'confirmed', 'booked', 'paid'].includes(svcStatus(s))).reduce((a, s) => a + svcTotal(s), 0);
     const qs = svcs.filter(s => s.query);
-    const canUnlock = !g.unlocked && !!g.held && bpOk(ev);
     const lastOpen = g.calls.find(c => !c.result);
     const chk = (ok, t) => `<li class="${ok ? 'ok' : ''}">${ic(ok ? 'check' : 'clock')}${t}</li>`;
     const late = !g.calls.length && now() > dueBy(ev);
+    const tz = new Date().getTimezoneOffset() * 60000, atVal = m && m.at ? new Date(m.at - tz).toISOString().slice(0, 16) : '';
+    const minAt = new Date(now() - tz).toISOString().slice(0, 16), ver = verified(g);
+    const s1 = `<section class="box cg-sec"><h2>1. Welcome Conversation</h2>
+      ${g.held ? `<p><span class="tag tag-green">${ic('check')}Conversation held ${fmtDT(g.held)}</span></p>` : `<form class="me-sched" data-form="meeting-inline" data-ev="${ev.id}" data-by="staff"><label class="field">Meeting slot<input type="datetime-local" name="at" required min="${minAt}" value="${esc(atVal)}"></label><button class="btn btn-gold" type="submit">Save slot</button></form>
+      ${m ? `<p class="muted">Booked: ${fmtDate(m.date)} · ${esc(m.time)}${m.by === 'customer' ? ' (chosen by the customer)' : ''}${m.changes ? ` · rescheduled ${m.changes}×` : ''}</p><button type="button" class="btn btn-primary" data-act="cg-held" data-ev="${ev.id}">${ic('check')}Mark conversation held</button>` : '<p class="muted">The customer or you can choose the slot.</p>'}`}</section>`;
+    const s2 = `<section class="box cg-sec cg-callbox"><h2>2. Calls and verification</h2><p class="muted">An Answered outbound call or any inbound call marks the customer verified.</p>
+      <div class="cg-call-row"><label class="field">Outbound call outcome<select name="outcome">${CALL_OUTCOMES.map(o => `<option>${o}</option>`).join('')}</select></label>
+      <label class="field">Call note<input name="note" maxlength="200" placeholder="Optional note" autocomplete="off"></label></div>
+      <div class="cg-call-btns"><button type="button" class="btn btn-gold" data-act="cg-log-call" data-dir="out" data-ev="${ev.id}">${ic('phone')}Log outbound call</button><button type="button" class="btn btn-ghost" data-act="cg-log-call" data-dir="in" data-ev="${ev.id}">${ic('phone')}Log inbound call</button></div>
+      <p class="cg-ver">Customer verified: <b class="${ver ? 'ok' : ''}">${ver ? 'Yes' : 'Not yet'}</b>${late ? ' <span class="tag tag-red">Overdue</span>' : ''}</p>
+      ${g.calls.length || g.inbound ? `<ul class="cg-calllog">${hist(g)}${g.inbound ? `<li><b class="ok">Answered</b> · Inbound · ${fmtDT(g.inbound.t)}</li>` : ''}</ul>` : ''}</section>`;
+    const s3 = `<section class="box cg-sec"><h2>3. Host review and unlock</h2>
+      <ul class="unlock-checks">${unlockChecks(ev).map(([l, v]) => `<li class="${v ? 'ok' : ''}">${ic(v ? 'check' : 'clock')}${l}</li>`).join('')}</ul>
+      ${g.unlocked ? `<p><span class="tag tag-green">${ic('check')}Unlocked ${fmtDT(g.unlocked.t)} by ${esc(g.unlocked.by)}</span></p>${g.waSent ? `<button type="button" class="btn btn-ghost btn-sm" data-act="wa-sent-view" data-ev="${ev.id}"><span class="wa-dot"></span>View WhatsApp confirmation</button>` : ''}${ev.payments.length ? `<p class="note">${ic('check')}<span>Customer has paid.</span></p>` : `<p class="note">${ic('clock')}<span>Awaiting customer payment.</span></p>`}`
+        : `<button type="button" class="btn btn-gold" data-act="cg-unlock" data-ev="${ev.id}" ${canUnlock(ev) ? '' : 'disabled aria-disabled="true"'}>${ic('lock')}Unlock Payment</button>`}
+      <p class="muted">The customer approves the Event Blueprint in My Event; concierge cannot approve it on their behalf.</p></section>`;
+    const s4 = `<section class="box cg-sec"><h2>Blueprint summary</h2><div class="bp-sum">${svcs.filter(s => svcStatus(s) !== 'unavailable').map(x => { const v = partner(x.partnerId); return `<div class="sum-row"><span>${esc(v.name)} <small>${esc(pkgOf(v, x.pkg).name)}</small></span><span>${inr(svcTotal(x))}</span></div>`; }).join('')}<div class="sum-row total"><span>Total incl. GST</span><span>${inr(total)}</span></div></div></section>`;
     return `<div class="crumbs" style="margin-bottom:10px"><a href="#/concierge">Queue</a>${ic('chevronRight')}<span>${esc(ev.id)}</span></div>
-    <div class="two-col"><div>
+      <section class="box cg-head"><div class="me-sec-h"><div><h2>${esc(custName(ev))} · ${esc(ev.type || ev.name)}</h2><p class="muted">${esc(ev.id)} · ${fmtDate(ev.date)} · ${esc(ev.locality)} · ${ev.guests} guests</p></div>${g.unlocked ? gateTag(ev) : slaBadge(ev, 'Due ' + fmtDT(dueBy(ev)))}</div>${pipeline(ev)}</section>
+      ${s1}${s2}${s3}${s4}
+      <details class="box cg-more"><summary>More customer context</summary>
       <div class="box"><h2>${esc(custName(ev))} · ${esc(ev.name)} ${gateTag(ev)}</h2>
         <dl class="kv"><dt>Mobile</dt><dd>${ev.customer ? '+91 ' + esc(ev.customer.phone) : 'Not on file'}</dd><dt>Event</dt><dd>${esc(ev.type)} · ${fmtDate(ev.date)} · ${ev.guests} guests · ${esc(ev.locality)}</dd><dt>Booking ID</dt><dd>${ev.id}</dd><dt>Cart value</dt><dd>${inr(total)} incl. GST</dd></dl></div>
       <div class="box"><h2>Cart and partner replies</h2>${svcs.map(s => { const v = partner(s.partnerId), ss = svcStatus(s); return `<div class="status-row"><div class="ph" ${bg(v.photos[0], 200)}></div><div><h4>${esc(v.name)}</h4><div class="sub">${esc(catOf(v.cat).short)} · ${pkgOf(v, s.pkg).name}${svcMeta(s)} · ${inr(svcTotal(s))}</div>${s.query && ss !== 'awaiting' ? `<div class="qa"><small>Customer asked: ${esc(s.query)}</small></div><div class="qa reply">${ic('message')}<span>${esc(s.reply)}</span></div>` : ''}</div><div>${statusTag(ss)}</div></div>`; }).join('')}
         ${qs.length ? '' : `<p class="note" style="margin-top:8px">${ic('info')}<span>The customer did not add special questions.</span></p>`}</div>
       ${cgWarm(ev)}
       <div class="box"><h2>Notes from calls</h2><label class="field"><span class="sr-only">Notes</span><textarea data-change="cg-notes" data-ev="${ev.id}" rows="4" placeholder="Requirements, budget, family preferences, anything the partners should know…">${esc(g.notes)}</textarea></label></div>
-    </div><aside class="sticky">
-      <div class="box cg-steps"><h3>${ic('headset')} Process booking</h3>
-        <div class="cg-step"><h4><span class="cg-n">1</span>Customer approves blueprint</h4>
-          ${bpOk(ev) ? `<span class="tag tag-green">${ic('check')}Approved ${fmtDT(journeyOf(ev).blueprintApproved)}</span>` : `<div class="avail warn">${ic('alert')}<span>Waiting for the customer to approve the event blueprint on their My Event page.</span></div>${D.APP_MODE === 'demo' ? `<button class="btn btn-ghost btn-sm" data-act="cg-bp-demo" data-ev="${ev.id}">Approve as customer (demo)</button>` : ''}`}</div>
-        <div class="cg-step"><h4><span class="cg-n">2</span>Meeting with the customer</h4>
-          ${m ? `<p>${fmtDate(m.date)} · ${esc(m.time)} · ${esc(m.mode)}${m.changes ? ` <small>(rescheduled ${m.changes}×, was ${esc(m.history[m.history.length - 1])})</small>` : ''}</p>${g.held ? `<span class="tag tag-green">${ic('check')}Held ${fmtDT(g.held)}</span>` : `<button class="btn btn-primary btn-sm" data-act="cg-held" data-ev="${ev.id}">Mark meeting completed</button>`}` : `<p class="muted">Not scheduled yet.</p><button class="btn btn-primary btn-sm" data-act="meet-open" data-ev="${ev.id}">Schedule meeting</button>`}</div>
-        <div class="cg-step"><h4><span class="cg-n">3</span>Outbound call (2 attempts, back to back)</h4>
-          <p>${late ? '<span class="tag tag-red">Overdue</span> ' : ''}Call due by <b>${hhmm(dueBy(ev))}</b> (within 2 hours of the customer's enquiry).</p>
-          ${g.calls.map(c => `<div class="gate-log"><div><span>${ic('phone')}Attempt ${c.n} of 2 · ${hhmm(c.t)}</span><b class="${c.result === 'Answered' ? 'ok' : c.result ? 'miss' : ''}">${c.result || 'Ringing…'}</b></div></div>`).join('')}
-          ${!g.calls.length ? `<button class="btn btn-primary btn-sm" data-act="cg-dial" data-ev="${ev.id}">Start outbound calls</button>` : ''}
-          ${lastOpen ? `<div class="cg-res"><button class="btn btn-ghost btn-sm" data-act="cg-result" data-ev="${ev.id}" data-res="Answered">Customer answered</button><button class="btn btn-ghost btn-sm" data-act="cg-result" data-ev="${ev.id}" data-res="No answer">No answer</button></div>` : ''}
-          ${answered(g) ? `<p class="note">${ic('info')}<span>Customer answered.</span></p>` : ''}${g.calls.length >= 2 && callsDone(g) && !answered(g) ? `<p class="note">${ic('info')}<span>Both attempts used. Customer can call ${CALL_NO}.</span></p>` : ''}</div>
-        <div class="cg-step ${answered(g) ? 'off' : ''}"><h4><span class="cg-n">4</span>Customer calls ${CALL_NO}</h4>
-          ${answered(g) ? '<p class="muted">Not needed. The customer answered our call.</p>' : g.inbound ? `<span class="tag tag-green">${ic('check')}Call received ${fmtDT(g.inbound.t)}</span>` : `<p class="muted">Optional verification call.</p><button class="btn btn-ghost btn-sm" data-act="cg-inbound" data-ev="${ev.id}">Log customer's call (demo)</button>`}</div>
-        <div class="cg-step"><h4><span class="cg-n">5</span>Unlock payment</h4>
-          <ul class="cg-chk">${chk(bpOk(ev), 'Blueprint approved by customer')}${chk(!!m, 'Meeting scheduled')}${chk(!!g.held, 'Meeting held')}${chk(g.calls.length > 0, 'Outbound call attempted (optional)')}</ul>
-          ${g.unlocked ? `<span class="tag tag-green">${ic('check')}Unlocked ${fmtDT(g.unlocked.t)} by ${esc(g.unlocked.by)}</span>${ev.payments.length ? `<p class="note">${ic('check')}<span>Customer has paid.</span></p>` : `<p class="note">${ic('clock')}<span>Awaiting customer payment.</span></p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-ghost btn-sm" data-act="cg-copy-pay" data-ev="${ev.id}">Copy payment link</button><a class="btn btn-primary btn-sm" target="_blank" rel="noopener" href="${esc(D.buildWhatsAppLink(ev.customer ? '91' + ev.customer.phone : '', `Hi ${custName(ev)}, your VivahKart booking ${ev.id} is ready. You can now pay your advance here: ${location.href.split('#')[0]}#checkout--${ev.id}`))}">Open WhatsApp to nudge customer</a></div>`}` : `<button class="btn btn-gold btn-block" data-act="cg-unlock" data-ev="${ev.id}" ${canUnlock ? '' : 'disabled'}>Unlock Payment</button>${canUnlock ? '' : `<p class="muted" style="margin:6px 0 0;font-size:12.5px">Needs the customer's blueprint approval and a held meeting.</p>`}`}</div>
-      </div>
-      <div class="box"><h3><span class="wa-dot"></span> WhatsApp catalog</h3>
+          <div class="box"><h3><span class="wa-dot"></span> WhatsApp catalog</h3>
         <p class="gate-p">${g.waRequested ? 'The customer opened the WhatsApp catalog. ' : ''}${g.waSent ? `Sent ${fmtDT(g.waSent)}.` : 'Not sent yet.'}</p>
         <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-ghost btn-sm" data-act="cg-wa-preview" data-ev="${ev.id}">Preview message</button><button class="btn btn-primary btn-sm" data-act="cg-wa-send" data-ev="${ev.id}">${g.waSent ? 'Send again' : 'Send to customer'}</button></div></div>
-    </aside></div>`;
+</details>`;
   }
+
 
 
   /* ---------- render ---------- */
@@ -4350,7 +4377,9 @@
     if (clockTimer) { clearInterval(clockTimer); clockTimer = null; }
     if (speed !== 1) clockTimer = setInterval(() => { CLOCK.offset += (CLOCK.speed - 1) * 1000; }, 1000);
   }
-  setInterval(() => { waWatch(); dockRender(); }, 1000);
+  // Live SLA countdown: patch the badge text each second instead of re-rendering the page.
+  const slaTick = () => document.querySelectorAll('[data-sla]').forEach(el => { const ev = S.events.find(e => e.id === el.dataset.sla); if (ev) { const t = slaText(ev); if (el.textContent !== t) el.textContent = t; const box = el.closest('.sla-badge'); if (box) box.classList.toggle('late', dueBy(ev) < now()); } });
+  setInterval(() => { waWatch(); dockRender(); slaTick(); }, 1000);
 
   /* ---------- auth (demo OTP) ---------- */
   let afterLogin = null;
@@ -4908,7 +4937,7 @@
       box.querySelectorAll('.ps-tabs button').forEach(b => b.classList.toggle('on', b === el));
       box.querySelectorAll('.ps-panel').forEach(p => { p.hidden = p.dataset.p !== i; });
     },
-    'cg-held'(el) { const g = gateOf(S.events.find(e => e.id === el.dataset.ev)); g.held = now(); save(); render(); dockRender(); toast('Meeting marked completed', 'check'); },
+    'cg-held'(el) { const g = gateOf(S.events.find(e => e.id === el.dataset.ev)); if (!g.meeting || g.held) return; g.held = now(); save(); render(); dockRender(); toast('Meeting marked completed', 'check'); },
     'cg-dial'(el) { const g = gateOf(S.events.find(e => e.id === el.dataset.ev)); if (g.calls.length) return; g.calls.push({ n: 1, t: now(), result: null }); save(); render(); dockRender(); },
     'cg-result'(el) {
       const g = gateOf(S.events.find(e => e.id === el.dataset.ev)), c = g.calls.find(x => !x.result); if (!c) return;
