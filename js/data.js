@@ -39,7 +39,7 @@
       Wedding: 'photo-1587271636175-90d58cdad458',
       Engagement: 'photo-1774024050561-4ee0148c8526',
       Anniversary: 'photo-1529516222410-a269d812f320',
-      Corporate: 'photo-1511578314322-379afb476865',
+      Corporate: 'photo-1526568929-7cdd510e77fd',
       Birthday: 'bday-party',
       'Baby Shower': 'baby-shower-decor',
       'Kitty Party': 'kitty-hightea-lounge',
@@ -293,13 +293,13 @@
         { photo: 'photo-1768209373252-1819f7cc699a', caption: 'Dining & Catering Enclosure', note: 'Paved side area dedicated to live catering stalls.' }
       ],
       decorGallery: [
-        { photo: 'photo-1532712938310-34cb3982ef74', caption: 'Illuminated Entry Archway', note: 'Fairy light tunnel and floral entryway.' },
+        { photo: 'photo-1529636798458-92182e662485', caption: 'Illuminated Entry Archway', note: 'Fairy light tunnel and floral entryway.' },
         { photo: 'photo-1469371670807-013ccf25f16a', caption: 'Canopy Stage Setup', note: 'Floral mandap under a grand star-lit fairy canopy.' },
-        { photo: 'photo-1544078751-58fee2d8a03b', caption: 'Dressed Lawn Dining Tables', note: 'Round banquet tables with umbrellas and festive runners.' }
+        { photo: 'photo-1759124650320-d629a3d73d9f', caption: 'Dressed Lawn Dining Tables', note: 'Round banquet tables with umbrellas and festive runners.' }
       ],
       scenes: {
-        arrival: { photo: 'photo-1532712938310-34cb3982ef74', caption: 'Illuminated walkway and floral archway welcoming guests onto The Grand Lawns' },
-        dining: { photo: 'photo-1544078751-58fee2d8a03b', caption: 'Open-air lawn dining setup with live barbecue buffet and seated family tables' },
+        arrival: { photo: 'photo-1529636798458-92182e662485', caption: 'Illuminated walkway and floral archway welcoming guests onto The Grand Lawns' },
+        dining: { photo: 'photo-1759124650320-d629a3d73d9f', caption: 'Open-air lawn dining setup with live barbecue buffet and seated family tables' },
         celebration: { photo: 'photo-1469371670807-013ccf25f16a', caption: 'Grand outdoor celebration under fairy-light canopy with fireworks and music' }
       }
     },
@@ -315,12 +315,12 @@
         { photo: 'photo-1524824267900-2fa9cbf7a506', caption: 'Rustic Dining Veranda', note: 'Covered veranda area for buffet setup.' }
       ],
       decorGallery: [
-        { photo: 'photo-1520854221256-17451cc331bf', caption: 'Marigold Welcome Gate', note: 'Vibrant marigold and jasmine entrance decor.' },
+        { photo: 'photo-1782567531550-22e74704f7e3', caption: 'Marigold Welcome Gate', note: 'Vibrant marigold and jasmine entrance decor.' },
         { photo: 'photo-1511795409834-ef04bbd61622', caption: 'Traditional Mandap Setup', note: 'Draped floral mandap with havan kund seating.' },
         { photo: 'photo-1530103862676-de8c9debad1d', caption: 'Village-Themed Dining Setup', note: 'Festive dining tables with colorful earthen centerpieces.' }
       ],
       scenes: {
-        arrival: { photo: 'photo-1520854221256-17451cc331bf', caption: 'Traditional dhol welcome and rose petal shower at Shubh Vivah Farmhouse gate' },
+        arrival: { photo: 'photo-1782567531550-22e74704f7e3', caption: 'Traditional dhol welcome and rose petal shower at Shubh Vivah Farmhouse gate' },
         dining: { photo: 'photo-1530103862676-de8c9debad1d', caption: 'Farmhouse lawn buffet counter with chaat stalls and village-theme dining tables' },
         celebration: { photo: 'photo-1511795409834-ef04bbd61622', caption: 'Vibrant farmhouse celebration with joyous dancing around the illuminated mandap' }
       }
@@ -337,13 +337,13 @@
         { photo: 'photo-1779301674216-506de8607c87', caption: 'Adjoining Dining Pavilion', note: 'Adjoining air-conditioned food court and dining room.' }
       ],
       decorGallery: [
-        { photo: 'photo-1511578314322-379afb476865', caption: 'Contemporary Foyer Setup', note: 'Digital registration and floral archway in foyer.' },
+        { photo: 'photo-1526568929-7cdd510e77fd', caption: 'Contemporary Foyer Setup', note: 'Digital registration and floral archway in foyer.' },
         { photo: 'photo-1527529482837-4698179dc6ce', caption: 'Royal Stage Transformation', note: 'LED video backdrop with fresh floral canopy.' },
-        { photo: 'photo-1517248135467-4c7edcad34c4', caption: 'Dressed Dining Pavilion', note: 'Formal banquet dining layout with silver chafing counters.' }
+        { photo: 'photo-1769812343353-ae6ca1250bc2', caption: 'Dressed Dining Pavilion', note: 'Formal banquet dining layout with silver chafing counters.' }
       ],
       scenes: {
-        arrival: { photo: 'photo-1511578314322-379afb476865', caption: 'Grand foyer entrance at Neelkamal Convention with digital escort displays and host desk' },
-        dining: { photo: 'photo-1517248135467-4c7edcad34c4', caption: 'High-capacity banquet dining hall with twin central buffet islands and seating' },
+        arrival: { photo: 'photo-1526568929-7cdd510e77fd', caption: 'Grand foyer entrance at Neelkamal Convention with digital escort displays and host desk' },
+        dining: { photo: 'photo-1769812343353-ae6ca1250bc2', caption: 'High-capacity banquet dining hall with twin central buffet islands and seating' },
         celebration: { photo: 'photo-1527529482837-4698179dc6ce', caption: 'Convention stage celebration with LED video walls, floral backdrop, and guests gathering' }
       }
     },
@@ -359,13 +359,13 @@
         { photo: 'photo-1574482211311-45a2169db57c', caption: 'Terrace Bar & Dining Zone', note: 'Perimeter section ready for cocktail and buffet setup.' }
       ],
       decorGallery: [
-        { photo: 'photo-1507676184212-d03ab07a01bf', caption: 'Boutique Terrace Entry', note: 'Fairy lights and floral pedestals welcoming guests.' },
+        { photo: 'photo-1727931301188-55b23fa9672e', caption: 'Boutique Terrace Entry', note: 'Fairy lights and floral pedestals welcoming guests.' },
         { photo: 'photo-1768508950719-4d76978fdf44', caption: 'Boho Sunset Mandap', note: 'Pampas grass, warm string lights and pastel mandap.' },
-        { photo: 'photo-1525610553991-2bede1a236e2', caption: 'Ambient Skyline Dining', note: 'Warm Edison bulb dining tables overlooking the city.' }
+        { photo: 'photo-1769812343353-ae6ca1250bc2', caption: 'Ambient Skyline Dining', note: 'Warm Edison bulb dining tables overlooking the city.' }
       ],
       scenes: {
-        arrival: { photo: 'photo-1507676184212-d03ab07a01bf', caption: 'Elevator foyer reception stepping out onto panoramic Saket skyline terrace' },
-        dining: { photo: 'photo-1525610553991-2bede1a236e2', caption: 'Boutique terrace dining with cocktail tables, ambient string lights, and skyline views' },
+        arrival: { photo: 'photo-1727931301188-55b23fa9672e', caption: 'Elevator foyer reception stepping out onto panoramic Saket skyline terrace' },
+        dining: { photo: 'photo-1769812343353-ae6ca1250bc2', caption: 'Boutique terrace dining with cocktail tables, ambient string lights, and skyline views' },
         celebration: { photo: 'photo-1768508950719-4d76978fdf44', caption: 'Intimate sunset celebration with fairy lights, acoustic music, and golden hour vibes' }
       }
     }
@@ -648,17 +648,17 @@
     { id: 'rb-dec-5', url: 'photo-1523438885200-e635ba2c371e', category: 'decor', status: 'published', title: 'Central Mandap Havan Kund', caption: 'Traditional havan square with silk gaddi and flower borders.', uploadedAt: '04 Nov 2026', size: '3.6 MB' },
     { id: 'rb-dec-6', url: 'photo-1529636798458-92182e662485', category: 'decor', status: 'published', title: 'Welcome Lobby Floral Urns', caption: 'Brass urlis with floating lotus flowers and scented candles.', uploadedAt: '04 Nov 2026', size: '3.1 MB' },
     { id: 'rb-dec-7', url: 'photo-1757589227072-0dd17af42433', category: 'decor', status: 'published', title: 'Marigold Aisle Floral Walkway', caption: 'Yellow and saffron marigold borders lining the central bride walk.', uploadedAt: '05 Nov 2026', size: '3.7 MB' },
-    { id: 'rb-dec-8', url: 'photo-1544078751-58fee2d8a03b', category: 'decor', status: 'published', title: 'Lawn Buffet Umbrella Tables', caption: 'Swagat seating tables with festive parasols and garden florals.', uploadedAt: '05 Nov 2026', size: '3.3 MB' },
-    { id: 'rb-dec-9', url: 'photo-1532712938310-34cb3982ef74', category: 'decor', status: 'published', title: 'Illuminated Tunnel Gate', caption: 'Full tunnel arch with crystal drops and warm tungsten glow.', uploadedAt: '06 Nov 2026', size: '4.6 MB' },
+    { id: 'rb-dec-8', url: 'photo-1759124650320-d629a3d73d9f', category: 'decor', status: 'published', title: 'Lawn Buffet Umbrella Tables', caption: 'Swagat seating tables with festive parasols and garden florals.', uploadedAt: '05 Nov 2026', size: '3.3 MB' },
+    { id: 'rb-dec-9', url: 'photo-1529636798458-92182e662485', category: 'decor', status: 'published', title: 'Illuminated Tunnel Gate', caption: 'Full tunnel arch with crystal drops and warm tungsten glow.', uploadedAt: '06 Nov 2026', size: '4.6 MB' },
     { id: 'rb-dec-10', url: 'photo-1769812343353-ae6ca1250bc2', category: 'decor', status: 'published', title: 'Pastel Draped Mandap Backdrop', caption: 'Blush pink and ivory velvet drape cascade behind couple stage.', uploadedAt: '06 Nov 2026', size: '3.5 MB' },
     { id: 'rb-dec-11', url: 'photo-1759124650320-d629a3d73d9f', category: 'decor', status: 'published', title: 'Sweet Counter Floral Framing', caption: 'Live jalebi and mithai station framed with fresh jasmine.', uploadedAt: '07 Nov 2026', size: '3.0 MB' },
     { id: 'rb-dec-12', url: 'photo-1530103862676-de8c9debad1d', category: 'decor', status: 'draft', title: 'Village Theme Earthen Pot Decor', caption: 'Terracotta lamps and hand-painted matkis for rustic wedding.', uploadedAt: '08 Nov 2026', size: '2.8 MB' },
-    { id: 'rb-dec-13', url: 'photo-1520854221256-17451cc331bf', category: 'decor', status: 'draft', title: 'Rose Petal Welcome Carpet', caption: 'Deep red velvet runner layered with fresh red rose petals.', uploadedAt: '08 Nov 2026', size: '3.4 MB' },
-    { id: 'rb-dec-14', url: 'photo-1511578314322-379afb476865', category: 'decor', status: 'draft', title: 'Modern Tilak Stage Arch', caption: 'Contemporary floral arch for Tilak and Roka ceremonies.', uploadedAt: '09 Nov 2026', size: '3.2 MB' },
+    { id: 'rb-dec-13', url: 'photo-1782567531550-22e74704f7e3', category: 'decor', status: 'draft', title: 'Rose Petal Welcome Carpet', caption: 'Deep red velvet runner layered with fresh red rose petals.', uploadedAt: '08 Nov 2026', size: '3.4 MB' },
+    { id: 'rb-dec-14', url: 'photo-1526568929-7cdd510e77fd', category: 'decor', status: 'draft', title: 'Modern Tilak Stage Arch', caption: 'Contemporary floral arch for Tilak and Roka ceremonies.', uploadedAt: '09 Nov 2026', size: '3.2 MB' },
     { id: 'rb-dec-15', url: 'photo-1527529482837-4698179dc6ce', category: 'decor', status: 'draft', title: 'LED Wall Visual Stage Backdrop', caption: 'Dynamic visual graphics screen for Sangeet and Reception.', uploadedAt: '09 Nov 2026', size: '4.1 MB' },
-    { id: 'rb-dec-16', url: 'photo-1517248135467-4c7edcad34c4', category: 'decor', status: 'archived', title: 'Silver Bhoj Table Dressing', caption: 'Silver tableware setting from previous winter wedding season.', uploadedAt: '15 Sep 2026', size: '2.9 MB' },
-    { id: 'rb-dec-17', url: 'photo-1507676184212-d03ab07a01bf', category: 'decor', status: 'archived', title: 'Crimson Silk Mandap Drapes', caption: 'Deep crimson silk fabric backdrop used in 2025 Vivah ceremonies.', uploadedAt: '15 Sep 2026', size: '3.3 MB' },
-    { id: 'rb-dec-18', url: 'photo-1525610553991-2bede1a236e2', category: 'decor', status: 'archived', title: 'Outdoor Diya & Lamp String', caption: 'Warm tungsten filament bulbs for evening lawn bhoj dinners.', uploadedAt: '15 Sep 2026', size: '2.7 MB' },
+    { id: 'rb-dec-16', url: 'photo-1769812343353-ae6ca1250bc2', category: 'decor', status: 'archived', title: 'Silver Bhoj Table Dressing', caption: 'Silver tableware setting from previous winter wedding season.', uploadedAt: '15 Sep 2026', size: '2.9 MB' },
+    { id: 'rb-dec-17', url: 'photo-1727931301188-55b23fa9672e', category: 'decor', status: 'archived', title: 'Crimson Silk Mandap Drapes', caption: 'Deep crimson silk fabric backdrop used in 2025 Vivah ceremonies.', uploadedAt: '15 Sep 2026', size: '3.3 MB' },
+    { id: 'rb-dec-18', url: 'photo-1769812343353-ae6ca1250bc2', category: 'decor', status: 'archived', title: 'Outdoor Diya & Lamp String', caption: 'Warm tungsten filament bulbs for evening lawn bhoj dinners.', uploadedAt: '15 Sep 2026', size: '2.7 MB' },
 
     // 16 PEOPLE Photos: 9 Published, 3 Draft, 4 Archived
     { id: 'rb-peop-1', url: 'photo-1519741497674-611481863552', category: 'people', status: 'published', title: 'Guests Arriving at Foyer', caption: 'Traditional dhol welcome and guests receiving welcome drinks.', uploadedAt: '02 Nov 2026', size: '4.4 MB' },
@@ -671,7 +671,7 @@
     { id: 'rb-peop-8', url: 'photo-1758810409996-583f3bad7d51', category: 'people', status: 'published', title: 'Baraat Procession Entry', caption: 'Festive baraat dance at main driveway entrance.', uploadedAt: '05 Nov 2026', size: '4.5 MB' },
     { id: 'rb-peop-9', url: 'photo-1587271636175-90d58cdad458', category: 'people', status: 'published', title: 'Vedic Pheras Ritual', caption: 'Solemn fire ceremony surrounded by close family members.', uploadedAt: '06 Nov 2026', size: '4.0 MB' },
     { id: 'rb-peop-10', url: 'photo-1511795409834-ef04bbd61622', category: 'people', status: 'draft', title: 'Buffet Line Queue', caption: 'Guests sampling starters at live chaat stall.', uploadedAt: '07 Nov 2026', size: '3.6 MB' },
-    { id: 'rb-peop-11', url: 'photo-1520854221256-17451cc331bf', category: 'people', status: 'draft', title: 'Varmala Stage Moment', caption: 'Garland exchange with rose petals shower.', uploadedAt: '07 Nov 2026', size: '4.3 MB' },
+    { id: 'rb-peop-11', url: 'photo-1782567531550-22e74704f7e3', category: 'people', status: 'draft', title: 'Varmala Stage Moment', caption: 'Garland exchange with rose petals shower.', uploadedAt: '07 Nov 2026', size: '4.3 MB' },
     { id: 'rb-peop-12', url: 'photo-1530103862676-de8c9debad1d', category: 'people', status: 'draft', title: 'Haldi Morning Celebration', caption: 'Traditional haldi ceremony with bridesmaids.', uploadedAt: '08 Nov 2026', size: '3.7 MB' },
     { id: 'rb-peop-13', url: 'photo-1591969851586-adbbd4accf81', category: 'people', status: 'archived', title: 'Pre-wedding Couple Stroll', caption: 'Couple portrait session in courtyard pavilion.', uploadedAt: '20 Sep 2026', size: '3.2 MB' },
     { id: 'rb-peop-14', url: 'photo-1630526720753-aa4e71acf67d', category: 'people', status: 'archived', title: 'Bridal Entry with Phoolon Ki Chadar', caption: 'Brothers escorting bride under floral canopy.', uploadedAt: '20 Sep 2026', size: '4.1 MB' },

@@ -164,36 +164,14 @@
 
   /* ---------- state ---------- */
   function seed() {
-    const t0 = now();
-    const ev = {
-      id: 'VK-EV-24871', name: 'Aarav & Ananya Vivah', type: 'Wedding', date: '2027-02-14', guests: 300, locality: 'Delhi',
-      createdAt: t0 - 20 * DAY, services: [], payments: [], refunds: [], cancellations: [], reschedules: [], tickets: []
-    };
-    const picks = [['royal-banquet', 'silver'], ['phoolwari', 'silver'], ['candid-frames', 'silver'], ['mithaas', 'silver'], ['glam-neha', 'silver'], ['sound-wave', 'silver']];
-    picks.forEach(([vid, pid], i) => {
-      const v = partner(vid);
-      const p = pkgOf(v, pid);
-      ev.services.push({ id: 'SV-' + (101 + i), partnerId: vid, pkg: pid, price: v.perPlate ? p.veg * ev.guests : p.price, rate: v.perPlate ? p.veg : 0, guests: ev.guests, diet: 'veg', requestedAt: t0 - 20 * DAY, respondAt: t0 - 20 * DAY + (2 + i) * 3600e3, response: 'confirmed', confirmId: 'CNF-' + (5521 + i * 7), paid: 0, query: '', reply: '', qConfirmed: true });
-    });
-    const pay = { id: 'PAY-70412', t: t0 - 19 * DAY, method: 'UPI', kind: 'Advance (25%)', items: [] };
-    ev.services.forEach(s => { const a = Math.round(svcTotal(s) * ADV); s.paid = a; pay.items.push({ svcId: s.id, amount: a }); });
-    pay.fee = feeParts(ev.services.reduce((a, x) => a + svcTotal(x), 0)).total; ev.feePaid = true;
-    pay.amount = pay.items.reduce((a, b) => a + b.amount, 0) + pay.fee;
-    ev.payments.push(pay);
-    // Earlier cancellation of the DJ only — venue, catering etc. remain booked.
-    const dj = ev.services[5];
-    dj.cancelledAt = t0 - 9 * DAY;
-    const rf = { id: 'RF-31877', t: t0 - 9 * DAY, svcIds: [dj.id], amount: Math.round(dj.paid * 0.9), method: 'UPI' };
-    ev.refunds.push(rf);
-    ev.cancellations.push({ id: 'CN-20931', t: t0 - 9 * DAY, scope: 'service', svcIds: [dj.id], reason: 'Changed plans — booking a live band instead', paid: dj.paid, pct: 90, refundAmount: rf.amount, refundId: rf.id });
-    ev.tickets.push({ id: 'TK-1042', t: t0 - 15 * DAY, type: 'Question', svcId: ev.services[1].id, subject: 'Can the mandap colours be changed to peach?', desc: 'We would like peach and ivory instead of red.', resolved: true, reply: 'Phoolwari confirmed the colour change at no extra cost.' });
+    // New browsers start empty: no sample customer event and no business logged in.
     return {
       v: 1, user: null, locality: 'Delhi',
       cart: { event: { type: 'Wedding', name: '', date: isoPlus(120), guests: 300, locality: 'Delhi', budget: 500000 }, items: [], saved: [] },
       selectedPkgs: {},
-      compare: [], events: [ev],
+      compare: [], events: [],
       business: {
-        auth: { id: 'royal-banquet', name: 'Rajwada Palace Banquets', email: 'owner@rajwadapalace.com', phone: '98100' + '11221' },
+        auth: null,
         photos: {
           'royal-banquet': JSON.parse(JSON.stringify(D.SEED_ROYAL_PHOTOS || []))
         }
@@ -231,13 +209,17 @@
   if (!S.selectedPkgs) S.selectedPkgs = {};
   if (!S.business) {
     S.business = {
-      auth: { id: 'royal-banquet', name: 'Rajwada Palace Banquets', email: 'owner@rajwadapalace.com', phone: '98100' + '11221' },
+      auth: null,
       photos: { 'royal-banquet': JSON.parse(JSON.stringify(D.SEED_ROYAL_PHOTOS || [])) }
     };
   }
-  if (S.business.auth) {
-    S.business.auth.name = 'Rajwada Palace Banquets';
-    S.business.auth.email = 'owner@rajwadapalace.com';
+  // One-time clean-up of browsers that saved the old demo seed: drop the sample
+  // Strip legacy seeded event and Royal Banquet auto-login from older localStorage.
+  if (!S.mig || S.mig < 2) {
+    S.events = (S.events || []).filter(e => e.id !== 'VK-EV-24871');
+    if (S.business.auth && S.business.auth.id === 'royal-banquet' && S.business.auth.phone === '98100' + '11221') S.business.auth = null;
+    if (S.partner && S.partner.phone === '98100' + '11221') S.partner = null;
+    S.mig = 2;
   }
   if (!S.business.photos || !S.business.photos['royal-banquet']) {
     if (!S.business.photos) S.business.photos = {};
@@ -1038,7 +1020,7 @@
   /* ---------- header / footer / tabbar ---------- */
   function header() {
     const r = route(); const p0 = r.parts[0] || '';
-    const isBiz = p0 === 'business' || p0 === 'business-dashboard' || p0 === 'partner-dashboard';
+    const isBiz = (p0 === 'business' || p0 === 'business-dashboard' || p0 === 'partner-dashboard') && !!(S.business && S.business.auth);
     const hdrEl = $('#site-header'), ftrEl = $('#site-footer'), tabEl = $('#tabbar'), dockEl = $('#dock-root'), fabEl = $('#chat-fab');
     if (isBiz) {
       if (hdrEl && hdrEl.style) hdrEl.style.display = 'none';
@@ -1269,7 +1251,7 @@
 
   function pageMandir() {
     const M = D.MANDIRS, C = D.MANDIR_COST;
-    const src = list => list.map(([t, u]) => `<a href="${u}" target="_blank" rel="noopener">${esc(t)} ${ic('external')}</a>`).join(' · ');
+    const src = list => list.map(([t, u]) => `<a href="${u}" target="_blank" rel="noopener noreferrer">${esc(t)} ${ic('external')}</a>`).join(' · ');
     return `<section class="cat-banner" ${bg('photo-1774024051976-7b5a15542a05', 1600)}><div class="wrap">
       <div class="crumbs"><a href="#/">Home</a>${ic('chevronRight')}<a href="#/category/spiritual">Pandit Ji &amp; Spiritual</a>${ic('chevronRight')}<span>Mandir weddings</span></div>
       <h1>Arya Samaj Mandir weddings</h1>
@@ -1526,16 +1508,25 @@
   }
 
   function getBizVenue() {
-    const bizId = (S.business && S.business.auth && S.business.auth.id) || (S.partner && S.partner.id) || 'royal-banquet';
-    return partner(bizId) || partner('royal-banquet');
+    const bizId = (S.business && S.business.auth && S.business.auth.id) || (S.partner && S.partner.id);
+    return bizId ? partner(bizId) : partner('royal-banquet');
   }
 
+  // Shown instead of the portal when no business is logged in (e.g. after "Log out business").
+  function pageBusinessGate() {
+    return `<div class="wrap"><div class="empty" style="padding:70px 20px">${ic('store')}<h2 style="color:var(--plum-900);margin:0 0 6px">VivahKart Business Portal</h2><p>Log in with your registered mobile number to manage listings, bookings and payouts.</p><button class="btn btn-primary" data-act="business-login">${ic('store')}Business login</button></div></div>`;
+  }
   function pageBusinessPortal(subpage = 'dashboard', q = new URLSearchParams()) {
     const v = getBizVenue();
     if (!S.business) S.business = { auth: null, photos: {} };
     if (!S.business.photos) S.business.photos = {};
     if (!S.business.photos[v.id]) {
-      S.business.photos[v.id] = JSON.parse(JSON.stringify(D.SEED_ROYAL_PHOTOS || []));
+      if (v.id === 'royal-banquet') {
+        S.business.photos[v.id] = JSON.parse(JSON.stringify(D.SEED_ROYAL_PHOTOS || []));
+      } else {
+        const pics = (v.photos || []).slice(0, 6);
+        S.business.photos[v.id] = pics.map((url, i) => ({ id: `${v.id}-p${i + 1}`, url, category: 'raw', status: 'published', title: `${v.name} Photo ${i + 1}`, caption: '', uploadedAt: '01 Dec 2026', size: '2.0 MB' }));
+      }
     }
 
     let activeSubpage = subpage;
@@ -1652,18 +1643,18 @@
         <button class="biz-menu-toggle" data-act="biz-menu-toggle" aria-label="Toggle menu">${ic('menu')}</button>
         <div class="biz-search-bar">
           ${ic('search')}
-          <input type="text" placeholder="Search bookings, customers..." aria-label="Search" value="${esc(BIZ.searchQuery || '')}" oninput="window.bizLiveSearch(this.value)">
+          <input type="text" placeholder="Search bookings, customers..." aria-label="Search" value="${esc(BIZ.searchQuery || '')}" data-input="biz-search">
         </div>
       </div>
       <div class="biz-topbar-right">
-        <a href="#/partner/${v.id}" class="biz-view-live-btn" target="_blank" title="View customer-facing page">${ic('external')} View Public Profile</a>
+        <a href="#/partner/${v.id}" class="biz-view-live-btn" target="_blank" rel="noopener noreferrer" title="View customer-facing page">${ic('external')} View Public Profile</a>
         <button class="biz-notif-btn" data-act="biz-notif" aria-label="Notifications">
           ${ic('bell')}
           ${unreadCount > 0 ? `<span class="biz-notif-badge">${unreadCount}</span>` : ''}
         </button>
         <div class="biz-user-dropdown" data-act="biz-user-menu">
-          <img src="${D.img('photo-1507309270028-9121e9937409', 100)}" alt="Aman" class="biz-user-avatar">
-          <span class="biz-user-name">Hi, Aman</span>
+          <img src="${D.img(v.photos && v.photos[0] || 'photo-1507309270028-9121e9937409', 100)}" alt="${esc(v.name)}" class="biz-user-avatar">
+          <span class="biz-user-name">Hi, ${esc(v.name.split(' ')[0])}</span>
           ${ic('chevronDown')}
         </div>
       </div>
@@ -1722,13 +1713,13 @@
         <dt>Total Value</dt><dd><b style="font-size:15px;color:#281448">${inr(b.value)}</b></dd>
       </dl>
       <div class="modal-f" style="justify-content:space-between;margin-top:16px;gap:8px">
-        <button class="btn btn-ghost" onclick="toast('Booking slip printed', 'check')">${ic('check')} Print Slip</button>
+        <button class="btn btn-ghost" data-act="toast" data-msg="Booking slip printed">${ic('check')} Print Slip</button>
         <div style="display:flex;gap:8px">
           ${b.status === 'Pending' ? `
             <button class="btn btn-primary" style="background:#10B981;border-color:#10B981" data-act="biz-accept-booking" data-id="${b.id}">Accept Booking</button>
             <button class="btn btn-danger" data-act="biz-decline-booking" data-id="${b.id}">Decline</button>
           ` : ''}
-          <button class="btn btn-primary" onclick="closeModal()">Close</button>
+          <button class="btn btn-primary" data-act="close-modal">Close</button>
         </div>
       </div>
     </div>`);
@@ -2294,7 +2285,7 @@
       <div class="biz-stage3-controls">
         <div class="biz-slider-control">
           <span style="font-size:13px;font-weight:700;color:#281448">Expected Guests:</span>
-          <input type="range" min="100" max="800" step="25" value="${guests}" data-input="biz-guests-slider" oninput="window.updateBizGuests(this.value)">
+          <input type="range" min="100" max="800" step="25" value="${guests}" data-input="biz-guests-slider">
           <b style="font-size:15px;color:#7C3AED;min-width:70px" id="biz-guest-label">${guests} Guests</b>
         </div>
         <div class="biz-lighting-toggle">
@@ -2627,7 +2618,7 @@
         author: 'Pooja & Kunal Malhotra',
         date: 'Wedding Event · Nov 2026',
         rating: 5,
-        text: 'Rajwada Palace Banquets looked even better in real life than in the photos! The mandap setup was immaculate and the hospitality staff was extremely courteous throughout our wedding pheras.'
+        text: `${v.name} looked even better in real life than on See My Event! The setup was immaculate and the staff was extremely courteous throughout our wedding night.`
       },
       {
         id: 'rev-2',
@@ -2905,15 +2896,15 @@
 
       <div style="max-width:680px;display:flex;flex-direction:column;gap:14px;margin-top:14px">
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
-          <label class="field">Business Registered Entity<input value="Rajwada Palace Banquets Pvt. Ltd." readonly></label>
+          <label class="field">Business Registered Entity<input value="${esc(v.name)} Pvt. Ltd." readonly></label>
           <label class="field">Display Venue Name<input value="${esc(v.name)}" readonly></label>
         </div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
-          <label class="field">Registered Category<input value="Venues &amp; Banquet Halls" readonly></label>
+          <label class="field">Registered Category<input value="${esc((D.CATEGORIES.find(c => c.id === v.cat) || {}).name || v.cat)}" readonly></label>
           <label class="field">Operational City<input value="${esc(v.locality)}, Delhi NCR" readonly></label>
         </div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
-          <label class="field">General Manager<input value="Aman Saxena" readonly></label>
+          <label class="field">Contact Person<input value="${esc(v.name)} Manager" readonly></label>
           <label class="field">Registered GSTIN<input value="07AAAAA0000A1Z5" readonly></label>
         </div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
@@ -4185,7 +4176,7 @@
     else if (p0 === 'partners') html = pagePartners(r.q);
     else if (p0 === 'offers') html = pageOffers();
     else if (p0 === 'wishlist') html = pageWishlist();
-    else if (p0 === 'business' || p0 === 'business-dashboard' || p0 === 'partner-dashboard') html = pageBusinessPortal(p0 === 'business' ? (p1 || 'dashboard') : 'dashboard', r.q);
+    else if (p0 === 'business' || p0 === 'business-dashboard' || p0 === 'partner-dashboard') html = (S.business && S.business.auth) ? pageBusinessPortal(p0 === 'business' ? (p1 || 'dashboard') : 'dashboard', r.q) : pageBusinessGate();
     else if (p0 === 'concierge') html = pageConcierge(p1);
     else html = notFound();
     const isCustomerSubpage = !!p0 && !['business', 'business-dashboard', 'partner-dashboard', 'concierge'].includes(p0);
@@ -4319,15 +4310,14 @@
     const seg = `<div class="seg seg2" role="tablist"><button role="tab" aria-selected="${!isBiz}" class="${!isBiz ? 'on' : ''}" data-act="login-tab" data-tab="customer">${ic('user')}Customer</button><button role="tab" aria-selected="${isBiz}" class="${isBiz ? 'on' : ''}" data-act="login-tab" data-tab="business">${ic('store')}Business</button></div>`;
     if (isBiz) return openModal('Login / Sign Up', `${seg}<form data-form="business-login" class="modal-b" style="padding:0">
       <p style="margin:0;color:var(--muted)">For venues, decorators, photographers and other VivahKart businesses.</p>
-      <label class="field">Your business<select name="pid">${D.CATEGORIES.map(c => `<optgroup label="${esc(c.name)}">${D.PARTNERS.filter(v => v.cat === c.id).map(v => `<option value="${v.id}" ${v.id === 'royal-banquet' ? 'selected' : ''}>${esc(v.name)}</option>`).join('')}</optgroup>`).join('')}</select></label>
-      <label class="field">Registered mobile<input name="phone" required inputmode="numeric" pattern="[0-9]{10}" maxlength="10" placeholder="10-digit number" autocomplete="off" value="${'98100' + '11221'}"></label>
+      <label class="field">Your business<select name="pid" required><option value="" disabled selected>Choose your business…</option>${D.CATEGORIES.map(c => `<optgroup label="${esc(c.name)}">${D.PARTNERS.filter(v => v.cat === c.id).map(v => `<option value="${v.id}">${esc(v.name)}</option>`).join('')}</optgroup>`).join('')}</select></label>
+      <label class="field">Registered mobile<input name="phone" required inputmode="numeric" pattern="[0-9]{10}" maxlength="10" placeholder="10-digit number" autocomplete="off"></label>
       <button class="btn btn-primary" type="submit">Send OTP</button>
       <p class="note">${ic('info')}<span>Demo OTP: <b>1234</b>. Verified Business access.</span></p></form>`);
     openModal('Login / Sign Up', `${seg}<form data-form="login-phone" class="modal-b" style="padding:0">
-      <p style="margin:0;color:var(--muted)">Mobile number, OTP, name and city. Demo only: nothing leaves this browser.</p>
+      <p style="margin:0;color:var(--muted)">Name and mobile number. Demo only: nothing leaves this browser.</p>
       <label class="field">Your name<input name="name" required placeholder="e.g. Priya Sharma" autocomplete="off"></label>
       <label class="field">Mobile number<input name="phone" required inputmode="numeric" pattern="[0-9]{10}" maxlength="10" placeholder="10-digit number" autocomplete="off"></label>
-      <label class="field">City<select name="city">${D.LOCALITIES.map(l => `<option>${l}</option>`).join('')}</select></label>
       <button class="btn btn-primary" type="submit">Send OTP</button></form>`);
   }
 
@@ -4375,6 +4365,9 @@
   }
 
   const ACT = {
+    toast(el) { toast(el.dataset.msg || 'Done', 'check'); },
+    'close-toast'(el) { closeModal(); toast(el.dataset.msg || 'Done', 'check'); },
+    'biz-pick-file'() { const i = $('#biz-file-inp'); if (i) i.click(); },
     'sme-tab'(el) {
       SME.act = +el.dataset.n;
       const sev = S.events.find(e => e.id === (el.closest('.sme-stage') || {dataset: {}}).dataset.ev);
@@ -4533,7 +4526,7 @@
       openModal('Staff Login', `<form data-form="staff-login" class="modal-b" style="padding:0">
         <p style="margin:0;color:var(--muted)">For VivahKart operations and concierge staff.</p>
         <label class="field">Staff member<select name="who">${staffList.map(s => `<option value="${s.split(' (')[0]}">${s}</option>`).join('')}</select></label>
-        <label class="field">Passcode<input type="password" name="code" placeholder="1234" value="1234" required></label>
+        <label class="field">Passcode<input type="password" name="code" placeholder="Enter passcode" required></label>
         <button class="btn btn-primary" type="submit">Sign in</button></form>`);
     },
     'biz-menu-toggle'() {
@@ -4588,7 +4581,7 @@
         <p style="margin:0 0 12px">Are you sure you want to permanently remove <b>${esc(p ? p.title : 'this photo')}</b> from your library?</p>
         <p class="note" style="margin:0 0 16px">${ic('alert')}<span>This action cannot be undone. It will be removed from both business media and the customer page.</span></p>
         <div class="modal-f" style="justify-content:flex-end;gap:10px">
-          <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+          <button class="btn btn-ghost" data-act="close-modal">Cancel</button>
           <button class="btn btn-primary" style="background:#DC2626;border-color:#DC2626" data-act="biz-confirm-delete" data-id="${el.dataset.id}">Delete Permanently</button>
         </div>
       </div>`);
@@ -4640,7 +4633,7 @@
       openModal('Remove Selected Photos', `<div class="modal-b" style="padding:0">
         <p style="margin:0 0 14px">Permanently remove <b>${BIZ.selectedPhotos.size}</b> selected photos from your business library?</p>
         <div class="modal-f" style="justify-content:flex-end;gap:10px">
-          <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+          <button class="btn btn-ghost" data-act="close-modal">Cancel</button>
           <button class="btn btn-primary" style="background:#DC2626;border-color:#DC2626" data-act="biz-confirm-batch-delete">Delete Permanently</button>
         </div>
       </div>`);
@@ -4656,11 +4649,11 @@
     },
     'biz-upload-modal'() {
       openModal('Upload Property Photos', `<form data-form="biz-upload-photo" class="modal-b" style="padding:0">
-        <div class="biz-dropzone" onclick="document.getElementById('biz-file-inp').click()">
+        <div class="biz-dropzone" data-act="biz-pick-file">
           <div class="biz-dropzone-icon">${ic('plus')}</div>
           <b style="color:#281448;display:block;margin-bottom:4px">Drag &amp; drop photos here or click to browse</b>
           <span style="font-size:12px;color:#7A6F91">Supports high-res JPG, PNG up to 15 MB each</span>
-          <input type="file" id="biz-file-inp" style="display:none" accept="image/*" multiple onchange="toast('Photo staged for upload (demo)', 'check')">
+          <input type="file" id="biz-file-inp" style="display:none" accept="image/*" multiple data-change="biz-file-staged">
         </div>
         <div style="margin-top:14px;display:flex;flex-direction:column;gap:10px">
           <label class="field">Photo Title<input name="title" required placeholder="e.g. Mandap Floral Architecture" autocomplete="off" value="Signature Wedding Mandap Setup"></label>
@@ -4672,7 +4665,7 @@
           <label class="field">Caption &amp; Details<input name="caption" placeholder="e.g. Dressed with fresh crimson roses and crystal chandeliers" value="Handcrafted royal mandap styling with ambient uplighting"></label>
         </div>
         <div class="modal-f" style="justify-content:flex-end;margin-top:16px;gap:10px">
-          <button type="button" class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+          <button type="button" class="btn btn-ghost" data-act="close-modal">Cancel</button>
           <button type="submit" class="biz-gold-btn">Upload &amp; Set Live on Site</button>
         </div>
       </form>`);
@@ -4732,7 +4725,7 @@
         <dl class="kv" style="margin-top:14px">
           <dt>Invoice Ref</dt><dd>VKP#${id}</dd>
           <dt>Settlement Date</dt><dd>20 Nov 2025</dd>
-          <dt>Beneficiary</dt><dd>Rajwada Palace Banquets Pvt. Ltd.</dd>
+          <dt>Beneficiary</dt><dd>${esc(v.name)} Pvt. Ltd.</dd>
           <dt>GSTIN</dt><dd>07AAAAA0000A1Z5</dd>
           <dt>Gross Payout</dt><dd>₹1,20,000</dd>
           <dt>TDS Withheld (1%)</dt><dd>₹1,200</dd>
@@ -4740,7 +4733,7 @@
           <dt>Bank Reference</dt><dd>HDFC Bank •••• 4091 (UTR #8841920)</dd>
         </dl>
         <div class="modal-f" style="justify-content:flex-end;margin-top:14px">
-          <button class="btn btn-primary" onclick="closeModal();toast('Invoice PDF downloaded', 'check')">${ic('download')} Download PDF</button>
+          <button class="btn btn-primary" data-act="close-toast" data-msg="Invoice PDF downloaded">${ic('download')} Download PDF</button>
         </div>
       </div>`);
     },
@@ -4768,7 +4761,7 @@
           <label class="field">Offer Description<textarea name="desc" rows="2" required placeholder="Details of discount or complimentary services included..."></textarea></label>
         </div>
         <div class="modal-f" style="justify-content:flex-end;gap:10px;margin-top:16px">
-          <button type="button" class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+          <button type="button" class="btn btn-ghost" data-act="close-modal">Cancel</button>
           <button class="biz-gold-btn" type="submit">Activate Campaign</button>
         </div>
       </form>`);
@@ -4783,7 +4776,7 @@
           <label class="field">Space Description<textarea name="desc" rows="2" placeholder="Key highlights and amenities..."></textarea></label>
         </div>
         <div class="modal-f" style="justify-content:flex-end;gap:10px;margin-top:16px">
-          <button type="button" class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+          <button type="button" class="btn btn-ghost" data-act="close-modal">Cancel</button>
           <button class="biz-gold-btn" type="submit">Add Space to Listing</button>
         </div>
       </form>`);
@@ -4800,7 +4793,7 @@
           </select></label>
         </div>
         <div class="modal-f" style="justify-content:flex-end;gap:10px;margin-top:16px">
-          <button type="button" class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+          <button type="button" class="btn btn-ghost" data-act="close-modal">Cancel</button>
           <button class="biz-gold-btn" type="submit">Save Changes</button>
         </div>
       </form>`);
@@ -4816,7 +4809,7 @@
           <div style="background:#f4eefc;padding:12px;border-radius:10px;font-size:12.5px;color:#281448"><b>✔ Top 3 Search Placement</b><br><small style="color:#7A6F91">3x higher profile visits</small></div>
           <div style="background:#f4eefc;padding:12px;border-radius:10px;font-size:12.5px;color:#281448"><b>✔ Instant WhatsApp Leads</b><br><small style="color:#7A6F91">Pre-screened wedding clients</small></div>
         </div>
-        <button class="biz-gold-btn" style="width:100%;padding:10px" onclick="closeModal();toast('Upgrade requested. Your business manager will contact you.', 'check')">Upgrade for ₹4,999 / mo</button>
+        <button class="biz-gold-btn" style="width:100%;padding:10px" data-act="close-toast" data-msg="Upgrade requested. Your business manager will contact you.">Upgrade for ₹4,999 / mo</button>
       </div>`);
     },
     'biz-boost'() {
@@ -4834,8 +4827,8 @@
         <p style="font-size:13px;color:#4B3E65;margin:0 0 14px">Direct helpline: <b>${CALL_NO}</b> (Mon–Sun, 9 AM – 8 PM)</p>
         <label class="field">Message for Support Team<textarea rows="3" placeholder="How can we assist your business today?"></textarea></label>
         <div class="modal-f" style="justify-content:flex-end;gap:10px;margin-top:14px">
-          <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
-          <button class="biz-gold-btn" onclick="closeModal();toast('Support request submitted. We will call you within 30 minutes.', 'check')">Send Message</button>
+          <button class="btn btn-ghost" data-act="close-modal">Cancel</button>
+          <button class="biz-gold-btn" data-act="close-toast" data-msg="Support request submitted. We will call you within 30 minutes.">Send Message</button>
         </div>
       </div>`);
     },
@@ -5558,7 +5551,10 @@
 
       if (!S.business) S.business = { auth: null, photos: {} };
       if (!S.business.photos) S.business.photos = {};
-      if (!S.business.photos[v.id]) S.business.photos[v.id] = JSON.parse(JSON.stringify(D.SEED_ROYAL_PHOTOS || []));
+      if (!S.business.photos[v.id]) {
+        if (v.id === 'royal-banquet') S.business.photos[v.id] = JSON.parse(JSON.stringify(D.SEED_ROYAL_PHOTOS || []));
+        else { const pics = (v.photos || []).slice(0, 6); S.business.photos[v.id] = pics.map((url, i) => ({ id: `${v.id}-p${i + 1}`, url, category: 'raw', status: 'published', title: `${v.name} Photo ${i + 1}`, caption: '', uploadedAt: '01 Dec 2026', size: '2.0 MB' })); }
+      }
 
       S.business.photos[v.id].unshift(newPhoto);
       save(); closeModal(); render();
@@ -5585,9 +5581,9 @@
       toast(ex ? `${p.name} package updated in cart` : `${v.name} (${p.name} package) added to your cart`, 'cart');
     },
     'login-phone'(f) {
-      const name = f.name.value.trim(), phone = f.phone.value.trim(), city = f.city.value;
+      const name = f.name.value.trim(), phone = f.phone.value.trim();
       if (!/^\d{10}$/.test(phone)) { toast('Enter a 10-digit mobile number', 'alert'); return; }
-      openModal('Verify OTP', `<form data-form="login-otp" data-name="${esc(name)}" data-phone="${esc(phone)}" data-city="${esc(city)}" class="modal-b" style="padding:0">
+      openModal('Verify OTP', `<form data-form="login-otp" data-name="${esc(name)}" data-phone="${esc(phone)}" class="modal-b" style="padding:0">
         <p style="margin:0;color:var(--muted)">Enter OTP sent by VivahKart to +91 ${esc(phone.slice(0, 2))}••••••${esc(phone.slice(-2))}.</p>
         <div class="callout gold">${ic('info')}<span>Demo OTP: <b>1234</b></span></div>
         <label class="field">OTP<input name="otp" inputmode="numeric" maxlength="4" required autocomplete="one-time-code"></label>
@@ -5595,7 +5591,7 @@
     },
     'login-otp'(f) {
       if (f.otp.value !== '1234') { toast('Incorrect OTP. Use 1234 in this demo.', 'alert'); return; }
-      S.user = { name: f.dataset.name, phone: f.dataset.phone, city: f.dataset.city };
+      S.user = { name: f.dataset.name, phone: f.dataset.phone, city: S.locality || 'Delhi' };
       save(); closeModal(); toast(`Welcome to VivahKart, ${S.user.name.split(' ')[0]}!`, 'heart');
       const fn = afterLogin; afterLogin = null;
       if (fn) fn(); else render();
@@ -5684,6 +5680,7 @@
   };
 
   const CHANGE = {
+    'biz-file-staged'() { toast('Photo staged for upload (demo)', 'check'); },
     'evt-gsel'(el) {
       const f = el.closest('form');
       if (!f) return;
@@ -5840,6 +5837,10 @@
       st.querySelector('#sme-strip').outerHTML = silhouetteStrip(t);
       return;
     }
+    const bs = e.target.closest('[data-input="biz-search"]');
+    if (bs) { if (window.bizLiveSearch) window.bizLiveSearch(bs.value); return; }
+    const bg = e.target.closest('[data-input="biz-guests-slider"]');
+    if (bg) { if (window.updateBizGuests) window.updateBizGuests(bg.value); return; }
     const el = e.target.closest('[data-input="sme-sweep"]');
     if (!el) return;
     const w = SME.sweep = +el.value, st = el.closest('.sme-act2');
