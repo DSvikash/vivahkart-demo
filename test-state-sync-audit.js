@@ -333,7 +333,7 @@ ACT['lv-partner']({ dataset: { vid: 'wedding-stories' } });
 ACT['lv-tier']({ dataset: { t: 'gold' } });
 ACT['lv-add-cart']();
 ACT['close-layer']();
-assert.ok(modalContent.includes('data-act="plan-direct-pay"'), 'Step 2 must route directly to Cart / Direct Payment (Screen 4 removed)');
+assert.ok(modalContent.includes('data-act="plan-send-concierge"'), 'Step 2 must route to Cart / Concierge (Screen 4 removed)');
 assert.ok(!modalContent.includes('Choose one partner &amp; package for each service'), 'Redundant Screen 4 must be removed');
 console.log('   ✔ Ceremony filtering, Wedding Mehendi/Haldi, Immediate Layer Add-to-Cart, and Uncheck verified.');
 
@@ -369,13 +369,16 @@ assert.ok(!appContent.includes('Verified photo sets'), 'Customer partner page mu
 
 location.hash = `#/my-event/${evId}`;
 global.window.VK_APP.render();
-assert.ok(!appContent.includes('Blueprint'), 'My Event must NOT contain Blueprint stage or section');
 assert.ok(!appContent.includes('>Booked<'), 'My Event must NOT contain Booked stage or section');
 assert.ok(!appContent.includes('See My Event'), 'My Event must NOT contain See My Event section');
 assert.ok(!appContent.includes('1. Raw (Original Space)'), 'My Event must NOT contain 3-step Raw/Decoration/Guests UI');
-assert.ok(appContent.includes('Proceed to Direct Payment'), 'My Event must provide Direct Payment action');
+assert.ok(appContent.includes('with our concierge team'), 'My Event must show the concierge waiting state');
 
-// Verify Direct Payment Checkout works immediately without meeting/blueprint gate
+// Checkout is locked until the concierge unlocks payment
+location.hash = `#/checkout/${evId}`;
+global.window.VK_APP.render();
+assert.ok(appContent.includes('Payment opens after our concierge'), 'Checkout must be locked before concierge unlock');
+global.window.VK_APP.S.events.find(e => e.id === evId).gate = { meeting: null, held: Date.now(), calls: [], inbound: null, unlocked: { t: Date.now(), by: 'test' }, notes: '' };
 location.hash = `#/checkout/${evId}`;
 global.window.VK_APP.render();
 assert.ok(appContent.includes('tier-pill tier-platinum'), 'Checkout must render Platinum tier badge');
@@ -471,9 +474,10 @@ allCats.slice(0, 15).forEach(cat => {
   const firstP = global.window.VK_DATA.PARTNERS.find(p => p.cat === cat.id);
   if (firstP) S_GLOBAL.cart.items.push({ partnerId: firstP.id, pkg: 'silver', diet: 'veg' });
 });
-ACT['plan-direct-pay']();
+ACT['plan-send-concierge']();
 const multiEv = S_GLOBAL.events[S_GLOBAL.events.length - 1];
-assert.strictEqual(multiEv.services.length, 15, '15 services transferred to Direct Payment event');
+assert.strictEqual(multiEv.services.length, 15, '15 services transferred to the concierge booking');
+multiEv.gate = { meeting: null, held: Date.now(), calls: [], inbound: null, unlocked: { t: Date.now(), by: 'test' }, notes: '' };
 location.hash = `#/checkout/${multiEv.id}`;
 global.window.VK_APP.render();
 assert.ok(appContent.includes('data-act="remove-svc"'), 'Checkout must allow removing unpaid services');

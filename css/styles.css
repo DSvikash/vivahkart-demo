@@ -5035,3 +5035,10 @@ body:has(.evt-scope[data-evt-active="1"]) #site-footer {
 
 
 
+
+/* Concierge-gated payment */
+.bp-sum { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin: 0 0 12px; background: #fff; }
+.bp-sum h4 { margin: 0 0 8px; font-size: 14px; color: var(--plum-900); }
+.cg-tabs { margin: 8px 0 12px; flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.cg-tabs .chip { flex: none; white-space: nowrap; min-height: 36px; }
+@media (max-width: 767px) { .cg-tabs { margin-left: -4px; } }
