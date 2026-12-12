@@ -15,6 +15,9 @@ jobs:
         with:
           node-version: 22
 
+      - name: Build dist bundle
+        run: node scripts/build.js
+
       - name: Run all test-*.js scripts
         run: |
           failed=0
