@@ -336,8 +336,9 @@
   const gateOf = ev => ev.gate || (ev.gate = { meeting: null, held: null, deadline: null, calls: [], inbound: null, unlocked: null, notes: '', waRequested: null, waSent: null });
   const gateOn = ev => !ev.payments.length;
   const callsDone = g => g.calls.length >= 2 ? g.calls.every(c => c.result) : g.calls.some(c => c.result === 'Answered');
-  const answered = g => g.calls.some(c => c.result === 'Answered');
-  const verified = g => answered(g) || !!g.inbound;
+  // Verified = an outbound call the customer answered, or any inbound call from the customer.
+  const answered = g => g.calls.some(c => c.dir !== 'in' && c.result === 'Answered');
+  const verified = g => answered(g) || !!g.inbound || g.calls.some(c => c.dir === 'in');
   const dueBy = ev => ev.createdAt + SLA_MS; // the 2-hour call clock starts when the customer sends the enquiry
   function gateStage(ev) {
     const g = gateOf(ev);
@@ -348,6 +349,20 @@
     return 'unlock';
   }
   const bpOk = ev => !!(ev.journey && ev.journey.blueprintApproved);
+  // Payment unlock needs all three: Conversation held + Customer verified + Blueprint approved (by the customer).
+  const unlockChecks = ev => { const g = gateOf(ev); return [['Conversation held', !!g.held], ['Customer verified', verified(g)], ['Blueprint approved', bpOk(ev)]]; };
+  const canUnlock = ev => !gateOf(ev).unlocked && unlockChecks(ev).every(c => c[1]);
+  const PIPE = [['meeting', 'Meeting to schedule'], ['meeting-wait', 'Meeting scheduled'], ['call', 'Calls and verification'], ['unlock', 'Ready to unlock'], ['open', 'Payment unlocked']];
+  function pipeline(ev) {
+    const ci = PIPE.findIndex(p => p[0] === gateStage(ev));
+    return `<ol class="pl-steps" aria-label="Concierge verification steps">${PIPE.map(([k, l], i) => { const st = i < ci || (k === 'open' && ci === 4) ? 'done' : i === ci ? 'cur' : 'ahead'; return `<li class="pl-step ${st}"${st === 'cur' ? ' aria-current="step"' : ''}><span class="pl-n">${st === 'done' ? ic('check') : i + 1}</span><b>${l}</b><small>${st === 'done' ? 'Done' : st === 'cur' ? 'Current step' : 'Not yet'}</small></li>`; }).join('')}</ol>`;
+  }
+  // 2-hour concierge response window, counted from the booking request. Hidden once the customer is verified.
+  function slaText(ev) {
+    const left = dueBy(ev) - now(), m = Math.round(Math.abs(left) / 60000), hm = `${Math.floor(m / 60)}h ${m % 60}m`;
+    return left >= 0 ? `Concierge response due in ${hm}` : `Overdue by ${hm}`;
+  }
+  const slaBadge = (ev, sub) => verified(gateOf(ev)) ? '' : `<div class="sla-badge${dueBy(ev) < now() ? ' late' : ''}" role="status">${ic('clock')}<div><b data-sla="${ev.id}">${slaText(ev)}</b><small>${sub || '2-hour concierge response window'}</small></div></div>`;
   const payOpen = ev => !!(ev.gate && ev.gate.unlocked) || ev.payments.length > 0;
   const GATE_TAG = { meeting: ['tag-amber', 'Meeting to schedule'], 'meeting-wait': ['tag-plum', 'Meeting scheduled'], call: ['tag-plum', 'Meeting held'], unlock: ['tag-gold', 'Ready to unlock'], open: ['tag-green', 'Payment unlocked'] };
   const gateTag = ev => { if (ev.payments.length) return '<span class="tag tag-green">Paid</span>'; const [c, l] = GATE_TAG[gateStage(ev)]; return `<span class="tag ${c}">${l}</span>`; };
@@ -397,7 +412,17 @@
   ];
   const signal = (ev, type) => { if (!ev || S.staff) return; const j = journeyOf(ev); if (!j.signals) j.signals = []; if (!j.signals.some(x => x.type === type)) { j.signals.push({ type, t: now() }); save(); } };
   const journeyOf = ev => ev.journey || (ev.journey = { host: { name: 'Priya Kapoor', role: 'Customer Success', years: 4, languages: 'Hindi, English' }, visitRequested: null, blueprintApproved: null, waThread: [], signals: [] });
-  // The stage is derived from event state each time, never stored.
+  // Customer journey: 7 stages, derived from event state on every render, never stored.
+  const STAGES = ['Requests sent', 'Partner responses', 'Queries confirmed', 'Welcome Conversation', 'Blueprint approved', 'Payment', 'Event confirmed'];
+  function stageFlags(ev) {
+    const svcs = liveSvcs(ev), st = svcs.map(svcStatus), g = gateOf(ev), paid = ev.payments.length > 0;
+    const replied = svcs.length > 0 && !st.includes('awaiting');
+    const queriesOk = replied && svcs.every((s, i) => st[i] !== 'confirmed' || s.qConfirmed) && !st.includes('unavailable');
+    return [svcs.length > 0, replied, queriesOk || paid || !!g.unlocked, (!!g.held && verified(g)) || paid || !!g.unlocked, bpOk(ev) || paid, paid,
+      paid && st.every(x => x !== 'confirmed' && x !== 'awaiting')];
+  }
+  const stageOf = ev => { const f = stageFlags(ev), i = f.indexOf(false); return i < 0 ? 7 : i + 1; };
+  // Legacy 4-step key, kept for existing callers.
   function journeyStage(ev) {
     const svcs = liveSvcs(ev), st = svcs.map(svcStatus);
     if (ev.payments.length || gateOf(ev).unlocked) return 'payment';
@@ -4057,6 +4082,20 @@
     if (ev) return liveSvcs(ev).filter(s => ['confirmed', 'booked', 'paid', 'awaiting'].includes(svcStatus(s))).map(s => { const v = partner(s.partnerId), p = pkgOf(v, s.pkg); return { v, tier: p.name, detail: s.rate ? `${dietLabel(s.diet)} · ${inr(s.rate)} × ${s.guests} guests` : '', amount: svcTotal(s) }; });
     return cartLines().map(l => ({ v: l.v, tier: l.p.name, detail: l.v.perPlate ? `${dietLabel(l.diet)} · ${inr(l.unit)} × ${S.cart.event.guests} guests` : '', amount: Math.round(l.price * (1 + GST)) }));
   }
+  const CALL_OUTCOMES = ['Answered', 'No answer', 'Busy', 'Voicemail'];
+  function bookingSummaryText(ev) {
+    const svcs = liveSvcs(ev).filter(s => ['confirmed', 'booked', 'paid'].includes(svcStatus(s)));
+    return `Namaste ${custName(ev)}!\nHere is your VivahKart booking summary: these are the Partners and packages you selected.\nBooking: ${ev.id}\nEvent: ${ev.type} · ${ev.date}\nLocation: ${ev.locality} · ${ev.guests} guests\n\nYour selected services:\n` +
+      svcs.map(s => { const v = partner(s.partnerId); return `• ${v.name} (${pkgOf(v, s.pkg).name})`; }).join('\n');
+  }
+  function waSentModal(ev) {
+    const g = gateOf(ev), txt = bookingSummaryText(ev);
+    openModal('Customer received the booking summary', `<div class="wa-sent">
+      <p class="wa-sent-sub">Simulated WhatsApp popup · no real message is sent</p>
+      <div class="wa-sent-ok">${ic('check')}<div><b>Delivered to ${esc(custName(ev))}</b><small>Sent automatically when payment was unlocked · ${g.waSent ? fmtDT(g.waSent) : ''}</small></div></div>
+      <div class="wa-sent-msg"><div class="wa-sent-from"><span aria-hidden="true">V</span><div><b>VivahKart</b><small>Demo business message</small></div></div>
+      <div class="wa-sent-b">${esc(txt).replace(/\n/g, '<br>')}</div></div></div>`);
+  }
   function waModal(ev) {
     const e = ev || { ...S.cart.event, customer: S.user }, lines = waLines(ev), g = ev ? gateOf(ev) : null;
     const first = ((e.customer && e.customer.name) || (S.user && S.user.name) || '').split(' ')[0];
@@ -4891,9 +4930,24 @@
     'cg-unlock'(el) {
       const ev = S.events.find(e => e.id === el.dataset.ev), g = gateOf(ev);
       if (g.unlocked) return;
-      if (!g.held || !bpOk(ev)) { toast('Meeting must be held and the customer must approve the blueprint first', 'alert'); return; }
-      g.unlocked = { t: now(), by: S.staff ? S.staff.name : 'VivahKart executive' }; save(); render(); dockRender(); toast('Payment unlocked for the customer', 'check');
+      if (!canUnlock(ev)) { toast('Unlock needs all three: conversation held, customer verified and blueprint approved', 'alert'); return; }
+      g.unlocked = { t: now(), by: S.staff ? S.staff.name : 'VivahKart executive' };
+      // The booking summary goes out automatically on unlock (simulated WhatsApp, nothing is really sent).
+      g.waSent = now(); waThreadPush(ev, 'booking-summary', bookingSummaryText(ev));
+      save(); render(); dockRender(); waSentModal(ev);
     },
+    'wa-sent-view'(el) { const ev = S.events.find(e => e.id === el.dataset.ev); if (ev) waSentModal(ev); },
+    'cg-log-call'(el) {
+      const ev = S.events.find(e => e.id === el.dataset.ev); if (!ev || !S.staff && D.APP_MODE !== 'demo') return;
+      const g = gateOf(ev), box = el.closest('.cg-callbox'), dir = el.dataset.dir === 'in' ? 'in' : 'out';
+      const result = dir === 'in' ? 'Answered' : ((box && box.querySelector('[name="outcome"]').value) || 'No answer');
+      const note = box ? (box.querySelector('[name="note"]').value || '').trim().slice(0, 200) : '';
+      if (!CALL_OUTCOMES.includes(result)) return;
+      g.calls.push({ n: g.calls.length + 1, dir, result, note, t: now(), by: S.staff ? S.staff.name : 'VivahKart executive' });
+      save(); render(); dockRender();
+      toast(verified(g) ? 'Call logged. Customer verified' : `Call logged: ${result}`, 'phone');
+    },
+    'clock-add'(el) { const d = Math.max(0, Math.min(30, +el.dataset.days || 0)); CLOCK.offset += d * DAY; tick(); render(); toast(`Demo clock moved ${d} day${d === 1 ? '' : 's'} ahead`, 'clock'); },
     'cg-wa-preview'(el) { waModal(S.events.find(e => e.id === el.dataset.ev)); },
     'cg-wa-send'(el) { const g = gateOf(S.events.find(e => e.id === el.dataset.ev)); g.waSent = now(); save(); render(); toast('WhatsApp catalog sent to the customer (demo)', 'message'); },
     'login-tab'(el) { loginModal(undefined, el.dataset.tab); },
@@ -5476,6 +5530,14 @@
       if (f.code.value.trim() !== '123456') { toast('Incorrect OTP.', 'alert'); return; } // TODO: MOCK hardcoded demo OTP
       S.staff = { name: f.who.value.trim() }; try { sessionStorage.setItem(STAFF_KEY, JSON.stringify(S.staff)); } catch (e) { /* ignore */ } closeModal(); toast(`Welcome, ${S.staff.name}`, 'headset'); go('#/concierge');
     },
+    'meeting-inline'(f) {
+      const ev = S.events.find(e => e.id === f.dataset.ev); if (!ev) return;
+      const g = gateOf(ev), v = f.at.value, t = new Date(v).getTime();
+      if (!v || isNaN(t) || t < now() - 60e3) { toast('Please pick a time from now onwards', 'alert'); return; }
+      const old = g.meeting, next = { date: v.slice(0, 10), time: hhmm(t), mode: (old && old.mode) || 'Video call', at: t, by: f.dataset.by === 'staff' ? 'staff' : 'customer' };
+      g.meeting = Object.assign({ status: 'scheduled', changes: old ? (old.changes || 0) + 1 : 0, history: old ? [...(old.history || []), `${fmtDate(old.date)} ${old.time}`] : [] }, next);
+      save(); render(); dockRender(); toast(old ? 'Welcome Conversation rescheduled' : 'Welcome Conversation scheduled', 'calendarCheck');
+    },
     meeting(f) {
       const ev = S.events.find(e => e.id === f.dataset.ev), g = gateOf(ev), d = f.date.value;
       if (!d || d < isoPlus(1)) { toast('Please pick a date from tomorrow onwards', 'alert'); return; }
@@ -5747,6 +5809,7 @@
       if (!PL.bm) syncPlanBudget();
       if (custom) n.focus();
     },
+    'cg-pick'(el) { go('#/concierge/' + encodeURIComponent(el.value)); },
     'cg-prompt'(el) { CG_ASKED[el.dataset.k] = el.checked; },
     'cg-notes'(el) { gateOf(S.events.find(e => e.id === el.dataset.ev)).notes = el.value; save(); },
     'pl-loc'(el) { PL.locality = el.value; PL.bm = false; syncPlanBudget(); },
@@ -5971,5 +6034,5 @@
   document.body.insertAdjacentHTML('beforeend', `<button id="chat-fab" class="chat-fab" data-act="chat" aria-label="Chat with VivahKart Assistant">${ic('message')}<span>Chat</span></button><div id="chat-root"></div>`);
   footer();
   render();
-  window.VK_APP = { openLayer, renderLayer, ACT, S, D, render, go, getLV: () => LV, getPL: () => PL, cartLines, cartTotals, openPlan, planToCart, planDraft, sendRequests, planMainIds, planOthersIds, planAllowedIds };
+  window.VK_APP = { stageOf, stageFlags, gateOf, gateStage, verified, canUnlock, journeyOf, pageMyEvent, pageConcierge, slaText, openLayer, renderLayer, ACT, S, D, render, go, getLV: () => LV, getPL: () => PL, cartLines, cartTotals, openPlan, planToCart, planDraft, sendRequests, planMainIds, planOthersIds, planAllowedIds };
 })();
