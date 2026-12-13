@@ -84,7 +84,7 @@ body:not(:has(.hero, .evt-page, .cat-banner)) main#app { padding-top: 78px; }
 .logo { display: inline-flex; align-items: center; gap: 8px; font-weight: 800; font-size: 24px; letter-spacing: -.5px; color: var(--plum-900); white-space: nowrap; }
 .logo .k { color: var(--gold-600); }
 .logo .logo-mark { display: block; flex: none; }
-.logo .logo-full { display: block; height: 42px; width: auto; max-width: 190px; object-fit: contain; background: transparent; padding: 0; box-shadow: none; }
+.logo .logo-full { display: block; height: 48px; width: auto; max-width: 215px; object-fit: contain; background: transparent; padding: 0; box-shadow: none; filter: saturate(1.45) contrast(1.12) drop-shadow(0 0 10px rgba(255, 255, 255, .85)) drop-shadow(0 2px 6px rgba(185, 28, 28, .45)); }
 .logo .logo-mark { width: 38px; height: 38px; }
 .logo.light { color: #fff; }
 .logo.light .k { color: var(--gold); }
@@ -148,8 +148,8 @@ button.chip:hover { border-color: var(--lav-300); }
 
 /* ---------- Home (reference layout) ---------- */
 .script { font-family: var(--script); font-weight: 400; }
-.hero2 { position: relative; color: #fff; background-size: cover; background-position: center 40%; background-color: var(--plum-950); margin-top: calc(-1 * 78px); padding-top: 78px; }
-.hero2::before { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(23, 11, 59, .92) 0%, rgba(23, 11, 59, .7) 40%, rgba(23, 11, 59, .2) 75%, rgba(23, 11, 59, .45) 100%), linear-gradient(0deg, rgba(23, 11, 59, .95) 0%, rgba(23, 11, 59, 0) 40%); }
+.hero2 { position: relative; color: #fff; background-size: cover; background-position: center 40%; background-color: #0c4a6e; margin-top: calc(-1 * 78px); padding-top: 78px; }
+.hero2::before { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(14, 116, 178, .78) 0%, rgba(56, 189, 248, .42) 42%, rgba(56, 189, 248, .08) 76%, rgba(14, 116, 178, .18) 100%), linear-gradient(0deg, rgba(12, 74, 110, .62) 0%, rgba(12, 74, 110, 0) 38%); }
 .hero2 > * { position: relative; }
 .hero2-in { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; padding-block: 44px 80px; }
 .hero2 h1 { font-family: var(--serif); font-weight: 700; font-size: clamp(42px, 6vw, 82px); line-height: 1.02; margin: 0; letter-spacing: -1px; position: relative; text-shadow: 0 4px 30px rgba(0, 0, 0, .35); }
@@ -573,7 +573,7 @@ button.chip:hover { border-color: var(--lav-300); }
   .wrap { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
   #site-header { --hdr-h: 62px; }
   body:not(:has(.hero, .evt-page, .cat-banner)) main#app { padding-top: 62px; }
-  .logo .logo-full { height: 32px; max-width: 140px; padding: 0; }
+  .logo .logo-full { height: 36px; max-width: 155px; padding: 0; }
   .hdr { gap: 8px; }
   .brand .logo { font-size: 22px; }
   .brand .logo .logo-mark { width: 34px; height: 34px; }
