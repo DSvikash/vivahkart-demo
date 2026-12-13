@@ -1220,7 +1220,7 @@
     const featured = ['royal-banquet', 'wedding-stories', 'phoolwari'].map(partner);
     const maxOff = Math.max(...D.PARTNERS.map(v => v.offer));
     return `
-    <section class="hero2" ${bg(D.PHOTOS.hero, 1800)}>
+    <section class="hero2" ${bg('img/vivahkart-hero-palace.jpg', 1800)}>
       <div class="wrap hero2-in">
         <div class="hero2-copy">
           <h1>Dream Wedding<br>Made <span class="easy script">Easy</span><svg class="swash" viewBox="0 0 120 20" aria-hidden="true"><path d="M2 14 C 40 4, 80 4, 118 8" /></svg></h1>
