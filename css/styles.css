@@ -3691,7 +3691,7 @@ body.immersive-theme::after {
   pointer-events: none;
   background-image:
     linear-gradient(155deg, rgba(255, 250, 244, 0.72) 0%, rgba(247, 242, 255, 0.65) 50%, rgba(255, 248, 238, 0.74) 100%),
-    url('../img/hero-mandap.jpg');
+    url('../img/vivahkart-hero-palace.jpg');
   background-size: cover;
   background-position: center top;
 }
@@ -3778,7 +3778,7 @@ body.immersive-theme .callout.gold {
   background-color: #fbf8ff;
   background-image:
     linear-gradient(155deg, rgba(255, 250, 244, 0.68) 0%, rgba(247, 242, 255, 0.60) 50%, rgba(255, 248, 238, 0.70) 100%),
-    url('../img/hero-mandap.jpg') !important;
+    url('../img/vivahkart-hero-palace.jpg') !important;
   background-size: cover;
   background-position: center top;
   border: 1.5px solid rgba(245, 166, 35, 0.45);
@@ -3953,7 +3953,7 @@ body.immersive-theme .callout.gold {
   background-color: #fbf8ff;
   background-image:
     linear-gradient(160deg, rgba(255, 251, 246, 0.76) 0%, rgba(246, 240, 255, 0.70) 55%, rgba(255, 248, 238, 0.78) 100%),
-    url('../img/hero-mandap.jpg');
+    url('../img/vivahkart-hero-palace.jpg');
   background-size: cover;
   background-position: center top;
 }

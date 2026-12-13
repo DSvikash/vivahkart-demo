@@ -30,7 +30,7 @@
   EVENTS.forEach(e => { EVENT_CONFIGS[e.slug] = e; EVENT_CONFIGS[e.label] = e; if (e.id) EVENT_CONFIGS[e.id] = e; });
 
   const PHOTOS = {
-    hero: 'hero-mandap', // cropped from the founder's reference image (01_References/VivahKart_Home_Reference.jpg)
+    hero: 'vivahkart-hero-palace',
     couple: 'photo-1722952934661-dde241aeb591',
     indiaGate: 'photo-1587474260584-136574528ed5',
     sunset: 'photo-1591969851586-adbbd4accf81',

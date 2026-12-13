@@ -32,8 +32,8 @@
       tagline: '',
       locked: idx === 0,
       sortOrder: idx + 1,
-      tilePhoto: (D.PHOTOS && D.PHOTOS.events && D.PHOTOS.events[t]) || (D.PHOTOS && D.PHOTOS.hero) || 'hero-mandap',
-      heroPhoto: (D.PHOTOS && D.PHOTOS.events && D.PHOTOS.events[t]) || (D.PHOTOS && D.PHOTOS.hero) || 'hero-mandap',
+      tilePhoto: (D.PHOTOS && D.PHOTOS.events && D.PHOTOS.events[t]) || (D.PHOTOS && D.PHOTOS.hero) || 'vivahkart-hero-palace',
+      heroPhoto: (D.PHOTOS && D.PHOTOS.events && D.PHOTOS.events[t]) || (D.PHOTOS && D.PHOTOS.hero) || 'vivahkart-hero-palace',
       defaultGuests: 150,
       perGuestBudget: 1500,
       guestRanges: [[30, 80], [80, 150], [150, 300], [300, 600]],
@@ -1295,7 +1295,7 @@
     ];
     const steps = [['Tell us about your event', 'Date, guests, city and budget.'], ['Compare partners', 'See rates, ratings, artists and their work.'], ['Book partner by partner', 'Each one confirms your date before you pay.'], ['Celebrate', 'Track everything in one place, with support when you need it.']];
     const values = [['Clarity', 'No hidden charges and no jargon.'], ['Care', 'We look after the details, and after you.'], ['Respect for tradition', 'Every family does it differently, and we make room for that.'], ['Fair to partners', 'Clear terms and timely payments, so good partners grow with us.']];
-    return `<section class="about-hero" ${bg('hero-mandap', 1800)}><div class="wrap about-hero-in">
+    return `<section class="about-hero" ${bg('vivahkart-hero-palace', 1800)}><div class="wrap about-hero-in">
         <span class="tag tag-gold">${ic('heart')}About VivahKart</span>
         <h1>Every shaadi is a story.<br><span class="script">We help you plan it in one place.</span></h1>
         <p>VivahKart brings venues, décor, photographers, caterers, Pandit Ji and more together in one cart, with clear prices and partners we stand behind.</p>
