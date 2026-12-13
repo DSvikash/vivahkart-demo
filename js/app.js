@@ -300,7 +300,7 @@
     removed: ['tag-grey', 'x', 'Removed']
   };
   const statusTag = (st, ev) => {
-    if (st === 'confirmed' && isConciergeApproved(ev)) return `<span class="tag tag-green">${ic('check')}Confirmed</span>`;
+    if ((st === 'confirmed' || st === 'awaiting') && isConciergeApproved(ev)) return `<span class="tag tag-green">${ic('check')}Confirmed, Payment Due</span>`;
     const [c, i, l] = STATUS_TAG[st];
     return `<span class="tag ${c}">${ic(i)}${l}</span>`;
   };
@@ -309,10 +309,10 @@
   function eventStatus(ev) {
     const st = liveSvcs(ev).map(svcStatus);
     if (!st.length || st.every(x => x === 'cancelled' || x === 'unavailable')) return ['tag-grey', 'Cancelled'];
-    if (st.includes('awaiting')) return ['tag-amber', 'In Progress'];
-    if (st.includes('confirmed')) return isConciergeApproved(ev) ? ['tag-green', 'Confirmed'] : ['tag-amber', 'In Progress'];
+    if (st.includes('awaiting')) return isConciergeApproved(ev) ? ['tag-green', 'Confirmed, Payment Due'] : ['tag-amber', 'In Progress'];
+    if (st.includes('confirmed')) return isConciergeApproved(ev) ? ['tag-green', 'Confirmed, Payment Due'] : ['tag-amber', 'In Progress'];
     if (new Date(ev.date) < new Date()) return ['tag-green', 'Completed'];
-    return isConciergeApproved(ev) ? ['tag-green', 'Confirmed'] : ['tag-amber', 'In Progress'];
+    return isConciergeApproved(ev) ? ['tag-green', 'Confirmed, Payment Due'] : ['tag-amber', 'In Progress'];
   }
   const svcDate = (ev, s) => s.date || ev.date;
   const REFUND_STEPS = ['Refund initiated', 'Approved by partner', 'Processing to source', 'Credited'];
@@ -5338,6 +5338,15 @@
       sendRequests();
     },
     'send-concierge'() {
+      if (!S.user) {
+        openModal('Customer Sign-In', `<form data-form="cart-login-gate" class="modal-b" style="padding:0">
+          <p style="margin:0;color:var(--muted)">Sign in to send your booking request to partners.</p>
+          <label class="field">Your name<input name="name" required placeholder="e.g. Priya Sharma" autocomplete="name"></label>
+          <label class="field">Email address<input name="email" type="email" required placeholder="e.g. priya@example.com" autocomplete="email"></label>
+          <label class="field">Phone number<input name="phone" required inputmode="numeric" pattern="[0-9]{10}" maxlength="10" placeholder="10-digit mobile number" autocomplete="tel"></label>
+          <button class="btn btn-gold btn-block" type="submit">Sign In &amp; Send Booking Request ${ic('arrowRight')}</button></form>`);
+        return;
+      }
       sendRequests();
     },
     'card-tier'(el, e) {
@@ -5677,6 +5686,13 @@
       if (m) { if (m.date === next.date && m.time === next.time && m.mode === next.mode) { closeModal(); return; } g.meeting = { ...next, status: 'scheduled', changes: (m.changes || 0) + 1, history: [...(m.history || []), `${fmtDate(m.date)} ${m.time}`] }; }
       else g.meeting = { ...next, status: 'scheduled', changes: 0, history: [] };
       save(); closeModal(); render(); toast(m ? 'Meeting rescheduled' : 'Meeting confirmed', 'calendarCheck');
+    },
+    'cart-login-gate'(f) {
+      const name = f.name.value.trim(), email = f.email.value.trim(), phone = f.phone.value.trim();
+      if (!name || !email || !/^\d{10}$/.test(phone)) { toast('Enter valid name, email, and 10-digit phone', 'alert'); return; }
+      S.user = { name, email, phone, city: S.locality || 'Delhi', role: 'CUSTOMER' };
+      save(); closeModal(); toast(`Signed in as ${name}`, 'check');
+      sendRequests();
     },
     'business-login'(f) {
       const pid = f.pid.value, phone = f.phone.value.trim();
@@ -6186,6 +6202,20 @@
   });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') { if ($('#layer-root .modal')) closeLayer(); else if ($('#modal-root .x-btn')) closeModal(); } });
   window.addEventListener('scroll', () => { $('#site-header').classList.toggle('solid', window.scrollY > 30); }, { passive: true });
+  window.addEventListener('storage', e => {
+    if (e.key !== KEY || !e.newValue) return;
+    try {
+      const next = JSON.parse(e.newValue);
+      if (next && next.v === 1) {
+        const keepCart = S.cart, keepStaff = S.staff, keepMaster = S.masterAuth;
+        S = next;
+        S.cart = keepCart;
+        S.staff = keepStaff;
+        S.masterAuth = keepMaster;
+        render();
+      }
+    } catch (err) { /* ignore */ }
+  });
   window.addEventListener('hashchange', () => {
     const qs = location.hash.includes('?') ? location.hash.split('?')[1] : '';
     curQ = nextQ || new URLSearchParams(qs);
