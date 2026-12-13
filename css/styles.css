@@ -91,7 +91,7 @@ body::before { content: ''; position: fixed; inset: 0 0 auto; height: env(safe-a
 .brand { display: flex; flex-direction: column; color: #fff; line-height: 1; }
 .brand .logo { font-size: 28px; }
 .brand .logo .logo-mark { width: 44px; height: 44px; }
-.brand small { font-size: 9.5px; color: #e6dcff; margin: 2px 0 0 52px; white-space: nowrap; }
+.brand small { font-size: 9.5px; color: #e6dcff; margin: 3px 0 0 0; text-align: center; white-space: nowrap; }
 .loc { display: inline-flex; align-items: center; gap: 6px; border: 1px solid rgba(255, 255, 255, .45); border-radius: 999px; padding: 7px 12px; font-size: 13px; font-weight: 500; color: #fff; }
 .loc select { border: 0; background: transparent; font-weight: 600; color: #fff; cursor: pointer; max-width: 120px; }
 .loc select option { color: var(--ink); }

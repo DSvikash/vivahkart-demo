@@ -1223,7 +1223,6 @@
         ${EVENTS.map(e => {
           const cnt = (e.mainCategories ? e.mainCategories.length : 6) + (e.otherCategories ? e.otherCategories.length : 0);
           return `<a class="cat-glass-card cat-photo-card evt-home-card" href="#/event/${e.slug}" ${bg(e.tilePhoto || e.heroPhoto, 800, evtThemeStyle(e))}>
-            <span class="cgc-top"><span class="evt-pill-tag" style="background:var(--evt-badge);color:var(--evt-badge-fg)">${esc(e.shortLabel)}</span></span>
             <span class="cgc-txt"><b>${esc(e.label)}</b><small>${esc(e.subtitle || '')}</small><span class="cgc-meta">${e.slug === 'other' ? 'Sangeet, Reception & more' : `${cnt} curated services`} ${ic('chevronRight')}</span></span>
           </a>`;
         }).join('')}
@@ -1655,7 +1654,7 @@
           <div class="biz-brand-row">
             ${logo(true)}
           </div>
-          <div class="biz-tagline">Plan Everything. Book Everything.</div>
+          <div class="biz-tagline">${esc(B.tagline)}</div>
         </a>
       </div>
 
@@ -3073,7 +3072,6 @@
             <div class="crumbs"><a href="#/">${ic('chevronLeft')} All Events</a>${ic('chevronRight')}<span>${esc(evt.label)}</span></div>
             <div class="evt-hero-head">
               <div>
-                <span class="evt-pill-tag" style="background:var(--evt-badge);color:var(--evt-badge-fg)">${ic('sparkles')} ${esc(evt.label)} Experience</span>
                 <h1>${esc(evt.label)} Planning</h1>
                 <p class="evt-tagline">${esc(evt.tagline || evt.subtitle)}</p>
               </div>
