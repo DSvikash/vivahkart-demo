@@ -798,7 +798,7 @@
     const pickedPkg = pickedV ? pkgOf(pickedV, (cartMatch && cartMatch.pkg) || (PL.pkgs && PL.pkgs[c.id]) || getPartnerSelection(pickedV)) : null;
     return `<div class="plan-tile ${on ? 'on' : ''}">
       <button type="button" class="plan-cat plan-cat-photo ${on ? 'on' : ''}" data-act="plan-cat" data-cat="${c.id}" aria-pressed="${on}" ${bg(c.tile || c.img, 800)}>
-        <span class="pc-top"><span class="cat-badge">${ic(c.icon)}</span>${planMark(on)}</span>
+        <span class="pc-top" style="justify-content:flex-end">${planMark(on)}</span>
         <span class="pc-nm"><b>${esc(c.name)}</b><span class="pc-sub">${esc(c.sub || c.subs.slice(0, 2).join(', '))}</span><small>${pickedV ? `Selected: ${esc(pickedV.name)}${pickedPkg ? ` (${esc(pickedPkg.name)})` : ''}` : `${list.length} partners · from ${inr(fromPrice(cheap))}${cheap.perPlate ? ' / plate' : ''}`}</small></span>
       </button>
       ${on ? `<button type="button" class="plan-uncheck" data-act="plan-uncheck" data-cat="${c.id}" aria-label="Uncheck ${esc(c.name)}">${ic('x')} Uncheck</button>` : ''}
@@ -1351,7 +1351,7 @@
 
   function pageCategories() {
     return `<div class="wrap"><div class="page-h"><h1>${ic('menu')} All categories</h1><p>${D.CATEGORIES.length} categories · VivahKart Verified partners in Delhi NCR</p></div>
-      <div class="pop-grid" style="margin:16px 0 40px">${D.CATEGORIES.map(c => { const cnt = D.PARTNERS.filter(v => v.cat === c.id).length; return `<a class="cat-glass-card cat-photo-card" href="#/category/${c.id}" ${bg(c.tile || c.img, 800)}><span class="cgc-top"><span class="cat-badge">${ic(c.icon)}</span></span><span class="cgc-txt"><b>${esc(c.name)}</b><small>${esc(c.sub || c.subs.slice(0, 2).join(', '))}</small><span class="cgc-meta">${cnt} partners ${ic('chevronRight')}</span></span></a>`; }).join('')}</div></div>`;
+      <div class="pop-grid" style="margin:16px 0 40px">${D.CATEGORIES.map(c => { const cnt = D.PARTNERS.filter(v => v.cat === c.id).length; return `<a class="cat-glass-card cat-photo-card" href="#/category/${c.id}" ${bg(c.tile || c.img, 800)}><span class="cgc-txt"><b>${esc(c.name)}</b><small>${esc(c.sub || c.subs.slice(0, 2).join(', '))}</small><span class="cgc-meta">${cnt} partners ${ic('chevronRight')}</span></span></a>`; }).join('')}</div></div>`;
   }
 
   function pagePartners(q) {
@@ -3066,8 +3066,7 @@
       const pickedInCat = lines.find(l => l.v.cat === c.id);
       return `<article class="evt-cat-card" ${bg(c.tilePhoto || c.tile || c.img, 800)}>
         <div class="ecc-overlay">
-          <div class="ecc-top">
-            <span class="ecc-ic" style="background:var(--evt-badge);color:var(--evt-badge-fg)">${ic(c.icon)}</span>
+          <div class="ecc-top" style="justify-content:flex-end">
             ${pickedInCat ? `<span class="tag tag-green">${ic('check')} In Cart (${esc(pickedInCat.p.name)})</span>` : `<span class="ecc-cnt">${pList.length} verified partners</span>`}
           </div>
           <div class="ecc-body">
