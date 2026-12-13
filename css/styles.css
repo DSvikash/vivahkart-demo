@@ -153,9 +153,10 @@ button.chip:hover { border-color: var(--lav-300); }
 .home-stage-bg { position: fixed; inset: 0; z-index: -1; background-size: cover; background-position: center; pointer-events: none; }
 .home-transparent-sec { position: relative; z-index: 1; background: transparent; border: none; padding: 12px 0 44px; }
 .home-stage .trio .tcard { background: rgba(15, 23, 42, 0.28); border: 1px solid rgba(255, 255, 255, 0.25); color: #fff; box-shadow: none; }
-.home-stage .trio .tcard h3, .home-stage .trio .tcard b, .home-stage .trio .tcard a { color: #fff; }
-.home-stage .trio .tcard small, .home-stage .trio .tcard .muted, .home-stage .trio .tcard p { color: rgba(255, 255, 255, 0.88); }
-.home-stage .trio .fp-card, .home-stage .trio .why-item { background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.2); color: #fff; }
+.home-stage .trio .tcard > .tc-h h3, .home-stage .trio .tcard > .tc-h a { color: #fff; }
+.home-stage .trio .fp-card, .home-stage .trio .why-grid > div, .home-stage .trio .why-grid > a, .home-stage .trio .why-care { color: #1E1B4B; }
+.home-stage .trio .fp-card b, .home-stage .trio .fp-card h4, .home-stage .trio .fp-card a, .home-stage .trio .why-grid b { color: #1E1B4B; }
+.home-stage .trio .fp-card small, .home-stage .trio .fp-card .muted, .home-stage .trio .why-grid span { color: #4B5563; }
 body:has(.home-stage) #site-footer { margin-top: 0; position: relative; z-index: 2; }
 .hero2 { position: relative; color: #fff; background: transparent; margin-top: calc(-1 * 78px); padding-top: 78px; }
 .hero2::before { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(15, 23, 42, .48) 0%, rgba(15, 23, 42, .18) 32%, rgba(15, 23, 42, 0) 52%); }
