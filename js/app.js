@@ -345,7 +345,7 @@
   // a VivahKart executive unlocks payment. Only the first payment is gated.
   const CALL_NO = '5432112345', SLA_MS = 2 * 3600e3;
   const SLOTS = ['10:00 am', '11:00 am', '12:00 pm', '2:00 pm', '3:00 pm', '4:00 pm', '5:00 pm', '6:00 pm'];
-  const MODES = ['Video call', 'Phone call', 'Visit our Delhi NCR office'];
+  const MODES = ['Online', 'Offline'];
   const EXECS = ['Neha Kapoor', 'Rohit Mehra', 'Anjali Verma'];
   const gateOf = ev => ev.gate || (ev.gate = { meeting: null, held: null, deadline: null, calls: [], inbound: null, unlocked: null, notes: '', waRequested: null, waSent: null });
   const gateOn = ev => !ev.payments.length;
