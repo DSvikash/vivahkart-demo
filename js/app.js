@@ -4154,6 +4154,55 @@
     openModal('WhatsApp catalog (demo)', body, { wide: true, still: true });
   }
 
+  const getRole = () => (S.staff || S.masterAuth) ? 'CONCIERGE' : (S.business && S.business.auth) ? 'PARTNER' : 'CUSTOMER';
+  let masterFilter = { status: 'all', type: 'all', q: '' };
+  function pageMasterDashboard() {
+    const role = getRole();
+    if (role !== 'CONCIERGE') {
+      setTimeout(() => go(role === 'PARTNER' ? '#/business-dashboard' : '#/'), 0);
+      return `<div class="wrap"><div class="empty" style="padding:70px 20px">${ic('shield')}<h2 style="color:var(--plum-900);margin:0 0 6px">Concierge Access Required</h2><p>Redirecting to your authorized page…</p></div></div>`;
+    }
+    const evs = S.events.slice().sort((a, b) => b.createdAt - a.createdAt).filter(ev => {
+      const ok = isConciergeApproved(ev);
+      if (masterFilter.status === 'in_progress' && ok) return false;
+      if (masterFilter.status === 'confirmed' && !ok) return false;
+      if (masterFilter.type !== 'all' && ev.type !== masterFilter.type) return false;
+      if (masterFilter.q) {
+        const q = masterFilter.q.toLowerCase();
+        const hay = `${ev.id} ${custName(ev)} ${ev.type} ${liveSvcs(ev).map(s => partner(s.partnerId)?.name || '').join(' ')}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+    const rows = evs.map(ev => {
+      const svcs = liveSvcs(ev), ok = isConciergeApproved(ev);
+      const vendorsHtml = svcs.map(s => {
+        const v = partner(s.partnerId), pk = v ? pkgOf(v, s.pkg) : null;
+        return `<div style="font-size:12.5px;margin-bottom:3px"><b>${esc(v ? v.name : s.partnerId)}</b> <span class="tag">${esc(pk ? pk.name : s.pkg)}</span> ${statusTag(svcStatus(s), ev)}</div>`;
+      }).join('');
+      return `<tr>
+        <td><b>${esc(ev.id)}</b><br><small>${esc(custName(ev))}${ev.customer ? '<br>+91 ' + esc(ev.customer.phone) : ''}</small></td>
+        <td><b>${esc(ev.type)}</b><br><small>${fmtDate(ev.date)} · ${ev.guests} guests</small></td>
+        <td>${vendorsHtml || '<span class="muted">No services</span>'}</td>
+        <td><b>${inr(evTotals(ev))}</b></td>
+        <td>${ok ? `<span class="tag tag-green">${ic('check')}Confirmed</span>` : `<span class="tag tag-amber">${ic('clock')}In Progress</span>`}</td>
+        <td class="r">${ok ? `<span class="tag tag-green">Approved</span>` : `<button type="button" class="btn btn-gold btn-sm" data-act="master-approve-booking" data-ev="${ev.id}">${ic('check')}Approve &amp; Confirm</button>`}</td>
+      </tr>`;
+    }).join('');
+    return `<div class="wrap">
+      <div class="page-h" style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px">
+        <div><small class="eyebrow">ROLE: CONCIERGE (MASTER)</small><h1>${ic('shield')} Master Bookings Dashboard</h1><p>Unified view across all 10 event categories and all businesses.</p></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn btn-ghost btn-sm" href="#/concierge">Concierge Queue</a><a class="btn btn-primary btn-sm" href="#/master-availability">Master Availability</a></div>
+      </div>
+      <div class="box" style="margin-bottom:16px;display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+        <select class="select" data-change="master-filter-status"><option value="all" ${masterFilter.status === 'all' ? 'selected' : ''}>All Statuses</option><option value="in_progress" ${masterFilter.status === 'in_progress' ? 'selected' : ''}>In Progress</option><option value="confirmed" ${masterFilter.status === 'confirmed' ? 'selected' : ''}>Confirmed</option></select>
+        <select class="select" data-change="master-filter-type"><option value="all">All Event Types</option>${EVENTS.map(e => `<option value="${esc(e.label)}" ${masterFilter.type === e.label ? 'selected' : ''}>${esc(e.label)}</option>`).join('')}</select>
+        <input class="select" style="flex:1;min-width:180px" placeholder="Search booking ID, customer, or vendor…" value="${esc(masterFilter.q)}" data-change="master-filter-q">
+      </div>
+      <div class="box">${evs.length ? `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Booking &amp; Customer</th><th>Event</th><th>Vendors &amp; Packages</th><th>Total</th><th>Status</th><th class="r">Action</th></tr></thead><tbody>${rows}</tbody></table></div>` : `<div class="empty" style="padding:30px"><p>No matching bookings found.</p></div>`}</div>
+    </div>`;
+  }
+
   function isPartnerAvailable(pid, dateIso, excludeEvId) {
     const v = partner(pid);
     if (!v) return { available: false, reason: 'Business not found' };
@@ -4305,6 +4354,7 @@
     else if (p0 === 'wishlist') html = pageWishlist();
     else if (p0 === 'business' || p0 === 'business-dashboard' || p0 === 'partner-dashboard') html = (S.business && S.business.auth) ? pageBusinessPortal(p0 === 'business' ? (p1 || 'dashboard') : 'dashboard', r.q) : pageBusinessGate();
     else if (p0 === 'concierge') html = pageConcierge(p1);
+    else if (p0 === 'master') html = pageMasterDashboard();
     else if (p0 === 'master-availability') html = pageMasterAvailability(p1);
     else html = notFound();
     const isCustomerSubpage = !!p0 && !['business', 'business-dashboard', 'partner-dashboard', 'concierge'].includes(p0);
@@ -4439,7 +4489,7 @@
     const seg = `<div class="seg seg2" role="tablist"><button role="tab" aria-selected="${!isBiz}" class="${!isBiz ? 'on' : ''}" data-act="login-tab" data-tab="customer">${ic('user')}Customer</button><button role="tab" aria-selected="${isBiz}" class="${isBiz ? 'on' : ''}" data-act="login-tab" data-tab="business">${ic('store')}Business</button></div>`;
     if (isBiz) return openModal('Login / Sign Up', `${seg}<form data-form="business-login" class="modal-b" style="padding:0">
       <p style="margin:0;color:var(--muted)">For venues, decorators, photographers and other VivahKart businesses.</p>
-      <label class="field">Your business<select name="pid" required><option value="" disabled selected>Choose your business…</option>${S.staff ? `<option value="__master__">Master — All Businesses (Concierge)</option>` : ''}${D.CATEGORIES.map(c => `<optgroup label="${esc(c.name)}">${D.PARTNERS.filter(v => v.cat === c.id).map(v => `<option value="${v.id}">${esc(v.name)}</option>`).join('')}</optgroup>`).join('')}</select></label>
+      <label class="field">Your business<select name="pid" required><option value="" disabled selected>Choose your business…</option><option value="__master__">Master (Concierge)</option>${D.CATEGORIES.map(c => `<optgroup label="${esc(c.name)}">${D.PARTNERS.filter(v => v.cat === c.id).map(v => `<option value="${v.id}">${esc(v.name)}</option>`).join('')}</optgroup>`).join('')}</select></label>
       <label class="field">Registered mobile<input name="phone" required inputmode="numeric" pattern="[0-9]{10}" maxlength="10" placeholder="10-digit number" autocomplete="off"></label>
       <button class="btn btn-primary" type="submit">Send OTP</button>
       <p class="note">${ic('info')}<span>Demo OTP: <b>1234</b>. Verified Business access.</span></p></form>`);
@@ -5004,6 +5054,15 @@
       const lines = ['venues', 'decor', 'photo'].map(pick).filter(Boolean).map(v => { const p = pkgOf(v, 'gold'); return { v, p, diet: 'veg', unit: unitPrice(v, p, 'veg'), price: offerPrice(v, p, 'veg', guests) }; });
       const ev = { id: 'VK-EV-' + Math.floor(10000 + Math.random() * 89999), name: 'Demo: Priya & Rohit Wedding', type: 'Wedding', date: isoPlus(45), guests, locality: 'Delhi', createdAt: t, services: [], payments: [], refunds: [], cancellations: [], reschedules: [], tickets: [], customer: { name: 'Priya Sharma', phone: '98100' + '11221' } };
       addSvcsToEvent(ev, lines, t - 5000); S.events.push(ev); save(); render(); toast('Demo booking added to the queue', 'check');
+    },
+    'master-approve-booking'(el) {
+      if (getRole() !== 'CONCIERGE') { toast('Concierge access required', 'alert'); return; }
+      const ev = S.events.find(e => e.id === el.dataset.ev);
+      if (!ev) return;
+      ev.conciergeApproved = true;
+      ev.status = 'CONCIERGE_APPROVED';
+      gateOf(ev).unlocked = { t: now(), by: S.staff ? S.staff.name : 'Master Concierge' };
+      save(); render(); toast(`Booking ${ev.id} approved & confirmed`, 'check');
     },
     'master-approve-svc'(el) {
       const ev = S.events.find(e => e.id === el.dataset.ev), s = ev && ev.services.find(x => x.id === el.dataset.svc);
@@ -5623,12 +5682,11 @@
       const pid = f.pid.value, phone = f.phone.value.trim();
       if (!/^\d{10}$/.test(phone)) { toast('Enter a 10-digit mobile number', 'alert'); return; }
       if (pid === '__master__') {
-        if (!S.staff) { toast('Master access is restricted to VivahKart Concierge.', 'alert'); return; }
-        openModal('Verify OTP', `<form data-form="business-otp" data-pid="__master__" data-phone="${esc(phone)}" class="modal-b" style="padding:0">
-          <p style="margin:0;color:var(--muted)">Master Business login for <b>${esc(S.staff.name)}</b>. Enter demo OTP <b>1234</b>.</p>
-          <div class="callout gold">${ic('info')}<span>Demo OTP: <b>1234</b></span></div>
-          <label class="field">OTP<input name="otp" inputmode="numeric" maxlength="4" required autocomplete="one-time-code" autofocus></label>
-          <button class="btn btn-primary" type="submit">Verify &amp; open Master Availability</button></form>`);
+        openModal('Concierge Verification', `<form data-form="business-otp" data-pid="__master__" data-phone="${esc(phone)}" class="modal-b" style="padding:0">
+          <p style="margin:0;color:var(--muted)">Master (Concierge) login for VivahKart internal operations.</p>
+          <div class="callout gold">${ic('info')}<span>Demo Concierge PIN: <b>9999</b></span></div>
+          <label class="field">Concierge PIN<input name="otp" inputmode="numeric" maxlength="4" required autocomplete="one-time-code" autofocus></label>
+          <button class="btn btn-primary" type="submit">Verify &amp; open Master Dashboard</button></form>`);
         return;
       }
       const v = partner(pid);
@@ -5639,16 +5697,20 @@
         <button class="btn btn-primary" type="submit">Verify &amp; open Business Dashboard</button></form>`);
     },
     'business-otp'(f) {
-      if (f.otp.value !== '1234') { toast('Incorrect OTP. Use 1234 in this demo.', 'alert'); return; }
       const pid = f.dataset.pid;
       if (pid === '__master__') {
-        if (!S.staff) { toast('Master access is restricted to VivahKart Concierge.', 'alert'); return; }
-        S.masterAuth = { by: S.staff.name, phone: f.dataset.phone, t: now() };
-        try { sessionStorage.setItem(MASTER_KEY, JSON.stringify(S.masterAuth)); } catch (e) { /* ignore */ }
-        closeModal(); toast('Master Availability unlocked', 'check');
-        go('#/master-availability');
+        if (f.otp.value !== '9999') { toast('Incorrect Concierge PIN. Use 9999 in this demo.', 'alert'); return; }
+        S.staff = { name: 'Master Concierge', role: 'CONCIERGE' };
+        S.masterAuth = { by: 'Master Concierge', role: 'CONCIERGE', phone: f.dataset.phone, t: now() };
+        try {
+          sessionStorage.setItem(STAFF_KEY, JSON.stringify(S.staff));
+          sessionStorage.setItem(MASTER_KEY, JSON.stringify(S.masterAuth));
+        } catch (e) { /* ignore */ }
+        closeModal(); toast('Signed in as Master (Concierge)', 'check');
+        go('#/master');
         return;
       }
+      if (f.otp.value !== '1234') { toast('Incorrect OTP. Use 1234 in this demo.', 'alert'); return; }
       const v = partner(pid);
       if (!S.business) S.business = { auth: null, photos: {} };
       S.business.auth = { id: pid, name: v.name, phone: f.dataset.phone, email: 'owner@' + pid + '.com' };
@@ -5903,6 +5965,9 @@
     'cg-prompt'(el) { CG_ASKED[el.dataset.k] = el.checked; },
     'cg-pick'(el) { go('#/concierge/' + el.value); },
     'master-pick'(el) { go('#/master-availability/' + el.value); },
+    'master-filter-status'(el) { masterFilter.status = el.value; render(); },
+    'master-filter-type'(el) { masterFilter.type = el.value; render(); },
+    'master-filter-q'(el) { masterFilter.q = el.value.trim(); render(); },
     'cg-notes'(el) { gateOf(S.events.find(e => e.id === el.dataset.ev)).notes = el.value; save(); },
     'pl-loc'(el) { PL.locality = el.value; PL.bm = false; syncPlanBudget(); },
     'pl-guests'(el) { PL.gc = true; PL.guests = Math.max(1, +el.value || PL.guests); if (!PL.bm) syncPlanBudget(); },
