@@ -203,7 +203,13 @@
   }
   function svcTotal(s) { return Math.round(s.price * (1 + GST)); }
   let S;
-  try { const raw = JSON.parse(localStorage.getItem(KEY)); S = raw && raw.v === 1 ? raw : seed(); } catch (e) { S = seed(); }
+  const TAB_CART_KEY = 'vivahkart-tab-cart-v1';
+  try {
+    const raw = JSON.parse(localStorage.getItem(KEY));
+    S = raw && raw.v === 1 ? raw : seed();
+    const tabCart = JSON.parse(sessionStorage.getItem(TAB_CART_KEY) || 'null');
+    S.cart = tabCart && tabCart.event ? tabCart : seed().cart;
+  } catch (e) { S = seed(); }
 
   // Ensure business, selectedPkgs, and crm modules exist in active session
   if (!S.selectedPkgs) S.selectedPkgs = {};
@@ -259,7 +265,15 @@
   const STAFF_KEY = 'vivahkart-concierge-auth';
   const loadStaff = () => { try { return JSON.parse(sessionStorage.getItem(STAFF_KEY)); } catch (e) { return null; } };
   S.staff = loadStaff();
-  const save = () => { try { const o = Object.assign({}, S); delete o.staff; localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) { /* storage unavailable: demo still works in memory */ } };
+  const save = () => {
+    try {
+      const o = Object.assign({}, S);
+      delete o.staff;
+      delete o.cart;
+      localStorage.setItem(KEY, JSON.stringify(o));
+      sessionStorage.setItem(TAB_CART_KEY, JSON.stringify(S.cart));
+    } catch (e) { /* storage unavailable: demo still works in memory */ }
+  };
 
   /* ---------- derived status ---------- */
   function svcStatus(s) {
@@ -5445,7 +5459,7 @@
       openModal('Reset demo data?', `<p style="margin:0">This clears your cart, bookings and login on this browser and restores the sample wedding booking.</p>
         <div class="modal-f"><button class="btn btn-ghost" data-act="close-modal">Keep my data</button><button class="btn btn-danger" data-act="do-reset">Reset</button></div>`);
     },
-    'do-reset'() { try { localStorage.removeItem(KEY); } catch (e) { /* ignore */ } S = seed(); closeModal(); go('#/'); toast('Demo data reset'); },
+    'do-reset'() { try { localStorage.removeItem(KEY); sessionStorage.removeItem(TAB_CART_KEY); } catch (e) { /* ignore */ } S = seed(); closeModal(); go('#/'); toast('Demo data reset'); },
     cancel(el) {
       const ev = S.events.find(e => e.id === el.dataset.ev);
       const scope = el.dataset.scope;
@@ -6003,7 +6017,12 @@
   });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') { if ($('#layer-root .modal')) closeLayer(); else if ($('#modal-root .x-btn')) closeModal(); } });
   window.addEventListener('scroll', () => { $('#site-header').classList.toggle('solid', window.scrollY > 30); }, { passive: true });
-  window.addEventListener('hashchange', () => { curQ = nextQ || new URLSearchParams(); nextQ = null; render(); });
+  window.addEventListener('hashchange', () => {
+    const qs = location.hash.includes('?') ? location.hash.split('?')[1] : '';
+    curQ = nextQ || new URLSearchParams(qs);
+    nextQ = null;
+    render();
+  });
 
   document.body.insertAdjacentHTML('beforeend', `<button id="chat-fab" class="chat-fab" data-act="chat" aria-label="Chat with VivahKart Assistant">${ic('message')}<span>Chat</span></button><div id="chat-root"></div>`);
   footer();
