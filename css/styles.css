@@ -5176,3 +5176,45 @@ body:not(:has(.biz-shell, .home-stage)) .vcard {
   border: 1px solid rgba(255, 255, 255, 0.35);
   color: #1E1B4B;
 }
+
+/* ---------- Start Planning Modal: Palace Hero Backdrop & Frosted Glass ---------- */
+.modal-bg:has(.plan-head) {
+  background: url('../img/vivahkart-hero-palace.jpg') center / cover no-repeat fixed;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+@media (max-width: 640px) {
+  .modal-bg:has(.plan-head) {
+    background-position: 65% center;
+    background-attachment: scroll;
+  }
+}
+.modal:has(.plan-head) {
+  background: rgba(20, 14, 34, 0.42);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #fff;
+}
+.modal:has(.plan-head) .modal-h,
+.modal:has(.plan-head) .modal-h h3,
+.modal:has(.plan-head) .plan-h,
+.modal:has(.plan-head) .plan-h h3,
+.modal:has(.plan-head) .plan-h p,
+.modal:has(.plan-head) .field > span {
+  color: #fff;
+}
+.modal:has(.plan-head) input,
+.modal:has(.plan-head) select {
+  background: rgba(255, 255, 255, 0.94);
+  color: #1E1B4B;
+}
+.modal:has(.plan-head) .plan-step {
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.25);
+}
+.modal:has(.plan-head) .plan-step.on {
+  background: var(--gold);
+  color: #1E1B4B;
+}
