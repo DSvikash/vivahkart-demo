@@ -263,12 +263,16 @@
   }
   // Concierge login lives in sessionStorage only (expires on tab close) and is never written to the shared localStorage state.
   const STAFF_KEY = 'vivahkart-concierge-auth';
+  const MASTER_KEY = 'vivahkart-master-auth';
   const loadStaff = () => { try { return JSON.parse(sessionStorage.getItem(STAFF_KEY)); } catch (e) { return null; } };
+  const loadMaster = () => { try { return JSON.parse(sessionStorage.getItem(MASTER_KEY)); } catch (e) { return null; } };
   S.staff = loadStaff();
+  S.masterAuth = loadMaster();
   const save = () => {
     try {
       const o = Object.assign({}, S);
       delete o.staff;
+      delete o.masterAuth;
       delete o.cart;
       localStorage.setItem(KEY, JSON.stringify(o));
       sessionStorage.setItem(TAB_CART_KEY, JSON.stringify(S.cart));
@@ -4147,6 +4151,64 @@
     openModal('WhatsApp catalog (demo)', body, { wide: true, still: true });
   }
 
+  function isPartnerAvailable(pid, dateIso, excludeEvId) {
+    const v = partner(pid);
+    if (!v) return { available: false, reason: 'Business not found' };
+    if (v.busy) return { available: false, reason: 'Marked unavailable on this date' };
+    const conflict = S.events.find(e => e.id !== excludeEvId && e.date === dateIso && liveSvcs(e).some(s => s.partnerId === pid && ['confirmed', 'booked', 'paid', 'awaiting'].includes(svcStatus(s))));
+    if (conflict) return { available: false, reason: `Booked for ${custName(conflict)} (${conflict.id})` };
+    return { available: true };
+  }
+  function findAvailableAlternatives(catId, dateIso, excludeIds, excludeEvId) {
+    return D.PARTNERS.filter(p => p.cat === catId && !excludeIds.includes(p.id) && isPartnerAvailable(p.id, dateIso, excludeEvId).available);
+  }
+  function pageMasterAvailability(id) {
+    if (!S.staff && !S.masterAuth) {
+      return `<div class="wrap"><div class="empty" style="padding:70px 20px">${ic('shield')}<h2 style="color:var(--plum-900);margin:0 0 6px">Master Availability · Concierge Only</h2><p>This internal page is restricted to VivahKart Concierge staff.</p><a class="btn btn-primary" href="#/concierge">Concierge sign-in</a></div></div>`;
+    }
+    const evs = S.events.slice().sort((a, b) => b.createdAt - a.createdAt);
+    const ev = (id && id !== '_' ? evs.find(e => e.id === id) : null) || evs[0] || null;
+    const checkDate = ev ? ev.date : isoPlus(120);
+    const svcs = ev ? liveSvcs(ev) : [];
+    const selectedIds = svcs.map(s => s.partnerId);
+    const svcRows = ev ? svcs.map(s => {
+      const v = partner(s.partnerId), av = isPartnerAvailable(s.partnerId, checkDate, ev.id);
+      const isConflict = !av.available || svcStatus(s) === 'unavailable';
+      const alts = isConflict ? findAvailableAlternatives(v.cat, checkDate, selectedIds, ev.id) : [];
+      const approved = s.availabilityApproved;
+      return `<div class="box" style="margin-bottom:12px;border-left:4px solid ${isConflict ? '#dc2626' : approved ? '#16a34a' : 'var(--gold)'}">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap">
+          <div>
+            <h3 style="margin:0 0 4px">${esc(v.name)} <span class="tag">${esc(catOf(v.cat).short)}</span></h3>
+            <p style="margin:0;color:var(--muted);font-size:13.5px">${pkgOf(v, s.pkg).name} · ${inr(svcTotal(s))} · Requested: <b>${fmtDate(checkDate)}</b></p>
+            ${isConflict ? `<p style="margin:6px 0 0;color:#dc2626;font-size:13px"><b>Conflict:</b> ${esc(av.reason || 'Unavailable on requested date')}</p>` : `<p style="margin:6px 0 0;color:#15803d;font-size:13px">${ic('check')}Available on ${fmtDate(checkDate)}</p>`}
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+            ${approved ? `<span class="tag tag-green">${ic('check')}Approved ${fmtDT(approved.t)}</span>` : (!isConflict ? `<button type="button" class="btn btn-gold btn-sm" data-act="master-approve-svc" data-ev="${ev.id}" data-svc="${s.id}">${ic('check')}Approve Availability</button>` : `<span class="tag tag-red">Conflict</span>`)}
+          </div>
+        </div>
+        ${isConflict ? `<div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line);display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+          ${alts.length ? `<label class="field" style="margin:0;flex:1;min-width:200px"><span>Suggested available alternative (${esc(catOf(v.cat).short)})</span><select id="alt-${s.id}">${alts.map(a => `<option value="${a.id}">${esc(a.name)} · ${esc(a.locality)}</option>`).join('')}</select></label>
+          <button type="button" class="btn btn-primary btn-sm" data-act="master-swap-approve" data-ev="${ev.id}" data-svc="${s.id}">Swap &amp; Approve</button>` : `<span class="muted">No other available business in ${esc(catOf(v.cat).short)} on ${fmtDate(checkDate)}.</span>`}
+        </div>` : ''}
+      </div>`;
+    }).join('') : `<div class="empty" style="padding:30px"><p>No active customer bookings yet. Checking all businesses for ${fmtDate(checkDate)}.</p></div>`;
+    const allRows = D.PARTNERS.map(v => {
+      const av = isPartnerAvailable(v.id, checkDate, ev ? ev.id : null);
+      return `<tr><td><b>${esc(v.name)}</b><br><small>${esc(v.locality)}</small></td><td>${esc(catOf(v.cat).short)}</td><td>${av.available ? `<span class="tag tag-green">Available</span>` : `<span class="tag tag-red">${esc(av.reason || 'Conflict')}</span>`}</td></tr>`;
+    }).join('');
+    return `<div class="wrap">
+      <div class="crumbs" style="margin-top:18px;color:var(--muted)"><a href="#/concierge">${ic('chevronLeft')} Concierge Console</a>${ic('chevronRight')}<span>Master Availability</span></div>
+      <div class="page-h"><h1>${ic('calendar')} Master Business Availability</h1><p>Centralized vendor date check, conflict detection, and direct approval.</p></div>
+      ${evs.length ? `<div class="box" style="margin-bottom:16px"><label class="field">Customer booking<select data-change="master-pick">${evs.map(e => `<option value="${e.id}" ${ev && e.id === ev.id ? 'selected' : ''}>${esc(custName(e))} · ${esc(e.type)} · ${fmtDate(e.date)} (${e.id})</option>`).join('')}</select></label></div>` : ''}
+      <h2 style="margin:0 0 12px">Selected Vendors for ${ev ? `${esc(custName(ev))} (${fmtDate(checkDate)})` : fmtDate(checkDate)}</h2>
+      ${svcRows}
+      <div class="box" style="margin-top:24px"><h2>All Businesses · Availability on ${fmtDate(checkDate)}</h2>
+        <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Business</th><th>Category</th><th>Status</th></tr></thead><tbody>${allRows}</tbody></table></div>
+      </div>
+    </div>`;
+  }
+
   /* ---------- Concierge console (VivahKart staff, demo) ---------- */
   function pageConcierge(id) {
     if (!S.staff) return `<div class="wrap"><div class="box cg-login"><small class="eyebrow">STAFF DEMO</small><h2>Concierge sign-in</h2>
@@ -4159,12 +4221,13 @@
     const evs = S.events.slice().sort((a, b) => b.createdAt - a.createdAt);
     const open = (id && id !== '_' ? evs.find(e => e.id === id) : null) || evs[0] || null;
     const seedBtn = D.APP_MODE === 'demo' ? `<button class="btn btn-ghost btn-sm" data-act="cg-seed">${ic('plus')}Seed Demo Booking</button>` : '';
+    const masterBtn = `<a class="btn btn-primary btn-sm" href="#/master-availability${open ? '/' + open.id : ''}">${ic('calendar')}Master Availability</a>`;
     const sel = open ? `<div class="box cg-pick"><label class="field">Active customer<select data-change="cg-pick">${evs.map(e => `<option value="${e.id}" ${e.id === open.id ? 'selected' : ''}>${esc(custName(e))} · ${esc(e.type)} · ${e.id}</option>`).join('')}</select></label>
       <div class="cg-cust"><div><b>${esc(custName(open))} · ${esc(open.type)}</b><small>${open.id} · ${fmtDate(open.date)} · ${esc(open.locality)} · ${open.guests} guests</small></div>${slaBadge(open)}</div></div>` : '';
     const rows = evs.map(ev => { const m = gateOf(ev).meeting; return `<tr><td><b>${esc(custName(ev))}</b><br><small>${ev.customer ? '+91 ' + esc(ev.customer.phone) : ''}</small></td><td>${esc(ev.name)}<br><small>${fmtDate(ev.date)} · ${ev.guests} guests${m ? ` · meeting ${fmtDate(m.date)} ${esc(m.time)}` : ''}</small></td><td>${inr(evTotals(ev))}<br><small>${ago(ev.createdAt)}</small></td><td>${gateTag(ev)}${bpOk(ev) ? '' : '<br><small>Blueprint pending</small>'}</td><td class="r"><a class="btn btn-primary btn-sm" href="#/concierge/${ev.id}">Open</a></td></tr>`; }).join('');
     return `<div class="wrap">
       <div class="page-h"><small class="eyebrow">SIGNED IN AS ${esc(S.staff.name).toUpperCase()}</small><h1>${ic('headset')} Customer verification queue</h1><p>Two-hour response window from each booking request. ${D.APP_MODE === 'demo' ? '<span class="tag tag-amber">Demo</span>' : ''} <button class="link-btn" data-act="staff-logout">Log out</button> ${evs.length ? seedBtn : ''}</p></div>
-      ${open ? sel + cgDetail(open) : `<div class="empty" style="padding:26px">${ic('headset')}<p>No bookings in queue. ${D.APP_MODE === 'demo' ? 'Send a booking request from the customer side, or seed a demo booking.' : 'Customer booking requests appear here.'}</p>${seedBtn}</div>`}
+      ${open ? `<div style="display:flex;justify-content:flex-end;margin-bottom:10px">${masterBtn}</div>` + sel + cgDetail(open) : `<div class="empty" style="padding:26px">${ic('headset')}<p>No bookings in queue. ${D.APP_MODE === 'demo' ? 'Send a booking request from the customer side, or seed a demo booking.' : 'Customer booking requests appear here.'}</p><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">${seedBtn}${masterBtn}</div></div>`}
       ${evs.length > 1 ? `<details class="box cg-all"><summary>All bookings (${evs.length})</summary><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Customer</th><th>Event</th><th>Value</th><th>Status</th><th class="r"></th></tr></thead><tbody>${rows}</tbody></table></div></details>` : ''}</div>`;
   }
   const SIG_LBL = { 'viewed-sme': ['eye', 'Viewed See My Event'], 'asked-rooms': ['home', 'Asked about rooms'], 'tapped-perk': ['gift', 'Tapped the perk'], 'viewed-act3': ['heart', 'Explored Your celebration'] };
@@ -4239,6 +4302,7 @@
     else if (p0 === 'wishlist') html = pageWishlist();
     else if (p0 === 'business' || p0 === 'business-dashboard' || p0 === 'partner-dashboard') html = (S.business && S.business.auth) ? pageBusinessPortal(p0 === 'business' ? (p1 || 'dashboard') : 'dashboard', r.q) : pageBusinessGate();
     else if (p0 === 'concierge') html = pageConcierge(p1);
+    else if (p0 === 'master-availability') html = pageMasterAvailability(p1);
     else html = notFound();
     const isCustomerSubpage = !!p0 && !['business', 'business-dashboard', 'partner-dashboard', 'concierge'].includes(p0);
     if (typeof document !== 'undefined' && document.body && document.body.classList) {
@@ -4372,7 +4436,7 @@
     const seg = `<div class="seg seg2" role="tablist"><button role="tab" aria-selected="${!isBiz}" class="${!isBiz ? 'on' : ''}" data-act="login-tab" data-tab="customer">${ic('user')}Customer</button><button role="tab" aria-selected="${isBiz}" class="${isBiz ? 'on' : ''}" data-act="login-tab" data-tab="business">${ic('store')}Business</button></div>`;
     if (isBiz) return openModal('Login / Sign Up', `${seg}<form data-form="business-login" class="modal-b" style="padding:0">
       <p style="margin:0;color:var(--muted)">For venues, decorators, photographers and other VivahKart businesses.</p>
-      <label class="field">Your business<select name="pid" required><option value="" disabled selected>Choose your business…</option>${D.CATEGORIES.map(c => `<optgroup label="${esc(c.name)}">${D.PARTNERS.filter(v => v.cat === c.id).map(v => `<option value="${v.id}">${esc(v.name)}</option>`).join('')}</optgroup>`).join('')}</select></label>
+      <label class="field">Your business<select name="pid" required><option value="" disabled selected>Choose your business…</option>${S.staff ? `<option value="__master__">Master — All Businesses (Concierge)</option>` : ''}${D.CATEGORIES.map(c => `<optgroup label="${esc(c.name)}">${D.PARTNERS.filter(v => v.cat === c.id).map(v => `<option value="${v.id}">${esc(v.name)}</option>`).join('')}</optgroup>`).join('')}</select></label>
       <label class="field">Registered mobile<input name="phone" required inputmode="numeric" pattern="[0-9]{10}" maxlength="10" placeholder="10-digit number" autocomplete="off"></label>
       <button class="btn btn-primary" type="submit">Send OTP</button>
       <p class="note">${ic('info')}<span>Demo OTP: <b>1234</b>. Verified Business access.</span></p></form>`);
@@ -4937,6 +5001,24 @@
       const lines = ['venues', 'decor', 'photo'].map(pick).filter(Boolean).map(v => { const p = pkgOf(v, 'gold'); return { v, p, diet: 'veg', unit: unitPrice(v, p, 'veg'), price: offerPrice(v, p, 'veg', guests) }; });
       const ev = { id: 'VK-EV-' + Math.floor(10000 + Math.random() * 89999), name: 'Demo: Priya & Rohit Wedding', type: 'Wedding', date: isoPlus(45), guests, locality: 'Delhi', createdAt: t, services: [], payments: [], refunds: [], cancellations: [], reschedules: [], tickets: [], customer: { name: 'Priya Sharma', phone: '98100' + '11221' } };
       addSvcsToEvent(ev, lines, t - 5000); S.events.push(ev); save(); render(); toast('Demo booking added to the queue', 'check');
+    },
+    'master-approve-svc'(el) {
+      const ev = S.events.find(e => e.id === el.dataset.ev), s = ev && ev.services.find(x => x.id === el.dataset.svc);
+      if (!s) return;
+      s.availabilityApproved = { t: now(), by: S.staff ? S.staff.name : 'Master Concierge' };
+      save(); render(); toast('Vendor availability approved', 'check');
+    },
+    'master-swap-approve'(el) {
+      const ev = S.events.find(e => e.id === el.dataset.ev), s = ev && ev.services.find(x => x.id === el.dataset.svc);
+      const sel = $('#alt-' + el.dataset.svc);
+      if (!s || !sel || !sel.value) return;
+      const alt = partner(sel.value), pk = pkgOf(alt, s.pkg);
+      s.partnerId = alt.id;
+      s.price = offerPrice(alt, pk, s.diet || 'veg');
+      s.rate = alt.perPlate ? unitPrice(alt, pk, s.diet || 'veg') : 0;
+      s.status = 'confirmed';
+      s.availabilityApproved = { t: now(), by: S.staff ? S.staff.name : 'Master Concierge' };
+      save(); render(); toast(`Swapped to ${alt.name} and approved`, 'check');
     },
     'cg-unlock'(el) {
       const ev = S.events.find(e => e.id === el.dataset.ev), g = gateOf(ev);
@@ -5537,6 +5619,15 @@
     'business-login'(f) {
       const pid = f.pid.value, phone = f.phone.value.trim();
       if (!/^\d{10}$/.test(phone)) { toast('Enter a 10-digit mobile number', 'alert'); return; }
+      if (pid === '__master__') {
+        if (!S.staff) { toast('Master access is restricted to VivahKart Concierge.', 'alert'); return; }
+        openModal('Verify OTP', `<form data-form="business-otp" data-pid="__master__" data-phone="${esc(phone)}" class="modal-b" style="padding:0">
+          <p style="margin:0;color:var(--muted)">Master Business login for <b>${esc(S.staff.name)}</b>. Enter demo OTP <b>1234</b>.</p>
+          <div class="callout gold">${ic('info')}<span>Demo OTP: <b>1234</b></span></div>
+          <label class="field">OTP<input name="otp" inputmode="numeric" maxlength="4" required autocomplete="one-time-code" autofocus></label>
+          <button class="btn btn-primary" type="submit">Verify &amp; open Master Availability</button></form>`);
+        return;
+      }
       const v = partner(pid);
       openModal('Verify OTP', `<form data-form="business-otp" data-pid="${esc(pid)}" data-phone="${esc(phone)}" class="modal-b" style="padding:0">
         <p style="margin:0;color:var(--muted)">Business login for <b>${esc(v.name)}</b>. Enter OTP sent by VivahKart to +91 ${esc(phone.slice(0, 2))}••••••${esc(phone.slice(-2))}.</p>
@@ -5546,7 +5637,16 @@
     },
     'business-otp'(f) {
       if (f.otp.value !== '1234') { toast('Incorrect OTP. Use 1234 in this demo.', 'alert'); return; }
-      const pid = f.dataset.pid, v = partner(pid);
+      const pid = f.dataset.pid;
+      if (pid === '__master__') {
+        if (!S.staff) { toast('Master access is restricted to VivahKart Concierge.', 'alert'); return; }
+        S.masterAuth = { by: S.staff.name, phone: f.dataset.phone, t: now() };
+        try { sessionStorage.setItem(MASTER_KEY, JSON.stringify(S.masterAuth)); } catch (e) { /* ignore */ }
+        closeModal(); toast('Master Availability unlocked', 'check');
+        go('#/master-availability');
+        return;
+      }
+      const v = partner(pid);
       if (!S.business) S.business = { auth: null, photos: {} };
       S.business.auth = { id: pid, name: v.name, phone: f.dataset.phone, email: 'owner@' + pid + '.com' };
       S.partner = { id: pid, phone: f.dataset.phone };
@@ -5799,6 +5899,7 @@
     },
     'cg-prompt'(el) { CG_ASKED[el.dataset.k] = el.checked; },
     'cg-pick'(el) { go('#/concierge/' + el.value); },
+    'master-pick'(el) { go('#/master-availability/' + el.value); },
     'cg-notes'(el) { gateOf(S.events.find(e => e.id === el.dataset.ev)).notes = el.value; save(); },
     'pl-loc'(el) { PL.locality = el.value; PL.bm = false; syncPlanBudget(); },
     'pl-guests'(el) { PL.gc = true; PL.guests = Math.max(1, +el.value || PL.guests); if (!PL.bm) syncPlanBudget(); },
