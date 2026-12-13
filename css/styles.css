@@ -5132,3 +5132,47 @@ body:has(.evt-scope[data-evt-active="1"]) #site-footer {
   .demo-clock { width: 100%; }
   .st7-c { padding: 10px; }
 }
+
+/* ---------- Customer Journey Fixed Palace Backdrop & Glassmorphism ---------- */
+body:not(:has(.biz-shell)) {
+  background: transparent;
+}
+body:not(:has(.biz-shell))::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  background: url('../img/vivahkart-hero-palace.jpg') center / cover no-repeat;
+  pointer-events: none;
+}
+@media (max-width: 640px) {
+  body:not(:has(.biz-shell))::after {
+    background-position: 65% center;
+  }
+}
+body:not(:has(.biz-shell, .home-stage)) .page-h h1,
+body:not(:has(.biz-shell, .home-stage)) .page-h p,
+body:not(:has(.biz-shell, .home-stage)) .crumbs,
+body:not(:has(.biz-shell, .home-stage)) .crumbs a {
+  color: #fff;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, .55);
+}
+body:not(:has(.biz-shell, .home-stage)) .box,
+body:not(:has(.biz-shell, .home-stage)) .vcard {
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  color: #1E1B4B;
+}
+.modal-bg {
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+.modal {
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  color: #1E1B4B;
+}
