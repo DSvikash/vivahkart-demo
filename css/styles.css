@@ -148,7 +148,10 @@ button.chip:hover { border-color: var(--lav-300); }
 
 /* ---------- Home (reference layout) ---------- */
 .script { font-family: var(--script); font-weight: 400; }
-.hero2 { position: relative; color: #fff; background-size: cover; background-position: center; background-color: #0f172a; margin-top: calc(-1 * 78px); padding-top: 78px; }
+.home-stage { position: relative; clip-path: inset(0); }
+.home-stage-bg { position: fixed; inset: 0; z-index: -1; background-size: cover; background-position: center; pointer-events: none; }
+.home-plan-glass { position: relative; z-index: 1; background: rgba(20, 14, 34, 0.38); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-top: 1px solid rgba(255, 255, 255, 0.18); border-bottom: 1px solid rgba(255, 255, 255, 0.18); padding: 28px 0 36px; }
+.hero2 { position: relative; color: #fff; background: transparent; margin-top: calc(-1 * 78px); padding-top: 78px; }
 .hero2::before { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(15, 23, 42, .48) 0%, rgba(15, 23, 42, .18) 32%, rgba(15, 23, 42, 0) 52%); }
 .hero2 > * { position: relative; }
 .hero2-in { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; padding-block: 44px 80px; }
@@ -583,7 +586,8 @@ button.chip:hover { border-color: var(--lav-300); }
   .hicons .hic-account { display: grid !important; }
   .burger { display: grid; }
   .btn, .hic, .burger, .dock-toggle, .biz-menu-toggle { min-height: 44px; min-width: 44px; }
-  .hero2 { margin-top: -62px; padding-top: 62px; background-position: 65% center; }
+  .home-stage-bg { background-position: 65% center; }
+  .hero2 { margin-top: -62px; padding-top: 62px; }
   #tabbar { display: grid; grid-template-columns: repeat(4, 1fr); position: fixed; bottom: 0; left: 0; right: 0; z-index: 50; background: #fff; border-top: 1px solid var(--line); padding-top: 6px; padding-bottom: calc(6px + env(safe-area-inset-bottom, 0px)); padding-left: max(4px, env(safe-area-inset-left, 0px)); padding-right: max(4px, env(safe-area-inset-right, 0px)); }
   #tabbar a, #tabbar button.tabbar-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 11px; color: var(--muted); position: relative; padding: 2px 0; min-height: 44px; background: none; border: 0; font: inherit; cursor: pointer; }
   #tabbar a.on, #tabbar button.tabbar-btn.on { color: var(--primary); font-weight: 600; }

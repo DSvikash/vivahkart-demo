@@ -1225,7 +1225,9 @@
     const featured = ['royal-banquet', 'wedding-stories', 'phoolwari'].map(partner);
     const maxOff = Math.max(...D.PARTNERS.map(v => v.offer));
     return `
-    <section class="hero2" ${bg('vivahkart-hero-palace', 1800)}>
+    <div class="home-stage">
+      <div class="home-stage-bg" ${bg('vivahkart-hero-palace', 1800)}></div>
+      <section class="hero2">
       <div class="wrap hero2-in">
         <div class="hero2-copy">
           <h1>Dream Wedding<br>Made <span class="easy script">Easy</span><svg class="swash" viewBox="0 0 120 20" aria-hidden="true"><path d="M2 14 C 40 4, 80 4, 118 8" /></svg></h1>
@@ -1240,8 +1242,8 @@
       </div>
     </section>
 
-    <section class="sheet sheet-themed"><div class="wrap">
-      <div class="sec-h"><h2 class="pill-h">What are you planning?</h2><a class="view-all" href="#/categories">All ${D.CATEGORIES.length} categories ${ic('arrowRight')}</a></div>
+    <section class="home-plan-glass"><div class="wrap">
+      <div class="sec-h"><h2 class="pill-h">What are you planning?</h2><a class="view-all" href="#/categories" style="color:#fff">All ${D.CATEGORIES.length} categories ${ic('arrowRight')}</a></div>
       <div class="pop-grid pop-grid-10">
         ${EVENTS.map(e => {
           const cnt = (e.mainCategories ? e.mainCategories.length : 6) + (e.otherCategories ? e.otherCategories.length : 0);
@@ -1250,7 +1252,10 @@
           </a>`;
         }).join('')}
       </div>
+    </div></section>
+    </div>
 
+    <section class="sheet sheet-themed" style="position:relative;z-index:2"><div class="wrap">
       <div class="trio">
         <div class="tcard featp">
           <div class="tc-h"><h3>${ic('crown')}Featured Partners</h3><a class="view-all" href="#/partners">View All ${ic('arrowRight')}</a></div>
