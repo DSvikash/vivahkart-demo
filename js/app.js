@@ -964,7 +964,7 @@
             ${v.cat === 'venues' ? `<h5 class="lv-h">${ic('home')}Rooms &amp; stay</h5>${roomsHtml(v)}` : ''}
             <h5 class="lv-h">${ic('users2')}Artists &amp; team</h5>
             <div class="lv-artists">${v.artists.map((x, i) => `<button class="lv-ar ${i === LV.artist ? 'on' : ''}" data-act="lv-artist" data-i="${i}"><span class="av" ${bg(x.photo, 160)}></span><b>${esc(x.name)}</b><small>${esc(x.role)}</small></button>`).join('')}</div>
-            <div class="lv-art"><div class="lv-ah"><b>${esc(a.name)}</b><span>${esc(a.role)} · ${a.years} yrs · <span class="stars">${ic('star')}${a.rating}</span></span></div>
+            <div class="lv-art"><div class="lv-ah"><b>${esc(a.name)}</b><span>${esc(a.role)} · ${Math.max(2, Number(a.years) || 4)} yrs · <span class="stars">${ic('star')}${a.rating}</span></span></div>
               <div class="lv-works">${a.works.map(w => `<figure><span ${bg(w.img, 500)} role="img" aria-label="${esc(w.caption)}"></span><figcaption>${esc(w.caption)}</figcaption></figure>`).join('')}</div></div>
             <h5 class="lv-h">${ic('calendarCheck')}Past work <small>Illustrative examples for this concept demo</small></h5>${historyHtml(v)}
             <div class="lv-act">
@@ -3574,7 +3574,7 @@
   function actOne(ev) {
     const v = smeVenue(ev);
     if (!v) return `<div class="sme-empty">${ic('info')}<p>Add a venue to your event to see the space.</p></div>`;
-    const a = D.VENUE_ANCHORS[v.id], tz = a.tableZone, c = v.cap || [0, 0];
+    const a = D.VENUE_ANCHORS[v.id] || { stageX: 50, stageY: 38, tableZone: { x: 12, y: 58, w: 76, h: 30 } }, tz = a.tableZone, c = v.cap || [0, 0];
     const fits = ev.guests >= c[0] && ev.guests <= c[1];
     const spots = [
       { k: 'stage', x: a.stageX, y: a.stageY, t: 'Stage and mandap area', d: `${esc(a.kind)}. Your ceremony stage sits here.` },

@@ -5218,3 +5218,43 @@ body:not(:has(.biz-shell, .home-stage)) .vcard {
   background: var(--gold);
   color: #1E1B4B;
 }
+
+/* ---------- QA Bug Fixes (#6-#13): Mobile Layout, Contrast & Gallery ---------- */
+html, body {
+  max-width: 100%;
+  overflow-x: hidden;
+}
+.sme-tabs {
+  flex-wrap: wrap;
+}
+.v-head {
+  background: rgba(20, 14, 34, 0.76);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  padding: 16px 20px;
+  border-radius: 16px;
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+}
+.v-head h1,
+.v-head .meta {
+  color: #fff;
+}
+@media (max-width: 640px) {
+  .modal,
+  .lv-box {
+    max-width: calc(100vw - 24px) !important;
+    overflow-x: hidden;
+  }
+  .v-gallery {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto;
+    height: auto;
+  }
+  .v-gallery div {
+    height: 200px;
+  }
+  #site-footer {
+    padding-bottom: 84px;
+  }
+}

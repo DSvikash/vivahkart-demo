@@ -458,7 +458,7 @@
   });
 
   // Tiers, menus, rooms and work history (illustrative demo data).
-  const TIERS = ['Standard', 'Premium', 'Premium Plus'];
+  const TIERS = ['Silver', 'Gold', 'Platinum'];
   const MENU = {
     silver: { 'Welcome drinks': ['Jaljeera', 'Lemon mint cooler'], Starters: ['Paneer tikka', 'Veg spring rolls', 'Hara bhara kebab'], 'Main course': ['Dal makhani', 'Shahi paneer', 'Seasonal vegetable', 'Jeera rice'], Breads: ['Butter naan', 'Tawa roti'], Desserts: ['Gulab jamun', 'Vanilla ice cream'] },
     gold: { 'Welcome drinks': ['Jaljeera', 'Lemon mint cooler', 'Fresh fruit punch'], Starters: ['Paneer tikka', 'Veg seekh kebab', 'Crispy corn', 'Dahi ke kebab', 'Veg spring rolls'], 'Main course': ['Dal makhani', 'Shahi paneer', 'Kadhai paneer', 'Malai kofta', 'Veg biryani', 'Jeera rice'], Breads: ['Butter naan', 'Lachha paratha', 'Tawa roti', 'Stuffed kulcha'], Desserts: ['Gulab jamun', 'Rasmalai', 'Jalebi with rabri', 'Ice cream'], 'Live counters': ['Chaat counter', 'Pasta counter'] },
