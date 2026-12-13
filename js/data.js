@@ -9,8 +9,8 @@
     parts: ['Vivah', 'Kart'],                 // two-tone wordmark used when no fullLogo is set
     tagline: 'Plan, Book, and Celebrate.',
     mark: 'img/brand/logo-mark.svg',           // icon-only logo (square)
-    fullLogo: 'img/brand/VivahKart_logo_final.png',  // optional full lockup, e.g. 'img/brand/logo-full.svg'
-    fullLogoOnDark: 'img/brand/VivahKart_logo_final.png' // optional light version of the lockup for purple backgrounds
+    fullLogo: 'img/brand/vivahkart-logo-final.png',  // optional full lockup, e.g. 'img/brand/logo-full.svg'
+    fullLogoOnDark: 'img/brand/vivahkart-logo-final.png' // optional light version of the lockup for purple backgrounds
   };
 
   // Load modular /config/events/*.json registry (from events-bundle.js in browser or fs/require in Node tests)
