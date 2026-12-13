@@ -150,7 +150,12 @@ button.chip:hover { border-color: var(--lav-300); }
 .script { font-family: var(--script); font-weight: 400; }
 .home-stage { position: relative; clip-path: inset(0); }
 .home-stage-bg { position: fixed; inset: 0; z-index: -1; background-size: cover; background-position: center; pointer-events: none; }
-.home-plan-glass { position: relative; z-index: 1; background: rgba(20, 14, 34, 0.38); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-top: 1px solid rgba(255, 255, 255, 0.18); border-bottom: 1px solid rgba(255, 255, 255, 0.18); padding: 28px 0 36px; }
+.home-transparent-sec { position: relative; z-index: 1; background: transparent; border: none; padding: 12px 0 44px; }
+.home-stage .trio .tcard { background: rgba(15, 23, 42, 0.28); border: 1px solid rgba(255, 255, 255, 0.25); color: #fff; box-shadow: none; }
+.home-stage .trio .tcard h3, .home-stage .trio .tcard b, .home-stage .trio .tcard a { color: #fff; }
+.home-stage .trio .tcard small, .home-stage .trio .tcard .muted, .home-stage .trio .tcard p { color: rgba(255, 255, 255, 0.88); }
+.home-stage .trio .fp-card, .home-stage .trio .why-item { background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.2); color: #fff; }
+body:has(.home-stage) #site-footer { margin-top: 0; position: relative; z-index: 2; }
 .hero2 { position: relative; color: #fff; background: transparent; margin-top: calc(-1 * 78px); padding-top: 78px; }
 .hero2::before { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(15, 23, 42, .48) 0%, rgba(15, 23, 42, .18) 32%, rgba(15, 23, 42, 0) 52%); }
 .hero2 > * { position: relative; }

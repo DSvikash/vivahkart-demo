@@ -1242,7 +1242,7 @@
       </div>
     </section>
 
-    <section class="home-plan-glass"><div class="wrap">
+    <section class="home-transparent-sec"><div class="wrap">
       <div class="sec-h"><h2 class="pill-h">What are you planning?</h2><a class="view-all" href="#/categories" style="color:#fff">All ${D.CATEGORIES.length} categories ${ic('arrowRight')}</a></div>
       <div class="pop-grid pop-grid-10">
         ${EVENTS.map(e => {
@@ -1252,10 +1252,6 @@
           </a>`;
         }).join('')}
       </div>
-    </div></section>
-    </div>
-
-    <section class="sheet sheet-themed" style="position:relative;z-index:2"><div class="wrap">
       <div class="trio">
         <div class="tcard featp">
           <div class="tc-h"><h3>${ic('crown')}Featured Partners</h3><a class="view-all" href="#/partners">View All ${ic('arrowRight')}</a></div>
@@ -1284,9 +1280,7 @@
         </div>
       </div>
     </div></section>
-
-
-`;
+    </div>`;
   }
 
   function pageAbout() {
