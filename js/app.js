@@ -293,14 +293,14 @@
   const STATUS_TAG = {
     awaiting: ['tag-amber', 'clock', 'In Progress'],
     confirmed: ['tag-amber', 'clock', 'In Progress'],
-    booked: ['tag-green', 'check', 'Booked · advance paid'],
-    paid: ['tag-green', 'check', 'Booked · fully paid'],
+    booked: ['tag-green', 'check', 'Booked'],
+    paid: ['tag-green', 'check', 'Booked'],
     unavailable: ['tag-red', 'ban', 'Not available'],
     cancelled: ['tag-grey', 'x', 'Cancelled'],
     removed: ['tag-grey', 'x', 'Removed']
   };
   const statusTag = (st, ev) => {
-    if ((st === 'confirmed' || st === 'awaiting') && isConciergeApproved(ev)) return `<span class="tag tag-green">${ic('check')}Confirmed, Payment Due</span>`;
+    if ((st === 'confirmed' || st === 'awaiting') && isConciergeApproved(ev)) return `<span class="tag tag-green">${ic('check')}Booked</span>`;
     const [c, i, l] = STATUS_TAG[st];
     return `<span class="tag ${c}">${ic(i)}${l}</span>`;
   };
@@ -309,10 +309,9 @@
   function eventStatus(ev) {
     const st = liveSvcs(ev).map(svcStatus);
     if (!st.length || st.every(x => x === 'cancelled' || x === 'unavailable')) return ['tag-grey', 'Cancelled'];
-    if (st.includes('awaiting')) return isConciergeApproved(ev) ? ['tag-green', 'Confirmed, Payment Due'] : ['tag-amber', 'In Progress'];
-    if (st.includes('confirmed')) return isConciergeApproved(ev) ? ['tag-green', 'Confirmed, Payment Due'] : ['tag-amber', 'In Progress'];
+    if (st.every(x => x === 'booked' || x === 'paid') || isConciergeApproved(ev)) return ['tag-green', 'Booked'];
     if (new Date(ev.date) < new Date()) return ['tag-green', 'Completed'];
-    return isConciergeApproved(ev) ? ['tag-green', 'Confirmed, Payment Due'] : ['tag-amber', 'In Progress'];
+    return ['tag-amber', 'In Progress'];
   }
   const svcDate = (ev, s) => s.date || ev.date;
   const REFUND_STEPS = ['Refund initiated', 'Approved by partner', 'Processing to source', 'Credited'];
