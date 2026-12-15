@@ -1158,7 +1158,7 @@
       <div>${logo(true)}<p style="margin:10px 0 0;font-size:13.5px">${esc(B.tagline)}</p><div class="script">One Platform. Every Event. One Cart.</div></div>
       <div><h4>Explore</h4>${D.CATEGORIES.slice(0, 5).map(c => `<a href="#/category/${c.id}">${esc(c.name)}</a>`).join('')}<a href="#/categories">All categories</a></div>
       <div><h4>Your event</h4><a href="#/cart">My Cart</a><a href="#/wishlist">Wishlist</a><a href="#/bookings">My Bookings</a><a href="#/bookings/_/refunds">Refund tracker</a><a href="#/bookings/_/support">Help &amp; support</a></div>
-      <div><h4>VivahKart</h4><a href="#/about">About Us</a><a href="#/partners">Our Partners</a><a href="#/offers">Offers</a><a href="#/concierge">Concierge Console</a><button data-act="business-login">Business Login</button><button data-act="reset">Reset demo data</button></div>
+      <div><h4>VivahKart</h4><a href="#/about">About Us</a><a href="#/partners">Our Partners</a><a href="#/offers">Offers</a><a href="#/concierge">Concierge Console</a><a href="#/business-login" data-act="business-login">Business Login</a><button data-act="reset">Reset demo data</button></div>
     </div><div class="foot-bottom">© 2026 VivahKart · Concept demo with illustrative partners, prices and payments · Photos from Unsplash</div>`;
   }
 
@@ -4352,6 +4352,7 @@
     else if (p0 === 'wishlist') html = pageWishlist();
     else if (p0 === 'business' || p0 === 'business-dashboard' || p0 === 'partner-dashboard') html = (S.business && S.business.auth) ? pageBusinessPortal(p0 === 'business' ? (p1 || 'dashboard') : 'dashboard', r.q) : pageBusinessGate();
     else if (p0 === 'concierge') html = pageConcierge(p1);
+    else if (p0 === 'business-login') { html = pageHome(); setTimeout(() => loginModal(null, 'business'), 0); }
     else if (p0 === 'master') html = pageMasterDashboard();
     else if (p0 === 'master-availability') html = pageMasterAvailability(p1);
     else html = notFound();
@@ -4689,7 +4690,11 @@
       s.removed = true; save(); render(); toast('Removed. Your other services are unaffected.');
     },
     login() { loginModal(() => render()); },
-    'business-login'() { loginModal(null, 'business'); },
+    'business-login'(el, e) {
+      if (e && (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0)) return;
+      if (e) e.preventDefault();
+      loginModal(null, 'business');
+    },
     'partner-login'() { loginModal(null, 'business'); },
     'staff-login'() {
       const staffList = ['Ananya Sharma (Concierge Lead)', 'Rahul Verma (Relationship Manager)', 'Priya Iyer (Operations)', 'Vikram Malhotra (Executive)'];
