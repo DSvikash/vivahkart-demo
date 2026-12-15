@@ -3833,7 +3833,7 @@
         <div class="ph" ${bg(v.photos[0], 200)}></div>
         <div><h4>${esc(v.name)} <span class="tier-pill tier-${esc(pkgOf(v, s.pkg).id)}">${esc(pkgOf(v, s.pkg).name)}</span></h4><div class="sub">${esc(catOf(v.cat).short)} · ${pkgOf(v, s.pkg).name} · ${inr(svcTotal(s))} incl. GST</div>
         ${s.query && ss !== 'awaiting' && ss !== 'unavailable' ? `<div class="qa"><small>You asked: ${esc(s.query)}</small></div><div class="qa reply">${ic('message')}<span>${esc(s.reply)}</span></div>` : ''}</div>
-        <div>${ss === 'awaiting' ? `<span class="tag tag-amber">${ic('clock')}Awaiting partner</span>` : statusTag(ss)}</div></div>`; }).join('');
+        <div>${ss === 'awaiting' ? (isConciergeApproved(ev) ? statusTag(ss, ev) : `<span class="tag tag-amber">${ic('clock')}In Progress</span>`) : statusTag(ss, ev)}</div></div>`; }).join('');
     const ok = svcs.filter(s => ['confirmed', 'booked', 'paid'].includes(svcStatus(s))).length;
     const hasQ = svcs.some(s => s.query && svcStatus(s) !== 'unavailable');
     const s12 = `<div class="box me-sec"><small class="eyebrow">STAGES 1 · 2</small><h2>Requests sent &amp; partner responses</h2><p class="gate-p">${stg[1].done ? `All ${n} partner${n === 1 ? '' : 's'} replied · ${ok} confirmed.` : `Requests sent to ${n} partner${n === 1 ? '' : 's'}. Replies arrive within a couple of seconds in this demo.`}</p>${list}</div>`;
@@ -3881,7 +3881,7 @@
               <div><h4>${esc(v.name)} <span class="tier-pill tier-${esc(pk.id)}">${esc(pk.name)}</span></h4><div class="sub">${esc(catOf(v.cat).short)} · ${pk.name} package${svcMeta(s)} · ${inr(svcTotal(s))} incl. GST${ss === 'unavailable' ? ' · fully booked on your date' : ` · ${s.confirmId}`}</div>
               ${s.query && ss !== 'unavailable' ? `<div class="qa"><small>Special request: ${esc(s.query)}</small></div>` : ''}
               ${ss === 'unavailable' ? `<div style="display:flex;gap:12px;margin-top:4px"><a class="link-btn" href="#/category/${v.cat}">Find an alternative</a><button class="link-btn danger" data-act="remove-svc" data-ev="${ev.id}" data-svc="${s.id}">Remove from booking</button></div>` : (!s.paid && ['awaiting', 'confirmed'].includes(ss) ? `<div style="display:flex;gap:12px;margin-top:4px"><button class="link-btn danger" data-act="remove-svc" data-ev="${ev.id}" data-svc="${s.id}">${ic('x')} Remove</button></div>` : '')}</div>
-              <div>${ss === 'awaiting' ? `<span class="tag tag-plum">${ic('check')}Ready to pay</span>` : statusTag(ss)}</div></div>`; }).join('')}
+              <div>${ss === 'awaiting' ? `<span class="tag tag-plum">${ic('check')}Ready to pay</span>` : statusTag(ss, ev)}</div></div>`; }).join('')}
           </div>
         </div>
         <aside class="sticky">
@@ -3927,7 +3927,7 @@
       </div>
       <div class="two-col" style="margin-top:10px">
         <div class="box"><h2>Confirmation from every partner</h2>
-          ${booked.map(s => { const v = partner(s.partnerId), pk = pkgOf(v, s.pkg); return `<div class="status-row"><div class="ph" ${bg(v.photos[0], 200)}></div><div><h4>${esc(v.name)} <span class="tier-pill tier-${esc(pk.id)}">${esc(pk.name)}</span></h4><div class="sub">${esc(catOf(v.cat).short)} · ${esc(pk.name)} package · ${s.confirmId} · paid ${inr(s.paid)} of ${inr(svcTotal(s))}</div></div><div>${statusTag(svcStatus(s))}</div></div>`; }).join('')}
+          ${booked.map(s => { const v = partner(s.partnerId), pk = pkgOf(v, s.pkg); return `<div class="status-row"><div class="ph" ${bg(v.photos[0], 200)}></div><div><h4>${esc(v.name)} <span class="tier-pill tier-${esc(pk.id)}">${esc(pk.name)}</span></h4><div class="sub">${esc(catOf(v.cat).short)} · ${esc(pk.name)} package · ${s.confirmId} · paid ${inr(s.paid)} of ${inr(svcTotal(s))}</div></div><div>${statusTag(svcStatus(s), ev)}</div></div>`; }).join('')}
         </div>
         <aside class="box">
           <h3>What happens next</h3>
@@ -4018,7 +4018,7 @@
         return `<div class="svc ${ss === 'cancelled' || ss === 'unavailable' ? 'cancelled' : ''}">
           <div class="ph" ${bg(v.photos[0], 200)}></div>
           <div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><h4>${esc(v.name)}</h4>${statusTag(ss)}</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><h4>${esc(v.name)}</h4>${statusTag(ss, ev)}</div>
             <div class="sub">${esc(catOf(v.cat).name)} · ${pkgOf(v, s.pkg).name} package${svcMeta(s)}${s.confirmId && ss !== 'unavailable' ? ' · ' + s.confirmId : ''}${s.date ? ` · <b>new date ${fmtDate(s.date)}</b>` : ''}</div>
             <div class="sub">Total ${inr(tot)} · Paid ${inr(s.paid)}${active ? ' · Due ' + inr(tot - s.paid) : ''}</div>
             ${timeline(ev, s)}
@@ -4050,7 +4050,7 @@
     },
     orders(ev) {
       return `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Order</th><th>Category</th><th>Partner &amp; package</th><th>Ordered on</th><th class="r">Amount</th><th>Status</th></tr></thead><tbody>
-        ${liveSvcs(ev).map(s => { const v = partner(s.partnerId); return `<tr><td>${s.confirmId && svcStatus(s) !== 'unavailable' ? s.confirmId : s.id}</td><td>${esc(catOf(v.cat).short)}</td><td><b>${esc(v.name)}</b><br><small>${pkgOf(v, s.pkg).name}</small></td><td>${fmtDate(s.requestedAt)}</td><td class="r">${inr(svcTotal(s))}</td><td>${statusTag(svcStatus(s))}</td></tr>`; }).join('')}
+        ${liveSvcs(ev).map(s => { const v = partner(s.partnerId); return `<tr><td>${s.confirmId && svcStatus(s) !== 'unavailable' ? s.confirmId : s.id}</td><td>${esc(catOf(v.cat).short)}</td><td><b>${esc(v.name)}</b><br><small>${pkgOf(v, s.pkg).name}</small></td><td>${fmtDate(s.requestedAt)}</td><td class="r">${inr(svcTotal(s))}</td><td>${statusTag(svcStatus(s), ev)}</td></tr>`; }).join('')}
       </tbody></table></div>`;
     },
     cancellations(ev) {
@@ -4316,7 +4316,7 @@
     return `${pipeCards(ev)}
     <div class="cg-grid"><div>${s1}${s2}${s3}${wa}</div>
     <div>${bpSummary(ev)}
-      <div class="box"><h2>Cart and partner replies</h2>${svcs.map(s => { const v = partner(s.partnerId), ss = svcStatus(s); return `<div class="status-row"><div class="ph" ${bg(v.photos[0], 200)}></div><div><h4>${esc(v.name)}</h4><div class="sub">${esc(catOf(v.cat).short)} · ${pkgOf(v, s.pkg).name}${svcMeta(s)} · ${inr(svcTotal(s))}</div>${s.query && ss !== 'awaiting' ? `<div class="qa"><small>Customer asked: ${esc(s.query)}</small></div><div class="qa reply">${ic('message')}<span>${esc(s.reply)}</span></div>` : ''}</div><div>${statusTag(ss)}</div></div>`; }).join('')}</div>
+      <div class="box"><h2>Cart and partner replies</h2>${svcs.map(s => { const v = partner(s.partnerId), ss = svcStatus(s); return `<div class="status-row"><div class="ph" ${bg(v.photos[0], 200)}></div><div><h4>${esc(v.name)}</h4><div class="sub">${esc(catOf(v.cat).short)} · ${pkgOf(v, s.pkg).name}${svcMeta(s)} · ${inr(svcTotal(s))}</div>${s.query && ss !== 'awaiting' ? `<div class="qa"><small>Customer asked: ${esc(s.query)}</small></div><div class="qa reply">${ic('message')}<span>${esc(s.reply)}</span></div>` : ''}</div><div>${statusTag(ss, ev)}</div></div>`; }).join('')}</div>
       ${cgWarm(ev)}
       <div class="box"><h2>Notes from calls</h2><label class="field"><span class="sr-only">Notes</span><textarea data-change="cg-notes" data-ev="${ev.id}" rows="4" placeholder="Requirements, budget, family preferences, anything the partners should know…">${esc(g.notes)}</textarea></label></div>
     </div></div>`;
@@ -6199,21 +6199,23 @@
   });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') { if ($('#layer-root .modal')) closeLayer(); else if ($('#modal-root .x-btn')) closeModal(); } });
   window.addEventListener('scroll', () => { $('#site-header').classList.toggle('solid', window.scrollY > 30); }, { passive: true });
-  window.addEventListener('storage', e => {
-    if (e.key !== KEY || !e.newValue) return;
+  const hydrateFromStorage = () => {
     try {
-      const next = JSON.parse(e.newValue);
-      if (next && next.v === 1) {
+      const raw = JSON.parse(localStorage.getItem(KEY) || 'null');
+      if (raw && raw.v === 1) {
         const keepCart = S.cart, keepStaff = S.staff, keepMaster = S.masterAuth;
-        S = next;
+        S = raw;
         S.cart = keepCart;
         S.staff = keepStaff;
         S.masterAuth = keepMaster;
         render();
       }
     } catch (err) { /* ignore */ }
-  });
+  };
+  window.addEventListener('storage', e => { if (e.key === KEY && e.newValue) hydrateFromStorage(); });
+  window.addEventListener('focus', hydrateFromStorage);
   window.addEventListener('hashchange', () => {
+    hydrateFromStorage();
     const qs = location.hash.includes('?') ? location.hash.split('?')[1] : '';
     curQ = nextQ || new URLSearchParams(qs);
     nextQ = null;
