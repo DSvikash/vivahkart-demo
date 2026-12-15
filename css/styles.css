@@ -5272,3 +5272,27 @@ html, body {
     background-position: center top !important;
   }
 }
+
+/* ---------- Desktop-Only Hero Card Width & Left-Edge Alignment (min-width: 1024px) ---------- */
+@media (min-width: 1024px) {
+  .hero2-copy h1,
+  .hero2-copy > p,
+  .hero2-copy .hero-steps {
+    margin-left: 0;
+  }
+  .hero-steps {
+    max-width: 410px;
+    width: 100%;
+    padding: 18px 20px;
+  }
+  .hero-steps .hs-row {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .hero-steps .hs-row .s4 {
+    width: 100%;
+    justify-content: flex-start;
+    padding: 10px 14px;
+  }
+}
