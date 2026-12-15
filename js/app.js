@@ -861,8 +861,6 @@
       body = `<div class="plan-step2-top" style="${evtThemeStyle(evt)}">
           <button type="button" class="btn btn-ghost btn-sm" data-act="plan" data-step="1">${ic('chevronLeft')} Back</button>
           <h4 class="plan-h" style="margin:0">Which services do you need for your ${esc(evt.label.toLowerCase())}?</h4>
-          <a href="#/event/${evt.slug}" class="btn btn-sm" style="margin-left:auto;background:var(--evt-badge);color:var(--evt-badge-fg)">Open ${esc(evt.shortLabel)} Page ${ic('arrowRight')}</a>
-          <button type="button" class="tag tag-gold" style="border:1px solid rgba(245,166,35,.5);cursor:pointer" data-act="plan" data-step="1">${esc(evt.shortLabel)} · Switch event</button>
         </div>
         <p class="note" style="margin:0">${ic('info')}<span>Showing ${esc(evt.label)}-specific services near ${esc(d.locality === 'Delhi' ? 'New Delhi' : d.locality)}. Tap any category to browse partners and add directly to cart.</span></p>
         <div class="plan-tabs" id="plan-tabs" role="tablist">${planTabs()}</div>
