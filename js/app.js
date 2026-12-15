@@ -1115,7 +1115,7 @@
       if (dockEl && dockEl.style) dockEl.style.display = '';
       if (fabEl && fabEl.style) fabEl.style.display = '';
     }
-    const wish = S.cart.saved.length;
+    const wish = (S.cart && S.cart.saved) ? S.cart.saved.length : 0;
     const who = S.user ? esc(S.user.name.split(' ')[0]) : (S.business && S.business.auth) ? esc(S.business.auth.name.split(' ')[0]) : S.partner ? esc(partner(S.partner.id).name.split(' ')[0]) : 'Login / Sign Up';
     const navA = (h, l, on) => `<a href="${h}" class="${on ? 'on' : ''}">${l}</a>`;
     $('#site-header').className = p0 === '' ? 'over' : '';
@@ -6212,9 +6212,10 @@
       if (raw && raw.v === 1) {
         const keepCart = S.cart, keepStaff = S.staff, keepMaster = S.masterAuth;
         S = raw;
-        S.cart = keepCart;
+        S.cart = keepCart || seed().cart;
         S.staff = keepStaff;
         S.masterAuth = keepMaster;
+        lastSig = ''; lastPath = null;
         render();
       }
     } catch (err) { /* ignore */ }
