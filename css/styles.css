@@ -5258,3 +5258,17 @@ html, body {
     padding-bottom: 84px;
   }
 }
+
+/* ---------- Mobile-Only Vertical Hero Background (max-width: 767px) ---------- */
+@media (max-width: 767px) {
+  .home-stage-bg,
+  body:not(:has(.biz-shell))::after,
+  .modal-bg:has(.plan-head),
+  .sheet-themed::before,
+  body.immersive-theme::before,
+  .plan-head {
+    background-image: url('../img/vivahkart-hero-mobile.jpg') !important;
+    background-size: cover !important;
+    background-position: center top !important;
+  }
+}
