@@ -4151,13 +4151,13 @@
     openModal('WhatsApp catalog (demo)', body, { wide: true, still: true });
   }
 
-  const getRole = () => (S.staff || S.masterAuth) ? 'CONCIERGE' : (S.business && S.business.auth) ? 'PARTNER' : 'CUSTOMER';
+  const getRole = () => (S.masterAuth && S.masterAuth.role === 'MASTER') ? 'MASTER' : S.staff ? 'CONCIERGE' : (S.business && S.business.auth) ? 'PARTNER' : 'CUSTOMER';
   let masterFilter = { status: 'all', type: 'all', q: '' };
   function pageMasterDashboard() {
     const role = getRole();
-    if (role !== 'CONCIERGE') {
-      setTimeout(() => go(role === 'PARTNER' ? '#/business-dashboard' : '#/'), 0);
-      return `<div class="wrap"><div class="empty" style="padding:70px 20px">${ic('shield')}<h2 style="color:var(--plum-900);margin:0 0 6px">Concierge Access Required</h2><p>Redirecting to your authorized page…</p></div></div>`;
+    if (role !== 'MASTER') {
+      setTimeout(() => go(role === 'CONCIERGE' ? '#/concierge' : role === 'PARTNER' ? '#/business-dashboard' : '#/'), 0);
+      return `<div class="wrap"><div class="empty" style="padding:70px 20px">${ic('shield')}<h2 style="color:var(--plum-900);margin:0 0 6px">Unauthorized access</h2><p>Redirecting…</p></div></div>`;
     }
     const evs = S.events.slice().sort((a, b) => b.createdAt - a.createdAt).filter(ev => {
       const ok = isConciergeApproved(ev);
@@ -4188,7 +4188,7 @@
     }).join('');
     return `<div class="wrap">
       <div class="page-h" style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px">
-        <div><small class="eyebrow">ROLE: CONCIERGE (MASTER)</small><h1>${ic('shield')} Master Bookings Dashboard</h1><p>Unified view across all 10 event categories and all businesses.</p></div>
+        <div><small class="eyebrow">ROLE: MASTER</small><h1>${ic('shield')} Master Bookings Dashboard</h1><p>Unified view across all 10 event categories and all businesses.</p></div>
         <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn btn-ghost btn-sm" href="#/concierge">Concierge Queue</a><a class="btn btn-primary btn-sm" href="#/master-availability">Master Availability</a></div>
       </div>
       <div class="box" style="margin-bottom:16px;display:flex;gap:10px;flex-wrap:wrap;align-items:center">
@@ -4212,8 +4212,10 @@
     return D.PARTNERS.filter(p => p.cat === catId && !excludeIds.includes(p.id) && isPartnerAvailable(p.id, dateIso, excludeEvId).available);
   }
   function pageMasterAvailability(id) {
-    if (!S.staff && !S.masterAuth) {
-      return `<div class="wrap"><div class="empty" style="padding:70px 20px">${ic('shield')}<h2 style="color:var(--plum-900);margin:0 0 6px">Master Availability · Concierge Only</h2><p>This internal page is restricted to VivahKart Concierge staff.</p><a class="btn btn-primary" href="#/concierge">Concierge sign-in</a></div></div>`;
+    const role = getRole();
+    if (role !== 'MASTER') {
+      setTimeout(() => go(role === 'CONCIERGE' ? '#/concierge' : role === 'PARTNER' ? '#/business-dashboard' : '#/'), 0);
+      return `<div class="wrap"><div class="empty" style="padding:70px 20px">${ic('shield')}<h2 style="color:var(--plum-900);margin:0 0 6px">Unauthorized access</h2><p>Redirecting…</p></div></div>`;
     }
     const evs = S.events.slice().sort((a, b) => b.createdAt - a.createdAt);
     const ev = (id && id !== '_' ? evs.find(e => e.id === id) : null) || evs[0] || null;
@@ -4270,13 +4272,12 @@
     const evs = S.events.slice().sort((a, b) => b.createdAt - a.createdAt);
     const open = (id && id !== '_' ? evs.find(e => e.id === id) : null) || evs[0] || null;
     const seedBtn = D.APP_MODE === 'demo' ? `<button class="btn btn-ghost btn-sm" data-act="cg-seed">${ic('plus')}Seed Demo Booking</button>` : '';
-    const masterBtn = `<a class="btn btn-primary btn-sm" href="#/master-availability${open ? '/' + open.id : ''}">${ic('calendar')}Master Availability</a>`;
     const sel = open ? `<div class="box cg-pick"><label class="field">Active customer<select data-change="cg-pick">${evs.map(e => `<option value="${e.id}" ${e.id === open.id ? 'selected' : ''}>${esc(custName(e))} · ${esc(e.type)} · ${e.id}</option>`).join('')}</select></label>
       <div class="cg-cust"><div><b>${esc(custName(open))} · ${esc(open.type)}</b><small>${open.id} · ${fmtDate(open.date)} · ${esc(open.locality)} · ${open.guests} guests</small></div>${slaBadge(open)}</div></div>` : '';
     const rows = evs.map(ev => { const m = gateOf(ev).meeting; return `<tr><td><b>${esc(custName(ev))}</b><br><small>${ev.customer ? '+91 ' + esc(ev.customer.phone) : ''}</small></td><td>${esc(ev.name)}<br><small>${fmtDate(ev.date)} · ${ev.guests} guests${m ? ` · meeting ${fmtDate(m.date)} ${esc(m.time)}` : ''}</small></td><td>${inr(evTotals(ev))}<br><small>${ago(ev.createdAt)}</small></td><td>${gateTag(ev)}${bpOk(ev) ? '' : '<br><small>Blueprint pending</small>'}</td><td class="r"><a class="btn btn-primary btn-sm" href="#/concierge/${ev.id}">Open</a></td></tr>`; }).join('');
     return `<div class="wrap">
       <div class="page-h"><small class="eyebrow">SIGNED IN AS ${esc(S.staff.name).toUpperCase()}</small><h1>${ic('headset')} Customer verification queue</h1><p>Two-hour response window from each booking request. ${D.APP_MODE === 'demo' ? '<span class="tag tag-amber">Demo</span>' : ''} <button class="link-btn" data-act="staff-logout">Log out</button> ${evs.length ? seedBtn : ''}</p></div>
-      ${open ? `<div style="display:flex;justify-content:flex-end;margin-bottom:10px">${masterBtn}</div>` + sel + cgDetail(open) : `<div class="empty" style="padding:26px">${ic('headset')}<p>No bookings in queue. ${D.APP_MODE === 'demo' ? 'Send a booking request from the customer side, or seed a demo booking.' : 'Customer booking requests appear here.'}</p><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">${seedBtn}${masterBtn}</div></div>`}
+      ${open ? sel + cgDetail(open) : `<div class="empty" style="padding:26px">${ic('headset')}<p>No bookings in queue. ${D.APP_MODE === 'demo' ? 'Send a booking request from the customer side, or seed a demo booking.' : 'Customer booking requests appear here.'}</p>${seedBtn}</div>`}
       ${evs.length > 1 ? `<details class="box cg-all"><summary>All bookings (${evs.length})</summary><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Customer</th><th>Event</th><th>Value</th><th>Status</th><th class="r"></th></tr></thead><tbody>${rows}</tbody></table></div></details>` : ''}</div>`;
   }
   const SIG_LBL = { 'viewed-sme': ['eye', 'Viewed See My Event'], 'asked-rooms': ['home', 'Asked about rooms'], 'tapped-perk': ['gift', 'Tapped the perk'], 'viewed-act3': ['heart', 'Explored Your celebration'] };
@@ -4486,7 +4487,7 @@
     const seg = `<div class="seg seg2" role="tablist"><button role="tab" aria-selected="${!isBiz}" class="${!isBiz ? 'on' : ''}" data-act="login-tab" data-tab="customer">${ic('user')}Customer</button><button role="tab" aria-selected="${isBiz}" class="${isBiz ? 'on' : ''}" data-act="login-tab" data-tab="business">${ic('store')}Business</button></div>`;
     if (isBiz) return openModal('Login / Sign Up', `${seg}<form data-form="business-login" class="modal-b" style="padding:0">
       <p style="margin:0;color:var(--muted)">For venues, decorators, photographers and other VivahKart businesses.</p>
-      <label class="field">Your business<select name="pid" required><option value="" disabled selected>Choose your business…</option><option value="__master__">Master (Concierge)</option>${D.CATEGORIES.map(c => `<optgroup label="${esc(c.name)}">${D.PARTNERS.filter(v => v.cat === c.id).map(v => `<option value="${v.id}">${esc(v.name)}</option>`).join('')}</optgroup>`).join('')}</select></label>
+      <label class="field">Your business<select name="pid" required><option value="" disabled selected>Choose your business…</option><option value="__master__">Master</option>${D.CATEGORIES.map(c => `<optgroup label="${esc(c.name)}">${D.PARTNERS.filter(v => v.cat === c.id).map(v => `<option value="${v.id}">${esc(v.name)}</option>`).join('')}</optgroup>`).join('')}</select></label>
       <label class="field">Registered mobile<input name="phone" required inputmode="numeric" pattern="[0-9]{10}" maxlength="10" placeholder="10-digit number" autocomplete="off"></label>
       <button class="btn btn-primary" type="submit">Send OTP</button>
       <p class="note">${ic('info')}<span>Demo OTP: <b>1234</b>. Verified Business access.</span></p></form>`);
@@ -5053,18 +5054,18 @@
       addSvcsToEvent(ev, lines, t - 5000); S.events.push(ev); save(); render(); toast('Demo booking added to the queue', 'check');
     },
     'master-approve-booking'(el) {
-      if (getRole() !== 'CONCIERGE') { toast('Concierge access required', 'alert'); return; }
+      if (getRole() !== 'MASTER') { toast('Unauthorized access', 'alert'); return; }
       const ev = S.events.find(e => e.id === el.dataset.ev);
       if (!ev) return;
       ev.conciergeApproved = true;
       ev.status = 'CONCIERGE_APPROVED';
-      gateOf(ev).unlocked = { t: now(), by: S.staff ? S.staff.name : 'Master Concierge' };
+      gateOf(ev).unlocked = { t: now(), by: S.masterAuth ? S.masterAuth.name : 'Master' };
       save(); render(); toast(`Booking ${ev.id} approved & confirmed`, 'check');
     },
     'master-approve-svc'(el) {
       const ev = S.events.find(e => e.id === el.dataset.ev), s = ev && ev.services.find(x => x.id === el.dataset.svc);
       if (!s) return;
-      s.availabilityApproved = { t: now(), by: S.staff ? S.staff.name : 'Master Concierge' };
+      s.availabilityApproved = { t: now(), by: S.masterAuth ? S.masterAuth.name : 'Master' };
       save(); render(); toast('Vendor availability approved', 'check');
     },
     'master-swap-approve'(el) {
@@ -5695,10 +5696,11 @@
       const pid = f.pid.value, phone = f.phone.value.trim();
       if (!/^\d{10}$/.test(phone)) { toast('Enter a 10-digit mobile number', 'alert'); return; }
       if (pid === '__master__') {
-        openModal('Concierge Verification', `<form data-form="business-otp" data-pid="__master__" data-phone="${esc(phone)}" class="modal-b" style="padding:0">
-          <p style="margin:0;color:var(--muted)">Master (Concierge) login for VivahKart internal operations.</p>
-          <div class="callout gold">${ic('info')}<span>Demo Concierge PIN: <b>9999</b></span></div>
-          <label class="field">Concierge PIN<input name="otp" inputmode="numeric" maxlength="4" required autocomplete="one-time-code" autofocus></label>
+        const allow = (D.MASTER_ALLOWLIST || []).find(u => u.phone === phone);
+        if (!allow) { toast('Unauthorized access', 'alert'); return; }
+        openModal('Master Verification', `<form data-form="business-otp" data-pid="__master__" data-phone="${esc(phone)}" class="modal-b" style="padding:0">
+          <p style="margin:0;color:var(--muted)">Restricted Master access.</p>
+          <label class="field">Master PIN<input name="otp" type="password" inputmode="numeric" maxlength="4" required autocomplete="one-time-code" autofocus></label>
           <button class="btn btn-primary" type="submit">Verify &amp; open Master Dashboard</button></form>`);
         return;
       }
@@ -5712,14 +5714,13 @@
     'business-otp'(f) {
       const pid = f.dataset.pid;
       if (pid === '__master__') {
-        if (f.otp.value !== '9999') { toast('Incorrect Concierge PIN. Use 9999 in this demo.', 'alert'); return; }
-        S.staff = { name: 'Master Concierge', role: 'CONCIERGE' };
-        S.masterAuth = { by: 'Master Concierge', role: 'CONCIERGE', phone: f.dataset.phone, t: now() };
+        const allow = (D.MASTER_ALLOWLIST || []).find(u => u.phone === f.dataset.phone && u.pin === f.otp.value);
+        if (!allow) { toast('Unauthorized access', 'alert'); return; }
+        S.masterAuth = { id: allow.id, name: allow.name, role: 'MASTER', phone: allow.phone, t: now() };
         try {
-          sessionStorage.setItem(STAFF_KEY, JSON.stringify(S.staff));
           sessionStorage.setItem(MASTER_KEY, JSON.stringify(S.masterAuth));
         } catch (e) { /* ignore */ }
-        closeModal(); toast('Signed in as Master (Concierge)', 'check');
+        closeModal(); toast(`Signed in as ${allow.name} (Master)`, 'check');
         go('#/master');
         return;
       }
