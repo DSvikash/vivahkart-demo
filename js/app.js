@@ -4490,7 +4490,8 @@
       <label class="field">Your business<select name="pid" required><option value="" disabled selected>Choose your business…</option><option value="__master__">Master</option>${D.CATEGORIES.map(c => `<optgroup label="${esc(c.name)}">${D.PARTNERS.filter(v => v.cat === c.id).map(v => `<option value="${v.id}">${esc(v.name)}</option>`).join('')}</optgroup>`).join('')}</select></label>
       <label class="field">Registered mobile<input name="phone" required inputmode="numeric" pattern="[0-9]{10}" maxlength="10" placeholder="10-digit number" autocomplete="off"></label>
       <button class="btn btn-primary" type="submit">Send OTP</button>
-      <p class="note">${ic('info')}<span>Demo OTP: <b>1234</b>. Verified Business access.</span></p></form>`);
+      <p class="note">${ic('info')}<span>Demo OTP: <b>1234</b>. Verified Business access.</span></p>
+      <p class="note" style="margin-top:4px">${ic('headset')}<span>Concierge team? <button type="button" class="link-btn" data-act="staff-login">Sign in here</button></span></p></form>`);
     openModal('Login / Sign Up', `${seg}<form data-form="login-phone" class="modal-b" style="padding:0">
       <p style="margin:0;color:var(--muted)">Name and mobile number. Demo only: nothing leaves this browser.</p>
       <label class="field">Your name<input name="name" required placeholder="e.g. Priya Sharma" autocomplete="off"></label>
