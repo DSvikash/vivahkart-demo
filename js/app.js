@@ -3160,6 +3160,8 @@
     const evt = evtParam ? resolveEvent(evtParam) : resolveEvent('wedding');
     const c = evtParam ? catForEvent(id, evt) : catOf(id);
     if (!c) return notFound();
+    try { sessionStorage.setItem('vivahkart-last-cat', id); } catch (e) { /* ignore */ }
+    setTimeout(() => { const on = $('.cat-strip .chip.on'); if (on && on.scrollIntoView) on.scrollIntoView({ behavior: 'auto', inline: 'center', block: 'nearest' }); }, 0);
     const rawSub = q.get('sub') || '';
     const sub = c.subs.includes(rawSub) ? rawSub : '';
     const loc = q.get('loc') || '';
