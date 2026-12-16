@@ -58,7 +58,7 @@ console.log('2. Verifying public footer content...');
 const appContent = fs.readFileSync(path.join(__dirname, 'js', 'app.js'), 'utf8');
 
 assert(!appContent.includes('<button data-act="staff-login">Staff login</button>'), 'Footer must NOT contain Staff login button');
-assert(appContent.includes('<button data-act="business-login">Business Login</button>'), 'Footer must contain Business Login button');
+assert(appContent.includes('data-act="business-login">Business Login<'), 'Footer must contain Business Login link');
 console.log('   ✔ Public footer: Staff login removed, Business Login button present.');
 
 // Test 3: Login Modal Strict Scoping

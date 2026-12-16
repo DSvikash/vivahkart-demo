@@ -1765,8 +1765,28 @@
     </header>`;
   }
 
+  function getBizBookings(bizId) {
+    const live = [];
+    (S.events || []).slice().sort((a, b) => b.createdAt - a.createdAt).forEach(ev => {
+      liveSvcs(ev).filter(s => !bizId || s.partnerId === bizId).forEach(s => {
+        const v = partner(s.partnerId), pk = v ? pkgOf(v, s.pkg) : null, val = svcTotal(s), adv = Math.round(val * ADV);
+        const st = (s.status === 'cancelled' || s.status === 'unavailable') ? 'Cancelled' : (s.vendorApproved || isConciergeApproved(ev) || s.paid > 0) ? 'Confirmed' : 'Pending';
+        live.push({
+          id: `${ev.id}::${s.id}`, evId: ev.id, svcId: s.id, code: ev.id, customer: custName(ev),
+          phone: (ev.customer && ev.customer.phone) || '9811000000', event: ev.type || 'Wedding',
+          date: fmtDate(ev.date), time: 'Full Day', guests: ev.guests || 150, value: val, advance: adv,
+          balance: Math.max(0, val - adv), status: st, thumb: (v && v.photos && v.photos[0]) || 'vivahkart-hero-palace',
+          space: v ? v.name : s.partnerId, menu: pk ? pk.name : s.pkg, blueprint: bpOk(ev) ? 'Approved' : 'In Review'
+        });
+      });
+    });
+    return [...live, ...BIZ.bookings];
+  }
+
   function openBizBookingModal(id) {
-    const b = BIZ.bookings.find(x => x.id === String(id)) || BIZ.bookings[0];
+    const bizId = S.business && S.business.auth ? S.business.auth.id : null;
+    const allB = getBizBookings(bizId);
+    const b = allB.find(x => x.id === String(id)) || allB[0];
     openModal('Booking Details — ' + b.code, `
     <div class="modal-b" style="padding:0">
       <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;background:#f9f7fd;padding:12px;border-radius:12px;border:1px solid rgba(226,218,242,0.8)">
@@ -1803,9 +1823,10 @@
   }
 
   function renderBizDashboard(v) {
-    let dashBookings = BIZ.bookings.slice(0, 4);
+    const allB = getBizBookings(v && v.id);
+    let dashBookings = allB.slice(0, 4);
     if (BIZ.searchQuery) {
-      dashBookings = BIZ.bookings.filter(b => 
+      dashBookings = allB.filter(b =>
         b.code.toLowerCase().includes(BIZ.searchQuery) ||
         b.customer.toLowerCase().includes(BIZ.searchQuery) ||
         b.event.toLowerCase().includes(BIZ.searchQuery)
@@ -2438,23 +2459,24 @@
   /* ---------- Bookings Page (Full Filterable Table with Accept/Decline) ---------- */
   function renderBizBookings(v) {
     const filter = BIZ.bookingsFilter || 'all';
-    let list = BIZ.bookings;
+    const allB = getBizBookings(v && v.id);
+    let list = allB;
     if (filter !== 'all') {
       list = list.filter(b => b.status.toLowerCase() === filter);
     }
     if (BIZ.searchQuery) {
-      list = list.filter(b => 
+      list = list.filter(b =>
         b.code.toLowerCase().includes(BIZ.searchQuery) ||
         b.customer.toLowerCase().includes(BIZ.searchQuery) ||
         b.event.toLowerCase().includes(BIZ.searchQuery)
       );
     }
 
-    const allCount = BIZ.bookings.length;
-    const pendCount = BIZ.bookings.filter(b => b.status === 'Pending').length;
-    const confCount = BIZ.bookings.filter(b => b.status === 'Confirmed').length;
-    const compCount = BIZ.bookings.filter(b => b.status === 'Completed').length;
-    const cancCount = BIZ.bookings.filter(b => b.status === 'Cancelled').length;
+    const allCount = allB.length;
+    const pendCount = allB.filter(b => b.status === 'Pending').length;
+    const confCount = allB.filter(b => b.status === 'Confirmed').length;
+    const compCount = allB.filter(b => b.status === 'Completed').length;
+    const cancCount = allB.filter(b => b.status === 'Cancelled').length;
 
     return `
     <div class="biz-card">
@@ -3838,7 +3860,7 @@
         <div>${ss === 'awaiting' ? (isConciergeApproved(ev) ? statusTag(ss, ev) : `<span class="tag tag-amber">${ic('clock')}In Progress</span>`) : statusTag(ss, ev)}</div></div>`; }).join('');
     const ok = svcs.filter(s => ['confirmed', 'booked', 'paid'].includes(svcStatus(s))).length;
     const hasQ = svcs.some(s => s.query && svcStatus(s) !== 'unavailable');
-    const s12 = `<div class="box me-sec"><small class="eyebrow">STAGES 1 · 2</small><h2>Requests sent &amp; partner responses</h2><p class="gate-p">${stg[1].done ? `All ${n} partner${n === 1 ? '' : 's'} replied · ${ok} confirmed.` : `Requests sent to ${n} partner${n === 1 ? '' : 's'}. Replies arrive within a couple of seconds in this demo.`}</p>${list}</div>`;
+    const s12 = `<div class="box me-sec"><small class="eyebrow">STAGES 1 · 2</small><h2>Requests sent &amp; partner responses</h2><p class="gate-p">${stg[1].done ? (isConciergeApproved(ev) ? `All ${n} partner${n === 1 ? '' : 's'} confirmed · Booked.` : `All ${n} partner${n === 1 ? '' : 's'} replied · awaiting approval.`) : `Requests sent to ${n} partner${n === 1 ? '' : 's'}. Replies arrive within a couple of seconds in this demo.`}</p>${list}</div>`;
     const s3 = `<div class="box me-sec"><small class="eyebrow">STAGE 3</small><h2>Queries confirmed</h2>${!hasQ ? `<p class="gate-p">You did not add any special questions, so nothing to confirm here.</p>` : stg[2].done ? `<p class="gate-p">${ic('check')} You have reviewed every partner reply.</p>` : stg[1].done ? `<p class="gate-p">Read each partner's reply to your questions above, then confirm.</p><button type="button" class="btn btn-gold" data-act="confirm-queries" data-ev="${ev.id}">${ic('check')}Confirm replies</button>` : `<p class="gate-p">Opens once every partner has replied.</p>`}</div>`;
     const bp = bpOk(ev);
     const s5 = `<div class="box me-sec" id="stage-5"><small class="eyebrow">STAGE 5</small><h2>Event blueprint</h2>${bpSummary(ev)}
@@ -4860,14 +4882,34 @@
       openBizBookingModal(el.dataset.id);
     },
     'biz-accept-booking'(el) {
-      const b = BIZ.bookings.find(x => x.id === el.dataset.id);
-      if (b) b.status = 'Confirmed';
+      const id = String(el.dataset.id || '');
+      if (id.includes('::')) {
+        const [evId, svcId] = id.split('::');
+        const ev = S.events.find(e => e.id === evId), s = ev && ev.services.find(x => x.id === svcId);
+        if (s) {
+          s.vendorApproved = { t: now(), by: (S.business && S.business.auth) ? S.business.auth.name : 'Vendor' };
+          s.status = 'confirmed';
+          ev.conciergeApproved = true;
+          ev.status = 'CONCIERGE_APPROVED';
+          save();
+        }
+      } else {
+        const b = BIZ.bookings.find(x => x.id === id);
+        if (b) b.status = 'Confirmed';
+      }
       closeModal(); render();
-      toast('Booking accepted! Customer notified.', 'check');
+      toast('Booking accepted! Customer status updated to Booked.', 'check');
     },
     'biz-decline-booking'(el) {
-      const b = BIZ.bookings.find(x => x.id === el.dataset.id);
-      if (b) b.status = 'Cancelled';
+      const id = String(el.dataset.id || '');
+      if (id.includes('::')) {
+        const [evId, svcId] = id.split('::');
+        const ev = S.events.find(e => e.id === evId), s = ev && ev.services.find(x => x.id === svcId);
+        if (s) { s.status = 'unavailable'; save(); }
+      } else {
+        const b = BIZ.bookings.find(x => x.id === id);
+        if (b) b.status = 'Cancelled';
+      }
       closeModal(); render();
       toast('Booking request declined.', 'undo');
     },

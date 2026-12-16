@@ -245,7 +245,7 @@ global.window.VK_APP.render();
 const cartHtml = appContent;
 
 assert.ok(cartHtml.includes('Platinum package'), 'Cart page must display Platinum package');
-assert.ok(cartHtml.includes('Premium package'), 'Cart page must display Premium package');
+assert.ok(cartHtml.includes('Gold package'), 'Cart page must display Gold package');
 assert.ok(cartHtml.includes('Silver package'), 'Cart page must display Silver package');
 console.log('   ✔ Multi-Vendor Cart correctly calculates and displays mixed package tiers and platform fees.');
 

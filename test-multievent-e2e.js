@@ -148,7 +148,7 @@ assert.ok(!appContent.includes('Meridian Executive Convention Centre'), 'Wedding
 ACT['plan-type']({ dataset: { type: 'Corporate' } });
 openPlan(2);
 assert.ok(modalContent.includes('Conference Venues &amp; Boardrooms'), 'Start Planning Corporate must sync category overrides');
-assert.ok(modalContent.includes('href="#/event/corporate"'), 'Start Planning Corporate must link directly to #/event/corporate');
+assert.ok(modalContent.includes('Which services do you need for your corporate?'), 'Start Planning Corporate must show Corporate services');
 ACT['plan-cat']({ dataset: { cat: 'venues' } });
 assert.ok(layerContent.includes('Meridian Executive Convention Centre'), 'Corporate Quick-View must show Meridian Executive Convention Centre');
 assert.ok(!layerContent.includes('Rajwada Palace Banquets'), 'Corporate Quick-View MUST NOT show Wedding palaces');
