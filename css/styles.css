@@ -328,7 +328,8 @@ body:has(.home-stage) #site-footer { margin-top: 0; position: relative; z-index:
 .crumbs a { color: inherit; }
 .filters { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin: 22px 0 16px; min-width: 0; }
 .select { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 8px 14px; font-size: 14px; color: var(--plum-900); }
-.cat-strip { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: thin; max-width: 100%; }
+.cat-strip { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 6px; scrollbar-width: none; -ms-overflow-style: none; max-width: 100%; scroll-behavior: smooth; }
+.cat-strip::-webkit-scrollbar { display: none; }
 .cat-strip .chip { flex: none; white-space: nowrap; }
 .cmp-bar { position: fixed; left: 50%; transform: translateX(-50%); bottom: 18px; z-index: 45; background: var(--plum-900); color: #fff; border-radius: 999px; padding: 8px 8px 8px 20px; display: flex; align-items: center; gap: 14px; box-shadow: var(--shadow-lg); font-size: 14px; max-width: calc(100% - 32px); white-space: nowrap; }
 
