@@ -1379,6 +1379,24 @@
   /* ==========================================================================
      BUSINESS PORTAL CONTROLLER & VIEWS (LUXURY SAAS EXPERIENCE)
      ========================================================================== */
+  function getBizBookings(bizId) {
+    const live = [];
+    (S.events || []).slice().sort((a, b) => b.createdAt - a.createdAt).forEach(ev => {
+      liveSvcs(ev).filter(s => !bizId || s.partnerId === bizId).forEach(s => {
+        const v = partner(s.partnerId), pk = v ? pkgOf(v, s.pkg) : null, val = svcTotal(s), adv = Math.round(val * ADV);
+        const st = (s.status === 'cancelled' || s.status === 'unavailable') ? 'Cancelled' : (s.vendorApproved || isConciergeApproved(ev) || s.paid > 0) ? 'Confirmed' : 'Pending';
+        live.push({
+          id: `${ev.id}::${s.id}`, evId: ev.id, svcId: s.id, code: ev.id, customer: custName(ev),
+          phone: (ev.customer && ev.customer.phone) || '9811000000', event: ev.type || 'Wedding',
+          date: fmtDate(ev.date), time: 'Full Day', guests: ev.guests || 150, value: val, advance: adv,
+          balance: Math.max(0, val - adv), status: st, thumb: (v && v.photos && v.photos[0]) || 'vivahkart-hero-palace',
+          space: v ? v.name : s.partnerId, menu: pk ? pk.name : s.pkg, blueprint: bpOk(ev) ? 'Approved' : 'In Review'
+        });
+      });
+    });
+    return [...live, ...BIZ.bookings];
+  }
+
   const BIZ = {
     photoTab: 'all', // 'all', 'live', 'archived'
     photoCat: 'all', // 'all', 'raw', 'decor', 'people'
@@ -1763,24 +1781,6 @@
         <button data-act="business-logout" style="color:#DC2626">${ic('logOut')} Logout</button>
       </div>` : ''}
     </header>`;
-  }
-
-  function getBizBookings(bizId) {
-    const live = [];
-    (S.events || []).slice().sort((a, b) => b.createdAt - a.createdAt).forEach(ev => {
-      liveSvcs(ev).filter(s => !bizId || s.partnerId === bizId).forEach(s => {
-        const v = partner(s.partnerId), pk = v ? pkgOf(v, s.pkg) : null, val = svcTotal(s), adv = Math.round(val * ADV);
-        const st = (s.status === 'cancelled' || s.status === 'unavailable') ? 'Cancelled' : (s.vendorApproved || isConciergeApproved(ev) || s.paid > 0) ? 'Confirmed' : 'Pending';
-        live.push({
-          id: `${ev.id}::${s.id}`, evId: ev.id, svcId: s.id, code: ev.id, customer: custName(ev),
-          phone: (ev.customer && ev.customer.phone) || '9811000000', event: ev.type || 'Wedding',
-          date: fmtDate(ev.date), time: 'Full Day', guests: ev.guests || 150, value: val, advance: adv,
-          balance: Math.max(0, val - adv), status: st, thumb: (v && v.photos && v.photos[0]) || 'vivahkart-hero-palace',
-          space: v ? v.name : s.partnerId, menu: pk ? pk.name : s.pkg, blueprint: bpOk(ev) ? 'Approved' : 'In Review'
-        });
-      });
-    });
-    return [...live, ...BIZ.bookings];
   }
 
   function openBizBookingModal(id) {
