@@ -299,8 +299,8 @@
     cancelled: ['tag-grey', 'x', 'Cancelled'],
     removed: ['tag-grey', 'x', 'Removed']
   };
-  const statusTag = (st, ev) => {
-    if ((st === 'confirmed' || st === 'awaiting') && isConciergeApproved(ev)) return `<span class="tag tag-green">${ic('check')}Booked</span>`;
+  const statusTag = (st, ev, svc) => {
+    if ((st === 'confirmed' || st === 'awaiting') && ((svc && svc.vendorApproved) || isConciergeApproved(ev))) return `<span class="tag tag-green">${ic('check')}Booked</span>`;
     const [c, i, l] = STATUS_TAG[st];
     return `<span class="tag ${c}">${ic(i)}${l}</span>`;
   };
@@ -3857,7 +3857,7 @@
         <div class="ph" ${bg(v.photos[0], 200)}></div>
         <div><h4>${esc(v.name)} <span class="tier-pill tier-${esc(pkgOf(v, s.pkg).id)}">${esc(pkgOf(v, s.pkg).name)}</span></h4><div class="sub">${esc(catOf(v.cat).short)} · ${pkgOf(v, s.pkg).name} · ${inr(svcTotal(s))} incl. GST</div>
         ${s.query && ss !== 'awaiting' && ss !== 'unavailable' ? `<div class="qa"><small>You asked: ${esc(s.query)}</small></div><div class="qa reply">${ic('message')}<span>${esc(s.reply)}</span></div>` : ''}</div>
-        <div>${ss === 'awaiting' ? (isConciergeApproved(ev) ? statusTag(ss, ev) : `<span class="tag tag-amber">${ic('clock')}In Progress</span>`) : statusTag(ss, ev)}</div></div>`; }).join('');
+        <div>${statusTag(ss, ev, s)}</div></div>`; }).join('');
     const ok = svcs.filter(s => ['confirmed', 'booked', 'paid'].includes(svcStatus(s))).length;
     const hasQ = svcs.some(s => s.query && svcStatus(s) !== 'unavailable');
     const s12 = `<div class="box me-sec"><small class="eyebrow">STAGES 1 · 2</small><h2>Requests sent &amp; partner responses</h2><p class="gate-p">${stg[1].done ? (isConciergeApproved(ev) ? `All ${n} partner${n === 1 ? '' : 's'} confirmed · Booked.` : `All ${n} partner${n === 1 ? '' : 's'} replied · awaiting approval.`) : `Requests sent to ${n} partner${n === 1 ? '' : 's'}. Replies arrive within a couple of seconds in this demo.`}</p>${list}</div>`;
@@ -4199,7 +4199,7 @@
       const svcs = liveSvcs(ev), ok = isConciergeApproved(ev);
       const vendorsHtml = svcs.map(s => {
         const v = partner(s.partnerId), pk = v ? pkgOf(v, s.pkg) : null;
-        return `<div style="font-size:12.5px;margin-bottom:3px"><b>${esc(v ? v.name : s.partnerId)}</b> <span class="tag">${esc(pk ? pk.name : s.pkg)}</span> ${statusTag(svcStatus(s), ev)}</div>`;
+        return `<div style="font-size:12.5px;margin-bottom:3px"><b>${esc(v ? v.name : s.partnerId)}</b> <span class="tag">${esc(pk ? pk.name : s.pkg)}</span> ${statusTag(svcStatus(s), ev, s)}</div>`;
       }).join('');
       return `<tr>
         <td><b>${esc(ev.id)}</b><br><small>${esc(custName(ev))}${ev.customer ? '<br>+91 ' + esc(ev.customer.phone) : ''}</small></td>
@@ -4341,7 +4341,7 @@
     return `${pipeCards(ev)}
     <div class="cg-grid"><div>${s1}${s2}${s3}${wa}</div>
     <div>${bpSummary(ev)}
-      <div class="box"><h2>Cart and partner replies</h2>${svcs.map(s => { const v = partner(s.partnerId), ss = svcStatus(s); return `<div class="status-row"><div class="ph" ${bg(v.photos[0], 200)}></div><div><h4>${esc(v.name)}</h4><div class="sub">${esc(catOf(v.cat).short)} · ${pkgOf(v, s.pkg).name}${svcMeta(s)} · ${inr(svcTotal(s))}</div>${s.query && ss !== 'awaiting' ? `<div class="qa"><small>Customer asked: ${esc(s.query)}</small></div><div class="qa reply">${ic('message')}<span>${esc(s.reply)}</span></div>` : ''}</div><div>${statusTag(ss, ev)}</div></div>`; }).join('')}</div>
+      <div class="box"><h2>Cart and partner replies</h2>${svcs.map(s => { const v = partner(s.partnerId), ss = svcStatus(s); return `<div class="status-row"><div class="ph" ${bg(v.photos[0], 200)}></div><div><h4>${esc(v.name)}</h4><div class="sub">${esc(catOf(v.cat).short)} · ${pkgOf(v, s.pkg).name}${svcMeta(s)} · ${inr(svcTotal(s))}</div>${s.query && ss !== 'awaiting' ? `<div class="qa"><small>Customer asked: ${esc(s.query)}</small></div><div class="qa reply">${ic('message')}<span>${esc(s.reply)}</span></div>` : ''}</div><div>${statusTag(ss, ev, s)}</div></div>`; }).join('')}</div>
       ${cgWarm(ev)}
       <div class="box"><h2>Notes from calls</h2><label class="field"><span class="sr-only">Notes</span><textarea data-change="cg-notes" data-ev="${ev.id}" rows="4" placeholder="Requirements, budget, family preferences, anything the partners should know…">${esc(g.notes)}</textarea></label></div>
     </div></div>`;
