@@ -3850,7 +3850,7 @@
   const smeRefresh = el => { const st = el.closest('.sme-stage'), ev = S.events.find(e => e.id === st.dataset.ev); if (ev) st.outerHTML = seeMyEvent(ev); };
 
   function pageMyEvent(id) {
-    const ev = S.events.find(e => e.id === id);
+    const ev = id ? S.events.find(e => e.id === id) : S.events[S.events.length - 1];
     if (!ev) return notFound();
     const svcs = liveSvcs(ev), n = svcs.length, g = gateOf(ev), stg = stageOf(ev);
     const list = svcs.map(s => { const v = partner(s.partnerId), ss = svcStatus(s); return `<div class="status-row">
@@ -4887,10 +4887,15 @@
         const [evId, svcId] = id.split('::');
         const ev = S.events.find(e => e.id === evId), s = ev && ev.services.find(x => x.id === svcId);
         if (s) {
-          s.vendorApproved = { t: now(), by: (S.business && S.business.auth) ? S.business.auth.name : 'Vendor' };
+          const byName = (S.business && S.business.auth) ? S.business.auth.name : 'Vendor';
+          s.vendorApproved = { t: now(), by: byName };
           s.status = 'confirmed';
-          ev.conciergeApproved = true;
-          ev.status = 'CONCIERGE_APPROVED';
+          if (liveSvcs(ev).every(x => x.vendorApproved || x.status === 'confirmed' || x.paid > 0)) {
+            ev.conciergeApproved = true;
+            ev.status = 'CONCIERGE_APPROVED';
+            if (!gateOf(ev).unlocked) gateOf(ev).unlocked = { t: now(), by: byName };
+            if (!gateOf(ev).waSent) gateOf(ev).waSent = now();
+          }
           save();
         }
       } else {
