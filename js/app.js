@@ -4384,7 +4384,7 @@
     $('#app').innerHTML = html;
     if (r.path !== lastPath) { window.scrollTo(0, 0); lastPath = r.path; }
     waWatch();
-    slaTick();
+    if (typeof document.querySelectorAll === 'function') slaTick();
     dockRender();
   }
 
