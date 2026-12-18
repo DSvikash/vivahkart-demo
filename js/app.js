@@ -3178,8 +3178,6 @@
     const evt = evtParam ? resolveEvent(evtParam) : resolveEvent('wedding');
     const c = evtParam ? catForEvent(id, evt) : catOf(id);
     if (!c) return notFound();
-    try { sessionStorage.setItem('vivahkart-last-cat', id); } catch (e) { /* ignore */ }
-    setTimeout(() => { const on = $('.cat-strip .chip.on'); if (on && on.scrollIntoView) on.scrollIntoView({ behavior: 'auto', inline: 'center', block: 'nearest' }); }, 0);
     const rawSub = q.get('sub') || '';
     const sub = c.subs.includes(rawSub) ? rawSub : '';
     const loc = q.get('loc') || '';
@@ -4345,7 +4343,7 @@
 
 
   /* ---------- render ---------- */
-  let lastPath = null, lastSig = '';
+  let lastPath = null, lastSig = '', catStripScrollLeft = 0;
   function render() {
     tick();
     lastSig = liveSignature();
@@ -4380,8 +4378,24 @@
     if (typeof document !== 'undefined' && document.body && document.body.classList) {
       document.body.classList.toggle('immersive-theme', isCustomerSubpage);
     }
+    const prevStrip = $('.cat-strip');
+    if (['category', 'partners'].includes(p0) && prevStrip) catStripScrollLeft = prevStrip.scrollLeft || 0;
+    else if (!['category', 'partners'].includes(p0)) catStripScrollLeft = 0;
     header();
     $('#app').innerHTML = html;
+    if (['category', 'partners'].includes(p0)) {
+      const strip = $('.cat-strip');
+      if (strip) {
+        strip.scrollLeft = catStripScrollLeft;
+        if (strip.addEventListener) strip.addEventListener('scroll', () => { catStripScrollLeft = strip.scrollLeft; }, { passive: true });
+        const on = $('.chip.on', strip);
+        if (on && on.getBoundingClientRect && strip.getBoundingClientRect) {
+          const r1 = on.getBoundingClientRect(), r2 = strip.getBoundingClientRect();
+          if (r1.left < r2.left || r1.right > r2.right) on.scrollIntoView({ behavior: 'auto', block: 'nearest', inline: 'nearest' });
+          catStripScrollLeft = strip.scrollLeft;
+        }
+      }
+    }
     if (r.path !== lastPath) { window.scrollTo(0, 0); lastPath = r.path; }
     waWatch();
     if (typeof document.querySelectorAll === 'function') slaTick();
