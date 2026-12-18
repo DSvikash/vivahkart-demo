@@ -203,12 +203,10 @@
   }
   function svcTotal(s) { return Math.round(s.price * (1 + GST)); }
   let S;
-  const TAB_CART_KEY = 'vivahkart-tab-cart-v1';
   try {
     const raw = JSON.parse(localStorage.getItem(KEY));
     S = raw && raw.v === 1 ? raw : seed();
-    const tabCart = JSON.parse(sessionStorage.getItem(TAB_CART_KEY) || 'null');
-    S.cart = tabCart && tabCart.event ? tabCart : seed().cart;
+    if (!S.cart || !S.cart.event) S.cart = seed().cart;
   } catch (e) { S = seed(); }
 
   // Ensure business, selectedPkgs, and crm modules exist in active session
@@ -261,11 +259,11 @@
       { id: 'coord-2', venueId: 'grand-lawns', venueName: 'Utsav Vatika Lawns', contactPerson: 'Harsh Vardhan (Proprietor)', phone: 'Verified on File', email: 'harsh@utsavvatika.com', activeTours: 0, notes: 'Lawn visits permitted Tue-Sun 11am-6pm.' }
     ];
   }
-  // Concierge login lives in sessionStorage only (expires on tab close) and is never written to the shared localStorage state.
+  // Concierge & Master auth persist in localStorage across refreshes and new tabs; role guards strictly isolate routes.
   const STAFF_KEY = 'vivahkart-concierge-auth';
   const MASTER_KEY = 'vivahkart-master-auth';
-  const loadStaff = () => { try { return JSON.parse(sessionStorage.getItem(STAFF_KEY)); } catch (e) { return null; } };
-  const loadMaster = () => { try { return JSON.parse(sessionStorage.getItem(MASTER_KEY)); } catch (e) { return null; } };
+  const loadStaff = () => { try { return JSON.parse(localStorage.getItem(STAFF_KEY)); } catch (e) { return null; } };
+  const loadMaster = () => { try { return JSON.parse(localStorage.getItem(MASTER_KEY)); } catch (e) { return null; } };
   S.staff = loadStaff();
   S.masterAuth = loadMaster();
   const save = () => {
@@ -273,9 +271,7 @@
       const o = Object.assign({}, S);
       delete o.staff;
       delete o.masterAuth;
-      delete o.cart;
       localStorage.setItem(KEY, JSON.stringify(o));
-      sessionStorage.setItem(TAB_CART_KEY, JSON.stringify(S.cart));
     } catch (e) { /* storage unavailable: demo still works in memory */ }
   };
 
@@ -4387,17 +4383,10 @@
     header();
     $('#app').innerHTML = html;
     if (r.path !== lastPath) { window.scrollTo(0, 0); lastPath = r.path; }
+    waWatch();
+    slaTick();
     dockRender();
   }
-  // Refresh time-simulated states (partner replies, refunds, reschedules) without disturbing typing.
-  setInterval(() => {
-    slaTick();
-    const p0 = route().parts[0];
-    if (!['checkout', 'my-event', 'bookings', 'concierge'].includes(p0) || liveSignature() === lastSig) return;
-    const a = document.activeElement;
-    if (a && $('#app').contains(a) && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return;
-    const y = window.scrollY; render(); window.scrollTo(0, y);
-  }, 1000);
 
   /* ---------- Demo dock: WhatsApp live thread, Concierge tab, demo clock (session-only state, never persisted) ---------- */
   const WA_SAFE = 'VivahKart safety notice: We never ask for OTP, card number or UPI PIN on WhatsApp.';
@@ -4502,7 +4491,6 @@
     if (clockTimer) { clearInterval(clockTimer); clockTimer = null; }
     if (speed !== 1) clockTimer = setInterval(() => { CLOCK.offset += (CLOCK.speed - 1) * 1000; }, 1000);
   }
-  setInterval(() => { waWatch(); dockRender(); }, 1000);
 
   /* ---------- auth (demo OTP) ---------- */
   let afterLogin = null;
@@ -5099,7 +5087,7 @@
     },
     'cg-wa-confirm'(el) { waConfirmModal(S.events.find(e => e.id === el.dataset.ev)); },
     'demo-age'(el) { const ev = S.events.find(e => e.id === el.dataset.ev); if (!ev) return; ev.createdAt -= (+el.dataset.d) * DAY; save(); render(); toast(`Demo clock: booking is now ${el.dataset.d} day${el.dataset.d === '1' ? '' : 's'} older`, 'clock'); },
-    'staff-logout'() { try { sessionStorage.removeItem(STAFF_KEY); } catch (e) { /* ignore */ } S.staff = null; render(); toast('Logged out', 'headset'); },
+    'staff-logout'() { try { localStorage.removeItem(STAFF_KEY); } catch (e) { /* ignore */ } S.staff = null; render(); toast('Logged out', 'headset'); },
     'cg-bp-demo'(el) { const ev = S.events.find(e => e.id === el.dataset.ev); if (ev && !bpOk(ev)) { journeyOf(ev).blueprintApproved = now(); save(); render(); } },
     'cg-copy-pay'(el) { try { navigator.clipboard.writeText(location.href.split('#')[0] + '#checkout--' + el.dataset.ev); toast('Payment link copied', 'check'); } catch (e) { toast('Copy is not available here', 'alert'); } },
     'cg-seed'() { // TODO: MOCK demo booking, shown only when APP_MODE === 'demo'
@@ -5665,7 +5653,7 @@
       openModal('Reset demo data?', `<p style="margin:0">This clears your cart, bookings and login on this browser and restores the sample wedding booking.</p>
         <div class="modal-f"><button class="btn btn-ghost" data-act="close-modal">Keep my data</button><button class="btn btn-danger" data-act="do-reset">Reset</button></div>`);
     },
-    'do-reset'() { try { localStorage.removeItem(KEY); sessionStorage.removeItem(TAB_CART_KEY); } catch (e) { /* ignore */ } S = seed(); closeModal(); go('#/'); toast('Demo data reset'); },
+    'do-reset'() { try { localStorage.removeItem(KEY); localStorage.removeItem(STAFF_KEY); localStorage.removeItem(MASTER_KEY); } catch (e) { /* ignore */ } S = seed(); S.staff = null; S.masterAuth = null; closeModal(); go('#/'); toast('Demo data reset'); },
     cancel(el) {
       const ev = S.events.find(e => e.id === el.dataset.ev);
       const scope = el.dataset.scope;
@@ -5730,7 +5718,7 @@
     },
     'staff-login'(f) {
       if (f.code.value.trim() !== '1234') { toast('Incorrect OTP.', 'alert'); return; } // TODO: MOCK hardcoded demo OTP
-      S.staff = { name: f.who.value.trim() }; try { sessionStorage.setItem(STAFF_KEY, JSON.stringify(S.staff)); } catch (e) { /* ignore */ } closeModal(); toast(`Welcome, ${S.staff.name}`, 'headset'); go('#/concierge');
+      S.staff = { name: f.who.value.trim() }; try { localStorage.setItem(STAFF_KEY, JSON.stringify(S.staff)); } catch (e) { /* ignore */ } closeModal(); toast(`Welcome, ${S.staff.name}`, 'headset'); go('#/concierge');
     },
     meeting(f) {
       const ev = S.events.find(e => e.id === f.dataset.ev), g = gateOf(ev), d = f.date.value;
@@ -5773,7 +5761,7 @@
         if (!allow) { toast('Unauthorized access', 'alert'); return; }
         S.masterAuth = { id: allow.id, name: allow.name, role: 'MASTER', phone: allow.phone, t: now() };
         try {
-          sessionStorage.setItem(MASTER_KEY, JSON.stringify(S.masterAuth));
+          localStorage.setItem(MASTER_KEY, JSON.stringify(S.masterAuth));
         } catch (e) { /* ignore */ }
         closeModal(); toast(`Signed in as ${allow.name} (Master)`, 'check');
         go('#/master');
@@ -6242,11 +6230,6 @@
       save(); render();
     }
   });
-  // Two windows on the same browser (customer and Concierge) stay in sync.
-  window.addEventListener('storage', e => {
-    if (e.key !== KEY || !e.newValue) return;
-    try { const n = JSON.parse(e.newValue); if (n && n.v === 1) { n.staff = S.staff; S = n; render(); dockRender(); } } catch (err) { /* ignore */ }
-  });
   document.addEventListener('submit', e => {
     const f = e.target.closest('form[data-form]');
     if (!f) return;
@@ -6259,11 +6242,10 @@
     try {
       const raw = JSON.parse(localStorage.getItem(KEY) || 'null');
       if (raw && raw.v === 1) {
-        const keepCart = S.cart, keepStaff = S.staff, keepMaster = S.masterAuth;
         S = raw;
-        S.cart = keepCart || seed().cart;
-        S.staff = keepStaff;
-        S.masterAuth = keepMaster;
+        if (!S.cart || !S.cart.event) S.cart = seed().cart;
+        S.staff = loadStaff();
+        S.masterAuth = loadMaster();
         lastSig = ''; lastPath = null;
         render();
       }
