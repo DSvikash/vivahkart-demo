@@ -405,7 +405,7 @@
     if (g.calls.length || g.inbound) return `<div class="sla ok">${ic('check')}<span><b>Concierge responded</b><small>2-hour concierge response window</small></span></div>`;
     return `<div class="sla${p.late ? ' late' : ''}" data-sla="${dueBy(ev)}">${ic('clock')}<span><b>${p.txt}</b><small>2-hour concierge response window</small></span></div>`;
   }
-  function slaTick() { document.querySelectorAll('[data-sla]').forEach(el => { const p = slaParts(+el.dataset.sla), b = el.querySelector('b'); el.classList.toggle('late', p.late); if (b && b.textContent !== p.txt) b.textContent = p.txt; }); }
+  function slaTick() { if (typeof document.querySelectorAll !== 'function') return; document.querySelectorAll('[data-sla]').forEach(el => { if (!el || !el.dataset) return; const p = slaParts(+el.dataset.sla), b = el.querySelector('b'); el.classList.toggle('late', p.late); if (b && b.textContent !== p.txt) b.textContent = p.txt; }); }
   function bpSummary(ev) {
     const t = evTotals(ev);
     return `<div class="bp-sum"><h4>Event blueprint</h4>${liveSvcs(ev).map(x => { const v = partner(x.partnerId); return `<div class="sum-row"><span>${esc(v.name)} <span class="tier-pill tier-${esc(pkgOf(v, x.pkg).id)}">${esc(pkgOf(v, x.pkg).name)}</span></span><span>${inr(svcTotal(x))}</span></div>`; }).join('')}
